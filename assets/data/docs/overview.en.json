@@ -1,0 +1,53 @@
+{
+  "slug": "overview",
+  "lang": "en",
+  "fallbackLang": null,
+  "title": "Overview",
+  "html": "<p>Welcome to the <strong>SimpleSensorSync Multi-Sensor Time Synchronization Solution</strong>!</p>\n<p>To avoid usage issues, we strongly recommend configuring and using in the following order!</p>\n<ol>\n<li><a href=\"?doc=firmware#1-update-firmware-v4\">Flash the latest firmware</a></li>\n<li><a href=\"?doc=firmware#2-configure-sync-board-parameters\">Configure parameters as needed</a></li>\n<li><a href=\"?doc=firmware#3-minimal-sdk-startup\">Start the SDK</a></li>\n<li><a href=\"?doc=wiring\">Connect sensor hardware</a></li>\n<li>Verify sensor device synchronization (<a href=\"?doc=wiring#lidar-class\">LiDAR</a>, <a href=\"?doc=wiring#camera-sync-verification-method\">Camera</a>, <a href=\"?doc=wiring#imu-time-sync-verification\">IMU</a>)</li>\n<li>Repeat steps 4 and 5 until all sensors meet synchronization requirements</li>\n<li><a href=\"?doc=sdk-usage\">Run different versions of the SDK</a></li>\n<li>Record ROS data packets and check if timestamp information meets requirements</li>\n</ol>\n<h2 id=\"core-features\">📁 Core Features</h2>\n<h3 id=\"firmware-flashing-configuration\">🚀 <a href=\"?doc=firmware\">Firmware Flashing &amp; Configuration</a></h3>\n<ul>\n<li>Firmware flashing (Win/Mac/Linux all platforms)</li>\n<li>JSON parameter configuration guide</li>\n<li>First-time startup verification process</li>\n</ul>\n<h3 id=\"sensor-wiring-guide\">🔌 <a href=\"?doc=wiring\">Sensor Wiring Guide</a></h3>\n<ul>\n<li><a href=\"?doc=mvs\">MVS User Guide</a></li>\n<li>Reverse polarity protection circuit</li>\n<li>Multi-sensor connection solutions</li>\n</ul>\n<h3 id=\"sdk-operation-synchronization\">⚙️ <a href=\"?doc=sdk-usage\">SDK Operation &amp; Synchronization</a></h3>\n<ul>\n<li><a href=\"?doc=sdk-examples\">C++ SDK Examples</a></li>\n<li>Multi-sensor synchronization effect verification</li>\n<li>Various usage demo examples</li>\n<li><a href=\"?doc=logging\">Log Usage Guide</a></li>\n</ul>\n<h3 id=\"hardware-system-architecture\">🧩 <a href=\"?doc=architecture\">Hardware System Architecture</a></h3>\n<ul>\n<li>Processor configuration performance</li>\n<li>Built-in IMU performance</li>\n<li>Power tree design</li>\n<li>Interface definition table</li>\n</ul>\n<h3 id=\"system-analysis\">🛠️ <a href=\"?doc=internals\">System Analysis</a></h3>\n<ul>\n<li>High-precision time synchronization mechanism</li>\n<li>PPS+PPS synchronization protocol</li>\n<li>JSON feedback data protocol</li>\n</ul>\n<h3 id=\"python\"><a href=\"?doc=python-sdk\">Python</a></h3>\n<ul>\n<li>Script synchronization mechanism</li>\n<li>Visualization interface</li>\n</ul>\n<hr>\n<blockquote>\n<p><a href=\"?doc=overview\">📝 中文页面 (Chinese Page)</a></p>\n</blockquote>",
+  "toc": [
+    {
+      "id": "core-features",
+      "text": "📁 Core Features",
+      "level": 2,
+      "children": [
+        {
+          "id": "firmware-flashing-configuration",
+          "text": "🚀 Firmware Flashing & Configuration",
+          "level": 3,
+          "children": []
+        },
+        {
+          "id": "sensor-wiring-guide",
+          "text": "🔌 Sensor Wiring Guide",
+          "level": 3,
+          "children": []
+        },
+        {
+          "id": "sdk-operation-synchronization",
+          "text": "⚙️ SDK Operation & Synchronization",
+          "level": 3,
+          "children": []
+        },
+        {
+          "id": "hardware-system-architecture",
+          "text": "🧩 Hardware System Architecture",
+          "level": 3,
+          "children": []
+        },
+        {
+          "id": "system-analysis",
+          "text": "🛠️ System Analysis",
+          "level": 3,
+          "children": []
+        },
+        {
+          "id": "python",
+          "text": "Python",
+          "level": 3,
+          "children": []
+        }
+      ]
+    }
+  ],
+  "minutes": 1
+}

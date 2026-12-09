@@ -1,0 +1,58 @@
+{
+  "slug": "sdk-examples",
+  "lang": "en",
+  "fallbackLang": null,
+  "title": "SDK Examples",
+  "html": "<h1 id=\"example-demos\">Example Demos</h1>\n<p>This directory contains example code for using SimpleSensorSync, with a total of 5 demos:</p>\n<hr>\n<h2 id=\"1-customcam-custom-camera\">1. CustomCam - Custom Camera</h2>\n<p><strong>Path</strong>: <code>CustomCam/</code></p>\n<p>Demonstrates how to implement a custom sensor by inheriting the <code>Sensor</code> class.</p>\n<p><strong>Core Files</strong>:</p>\n<ul>\n<li><code>cus_cam.h/cus_cam.cpp</code> - Custom camera class, inheriting from <code>Sensor</code></li>\n<li><code>main.cpp</code> - Demonstrates how to configure the synchronizer and receive data</li>\n</ul>\n<p><strong>Usage</strong>:</p>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">// 1. Create synchronizer\nSynchronizer synchronizer;\nsynchronizer.SetNetLink(&quot;192.168.1.188&quot;, 8888);\n\n// 2. Configure custom sensor\nauto mv_cam = std::make_shared&lt;CustomCam&gt;();\nmv_cam-&gt;SetParams({{&quot;cam_1&quot;, CAM_1}, {&quot;cam_2&quot;, CAM_2}});\nsynchronizer.UseSensor(mv_cam);\n\n// 3. Start synchronization\nsynchronizer.Start();\n\n// 4. Subscribe to data\nMessenger::GetInstance().SubStruct(&quot;imu_1&quot;, ImuCallback);\nMessenger::GetInstance().SubStruct(&quot;cam_1&quot;, ImageCallback);\n\n// 5. Stop\nsynchronizer.Stop();\n\n</code></pre></div>\n<hr>\n<h2 id=\"2-videocam-video-camera\">2. VideoCam - Video Camera</h2>\n<p><strong>Path</strong>: <code>VideoCam/</code></p>\n<p>Uses OpenCV to read USB video devices, supporting simultaneous multi-camera acquisition.</p>\n<p><strong>Core Files</strong>:</p>\n<ul>\n<li><code>video_cam.h/video_cam.cpp</code> - Inherits <code>Sensor</code>, uses <code>cv::VideoCapture</code> to read cameras</li>\n<li><code>main.cpp</code> - Basic example</li>\n<li><code>main_ros.cpp</code> - ROS version</li>\n<li><code>main_ros2.cpp</code> - ROS2 version</li>\n</ul>\n<p><strong>Features</strong>:</p>\n<ul>\n<li>Each camera has its own independent reading thread</li>\n<li>Thread-safe data access</li>\n</ul>\n<hr>\n<h2 id=\"3-videocamlvi-lvi-video-camera\">3. VideoCam_LVI - LVI Video Camera</h2>\n<p><strong>Path</strong>: <code>VideoCam_LVI/</code></p>\n<p>LVI device-specific version of VideoCam, with the same interface as VideoCam.</p>\n<hr>\n<h2 id=\"4-netcam-ethernet-industrial-camera\">4. NetCam - Ethernet Industrial Camera</h2>\n<p><strong>Path</strong>: <code>NetCam/</code></p>\n<p>Supports Ethernet industrial cameras (e.g., Hikvision, etc.), including ROS and ROS2 examples.</p>\n<p><strong>Core Files</strong>:</p>\n<ul>\n<li><code>mv_cam.h/mv_cam.cpp</code> - Ethernet camera implementation</li>\n<li><code>main.cpp</code> - Basic example</li>\n<li><code>main_ros.cpp</code> - ROS version</li>\n<li><code>main_ros2.cpp</code> - ROS2 version</li>\n</ul>\n<hr>\n<h2 id=\"5-netcamlvi-lvi-ethernet-camera\">5. NetCam_LVI - LVI Ethernet Camera</h2>\n<p><strong>Path</strong>: <code>NetCam_LVI/</code></p>\n<p>LVI device-specific version of NetCam.</p>\n<hr>\n<h2 id=\"build-instructions\">Build Instructions</h2>\n<div class=\"doc-code\" data-lang=\"bash\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-bash\">cd example\nmkdir build &amp;&amp; cd build\ncmake ..\nmake\n\n</code></pre></div>\n<hr>\n<h2 id=\"data-callback-example\">Data Callback Example</h2>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">void ImuCallback(const void* msg, size_t) {\n    const auto* imu_data = static_cast&lt;const ImuData*&gt;(msg);\n    // Process IMU data\n}\n\nvoid ImageCallback(const void* msg, size_t) {\n    const auto* cam_data = static_cast&lt;const CamData*&gt;(msg);\n    // Process image data\n}\n\n</code></pre></div>\n<hr>\n<h2 id=\"standard-way-to-inherit-the-sensor-class\">Standard Way to Inherit the Sensor Class</h2>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">class MyCam final : public Sensor {\n public:\n  ~MyCam() override;\n\n  bool Initialization() override;  // Initialize camera\n  void Stop() override;            // Stop acquisition\n  void Start() override;           // Start acquisition\n\n private:\n  void Receive(void* handle, const std::string&amp;) override;  // Data reception\n};\n\n</code></pre></div>\n<blockquote>\n<p><a href=\"?doc=sdk-examples\">📝 中文页面 (Chinese Page)</a></p>\n</blockquote>",
+  "toc": [
+    {
+      "id": "1-customcam-custom-camera",
+      "text": "1. CustomCam - Custom Camera",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "2-videocam-video-camera",
+      "text": "2. VideoCam - Video Camera",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "3-videocamlvi-lvi-video-camera",
+      "text": "3. VideoCam_LVI - LVI Video Camera",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "4-netcam-ethernet-industrial-camera",
+      "text": "4. NetCam - Ethernet Industrial Camera",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "5-netcamlvi-lvi-ethernet-camera",
+      "text": "5. NetCam_LVI - LVI Ethernet Camera",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "build-instructions",
+      "text": "Build Instructions",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "data-callback-example",
+      "text": "Data Callback Example",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "standard-way-to-inherit-the-sensor-class",
+      "text": "Standard Way to Inherit the Sensor Class",
+      "level": 2,
+      "children": []
+    }
+  ],
+  "minutes": 1
+}

@@ -1,0 +1,246 @@
+{
+  "generated": "2026-12-09T23:17:28+08:00",
+  "product": "simplesensorsync",
+  "groups": [
+    {
+      "id": "start",
+      "title": {
+        "zh": "快速开始",
+        "en": "Get started"
+      }
+    },
+    {
+      "id": "hardware",
+      "title": {
+        "zh": "硬件",
+        "en": "Hardware"
+      }
+    },
+    {
+      "id": "software",
+      "title": {
+        "zh": "软件与 SDK",
+        "en": "Software & SDK"
+      }
+    },
+    {
+      "id": "internals",
+      "title": {
+        "zh": "深入原理",
+        "en": "Under the hood"
+      }
+    }
+  ],
+  "docs": [
+    {
+      "slug": "overview",
+      "group": "start",
+      "title": {
+        "zh": "产品概览",
+        "en": "Overview"
+      },
+      "desc": {
+        "zh": "从烧写固件、配置参数到验证传感器同步的完整上手路径。",
+        "en": "The full path from flashing firmware to verifying sensor synchronisation."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 1,
+        "en": 1
+      },
+      "updated": "2026-09-17"
+    },
+    {
+      "slug": "firmware",
+      "group": "start",
+      "title": {
+        "zh": "固件烧录与配置",
+        "en": "Firmware Flashing & Setup"
+      },
+      "desc": {
+        "zh": "进入下载模式、上传 UF2 固件，并用网页工具或串口下发 JSON 参数。",
+        "en": "Enter download mode, upload the UF2 firmware and push JSON parameters via the web tool or a serial console."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 5,
+        "en": 5
+      },
+      "updated": "2026-12-09"
+    },
+    {
+      "slug": "wiring",
+      "group": "hardware",
+      "title": {
+        "zh": "传感器接线图鉴",
+        "en": "Sensor Wiring Guide"
+      },
+      "desc": {
+        "zh": "相机、雷达、GPS 与 IMU 的接线方式，以及逐类的同步验证方法。",
+        "en": "Wiring for cameras, LiDARs, GPS and IMUs, plus per-class sync verification."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 3,
+        "en": 3
+      },
+      "updated": "2026-08-03"
+    },
+    {
+      "slug": "architecture",
+      "group": "hardware",
+      "title": {
+        "zh": "硬件系统架构",
+        "en": "Hardware Architecture"
+      },
+      "desc": {
+        "zh": "同步板的接口定义、主控与电源规格、LED 指示与通信能力。",
+        "en": "Interface definitions, MCU and power specs, LED indicators and connectivity."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 6,
+        "en": 6
+      },
+      "updated": "2026-06-29"
+    },
+    {
+      "slug": "mvs",
+      "group": "hardware",
+      "title": {
+        "zh": "MVS 使用指南",
+        "en": "MVS User Guide"
+      },
+      "desc": {
+        "zh": "用海康 MVS 配置相机名称、触发方式与曝光，并核对触发帧率。",
+        "en": "Configure camera name, trigger mode and exposure in Hikrobot MVS, then check the trigger frame rate."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 1,
+        "en": 1
+      },
+      "updated": "2026-06-29"
+    },
+    {
+      "slug": "sdk-usage",
+      "group": "software",
+      "title": {
+        "zh": "SDK 运行与同步",
+        "en": "SDK Operation & Sync"
+      },
+      "desc": {
+        "zh": "串口与网口连接、多传感器同步运行、ROS1/ROS2 例程与自定义相机。",
+        "en": "Serial and Ethernet links, multi-sensor synchronised runs, ROS1/ROS2 examples and custom cameras."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 14,
+        "en": 16
+      },
+      "updated": "2026-06-29"
+    },
+    {
+      "slug": "sdk-examples",
+      "group": "software",
+      "title": {
+        "zh": "SDK 示例",
+        "en": "SDK Examples"
+      },
+      "desc": {
+        "zh": "五个示例工程：自定义相机、视频相机、LVI 视频相机与网口工业相机。",
+        "en": "Five demo projects: custom camera, video camera, LVI video camera and GigE industrial camera."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 1,
+        "en": 1
+      },
+      "updated": "2026-06-29"
+    },
+    {
+      "slug": "python-sdk",
+      "group": "software",
+      "title": {
+        "zh": "Python SDK",
+        "en": "Python SDK"
+      },
+      "desc": {
+        "zh": "infinite_sense_core 的安装、GUI 与命令行用法，以及消息/触发 API。",
+        "en": "Install infinite_sense_core, use the GUI or CLI, and subscribe through the messaging and trigger APIs."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": false
+      },
+      "minutes": {
+        "zh": 2,
+        "en": 2
+      },
+      "updated": "2026-05-09"
+    },
+    {
+      "slug": "logging",
+      "group": "software",
+      "title": {
+        "zh": "日志使用指南",
+        "en": "Log Guide"
+      },
+      "desc": {
+        "zh": "用 SetLogPath 开启日志、运行同步器生成日志文件并取回分析。",
+        "en": "Enable logging with SetLogPath, run the synchroniser to produce log files and collect them."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 1,
+        "en": 1
+      },
+      "updated": "2026-06-29"
+    },
+    {
+      "slug": "internals",
+      "group": "internals",
+      "title": {
+        "zh": "系统解析",
+        "en": "System Analysis"
+      },
+      "desc": {
+        "zh": "时间管理、同源 PWM、PPS+GPRMC 时序与 JSON 通信协议。",
+        "en": "Time management, same-source PWM, PPS+GPRMC timing and the JSON protocol."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 4,
+        "en": 5
+      },
+      "updated": "2026-06-29"
+    }
+  ]
+}

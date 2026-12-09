@@ -1,0 +1,28 @@
+{
+  "slug": "logging",
+  "lang": "zh",
+  "fallbackLang": null,
+  "title": "日志使用指南",
+  "html": "<h1 id=\"日志开启\">日志开启</h1>\n<div class=\"doc-code\" data-lang=\"c++\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-c++\">int main() {\n  // 创建同步器\n  Synchronizer synchronizer;\n  // 加入日志前缀后开启日志功能\n  synchronizer.SetLogPath(&quot;my-log-&quot;);\n  ...\n\n</code></pre></div>\n<p>如果不配置SetLogPath。默认不产生日志数据，其中SetLogPath可以设置最小日志等级，如INFO，WARNING，ERROR，FATAL。默认是INFO。</p>\n<h1 id=\"运行同步器生成日志\">运行同步器生成日志</h1>\n<div class=\"doc-code\" data-lang=\"text\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code>\ncd SimpleSensorSync\nmkdir build &amp;&amp; cd build\ncmake .. &amp;&amp; make\ncd build/example/NetCam/\n./net_cam\n\n</code></pre></div>\n<h1 id=\"日志下载\">日志下载</h1>\n<div class=\"doc-code\" data-lang=\"text\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code>\nbuild/example/NetCam/\n├── Makefile\n├── my-log-20250728-23-10-31.log\n└── net_cam\n\n</code></pre></div>\n<p>其中：my-log-20250728-23-10-31.log为生成的日志文件，名称按照运行时的系统时间生成。</p>",
+  "toc": [
+    {
+      "id": "日志开启",
+      "text": "日志开启",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "运行同步器生成日志",
+      "text": "运行同步器生成日志",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "日志下载",
+      "text": "日志下载",
+      "level": 1,
+      "children": []
+    }
+  ],
+  "minutes": 1
+}

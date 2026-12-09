@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SimpleSensorSync · 多传感器时间同步方案 · InfiniteSenseLab</title>
+  <meta name="description" content="SimpleSensorSync：5 路同源 PWM 触发、2 路 PPS 授时输出、1 路 GPS PPS 输入的多传感器时间同步板，配套 C++ / Python SDK、网页配置工具与完整日志体系。" />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
+  <link rel="stylesheet" href="../../assets/css/base.css" />
+  <link rel="stylesheet" href="../../assets/css/product.css" />
+  <script>
+    // 在首帧前应用主题与语言，避免闪烁
+    (function () {
+      try {
+        var t = localStorage.getItem("isl.theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+        var l = localStorage.getItem("isl.lang");
+        if (l) document.documentElement.dataset.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body data-title-zh="SimpleSensorSync · 多传感器时间同步方案" data-title-en="SimpleSensorSync · Multi-sensor time synchronization">
+  <a class="sr-only" href="#main">Skip to content</a>
+
+  <!-- ======================= Header（复用首页结构） ======================= -->
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../../index.html" aria-label="InfiniteSenseLab">
+        <img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" loading="lazy" decoding="async" />
+      </a>
+      <span class="brand__divider" aria-hidden="true"></span>
+      <span class="brand__product">Sensing, Synchronized</span>
+
+      <nav class="nav" aria-label="Main">
+        <a href="../../index.html#products" class="i18n-zh is-active" aria-current="page">产品</a>
+        <a href="../../index.html#products" class="i18n-en is-active" aria-current="page">Products</a>
+        <a href="../../index.html#capabilities" class="i18n-zh">技术能力</a>
+        <a href="../../index.html#capabilities" class="i18n-en">Capabilities</a>
+        <a href="docs.html" class="i18n-zh">文档</a>
+        <a href="docs.html" class="i18n-en">Docs</a>
+        <a href="../../index.html#about" class="i18n-zh">关于</a>
+        <a href="../../index.html#about" class="i18n-en">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="zh" aria-pressed="true">中</button>
+          <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" data-menu-toggle aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" data-mobile-nav aria-label="Mobile">
+      <a href="../../index.html#products"><span class="i18n-zh">产品</span><span class="i18n-en">Products</span></a>
+      <a href="../../index.html#capabilities"><span class="i18n-zh">技术能力</span><span class="i18n-en">Capabilities</span></a>
+      <a href="docs.html"><span class="i18n-zh">SimpleSensorSync 文档中心</span><span class="i18n-en">SimpleSensorSync Docs</span></a>
+      <a href="../../index.html#about"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
+    </nav>
+  </header>
+
+  <!-- ======================= 产品内导航 ======================= -->
+  <div class="product-nav" data-product-nav>
+    <div class="container product-nav__inner">
+      <span class="product-nav__label mono">P-01 · SIMPLESENSORSYNC</span>
+      <nav class="product-nav__links" aria-label="Product sections">
+        <a href="#overview" class="is-active" aria-current="true"><span class="i18n-zh">概览</span><span class="i18n-en">Overview</span></a>
+        <a href="#sync"><span class="i18n-zh">同步原理</span><span class="i18n-en">How it syncs</span></a>
+        <a href="#specs"><span class="i18n-zh">规格</span><span class="i18n-en">Specs</span></a>
+        <a href="#devices"><span class="i18n-zh">设备</span><span class="i18n-en">Devices</span></a>
+        <a href="#software"><span class="i18n-zh">软件</span><span class="i18n-en">Software</span></a>
+        <a href="#downloads"><span class="i18n-zh">下载</span><span class="i18n-en">Downloads</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- ======================= 01 Hero ======================= -->
+    <section class="product-hero" id="overview">
+      <div class="bg-grid" aria-hidden="true"></div>
+      <div class="glow-orb product-hero__orb-a" aria-hidden="true"></div>
+      <div class="glow-orb product-hero__orb-b" aria-hidden="true"></div>
+
+      <div class="container product-hero__grid">
+        <div class="product-hero__text">
+          <span class="eyebrow">P-01 · <span class="i18n-zh">同步硬件</span><span class="i18n-en">Sync hardware</span></span>
+
+          <h1 class="product-hero__title">
+            SimpleSensorSync
+            <span class="product-hero__subtitle i18n-zh">多传感器<em>时间同步</em>板与软件栈</span>
+            <span class="product-hero__subtitle i18n-en">A <em>time-sync</em> board and software stack for multi-sensor systems</span>
+          </h1>
+
+          <p class="product-hero__lead i18n-zh">
+            一块板把相机、IMU、激光雷达和 GPS 放进同一条时间轴：五路同源 PWM 触发相位锁定，两路 PPS 为雷达与工业 IMU 授时，
+            一路 PPS 从 GNSS 取基准秒。每个触发上升沿由板载微控制器打上微秒级时间戳回传上位机，
+            融合算法拿到的每一帧都自带可对齐的时间。
+          </p>
+          <p class="product-hero__lead i18n-en">
+            One board puts cameras, IMUs, LiDARs and GPS on a single timeline: five phase-locked PWM triggers,
+            two PPS outputs disciplining LiDARs and industrial IMUs, one PPS input taking the second from GNSS.
+            Every trigger edge is timestamped on-board to the microsecond and reported to the host, so each frame
+            arrives ready to align.
+          </p>
+
+          <div class="product-kpis">
+            <div class="product-kpi">
+              <div class="product-kpi__value"><b data-count="5">5</b><small>ch</small></div>
+              <div class="product-kpi__label i18n-zh">同源 PWM 触发<br />1 Hz – 10 kHz 可编程</div>
+              <div class="product-kpi__label i18n-en">Homologous PWM triggers<br />1 Hz – 10 kHz, programmable</div>
+            </div>
+            <div class="product-kpi">
+              <div class="product-kpi__value"><b data-count="2">2</b><small>+1 PPS</small></div>
+              <div class="product-kpi__label i18n-zh">PPS 授时输出<br />1 路 GPS 秒脉冲输入</div>
+              <div class="product-kpi__label i18n-en">PPS timing outputs<br />1 GPS second-pulse input</div>
+            </div>
+            <div class="product-kpi">
+              <div class="product-kpi__value"><b>μs</b><small>级</small></div>
+              <div class="product-kpi__label i18n-zh">触发沿时间戳精度<br />微秒单位整数回传</div>
+              <div class="product-kpi__label i18n-en">Trigger-edge timestamps<br />integer microseconds</div>
+            </div>
+            <div class="product-kpi">
+              <div class="product-kpi__value"><b data-count="200">200</b><small>Hz</small></div>
+              <div class="product-kpi__label i18n-zh">典型最高触发频率<br />相机 10 Hz 与 IMU 整数倍对齐</div>
+              <div class="product-kpi__label i18n-en">Typical max trigger rate<br />10 Hz camera on an IMU grid</div>
+            </div>
+          </div>
+
+          <div class="product-hero__cta">
+            <a class="btn btn--primary" href="docs.html?doc=overview">
+              <span class="i18n-zh">阅读文档</span>
+              <span class="i18n-en">Read the docs</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width: 16px; height: 16px">
+                <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.35 4.7-4.58 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+              </svg>
+              GitHub
+            </a>
+            <a class="btn btn--ghost" href="https://item.taobao.com/item.htm?id=832624497202" target="_blank" rel="noopener">
+              <span class="i18n-zh">淘宝购买</span>
+              <span class="i18n-en">Buy (Taobao)</span>
+            </a>
+          </div>
+
+          <div class="product-hero__meta">
+            <span class="i18n-zh">V3 / V4 / MINI 三个硬件版本</span>
+            <span class="i18n-en">V3 / V4 / MINI hardware revisions</span>
+            <span class="i18n-zh">串口 921600 / W5500 百兆网口</span>
+            <span class="i18n-en">921600 serial / W5500 100M Ethernet</span>
+          </div>
+        </div>
+
+        <figure class="product-hero__media reveal">
+          <div class="product-hero__frame" data-tilt>
+            <picture>
+              <source
+                type="image/webp"
+                srcset="../../assets/img/brand/board-v4-800.webp 800w, ../../assets/img/brand/board-v4-1400.webp 1400w"
+                sizes="(max-width: 900px) 90vw, 540px" />
+              <img src="../../assets/img/brand/board-v4.png" width="1400" height="816"
+                   alt="SimpleSensorSync V4 同步板实拍：PWM 触发接口、PPS 接口、网口与 Type-C" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          <figcaption class="product-hero__caption">
+            <span class="mono">V4</span>
+            <span class="i18n-zh">5 路 PWM · 2 路 PPS 输出 · 1 路 PPS 输入 · W5500 · ICM-42688P</span>
+            <span class="i18n-en">5× PWM · 2× PPS out · 1× PPS in · W5500 · ICM-42688P</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ======================= 02 同步原理 ======================= -->
+    <section class="section product-section" id="sync">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">同步原理</span><span class="i18n-en">How it syncs</span></span>
+          <h2 class="section-title i18n-zh">同步不是“对表”，而是让所有触发共用一个相位</h2>
+          <h2 class="section-title i18n-en">Sync is not clock correction — it is one shared phase for every trigger</h2>
+          <p class="section-desc i18n-zh">
+            SimpleSensorSync 把时间问题拆成两件事：板卡与上位机的时钟对齐（t_pc == t_sys），
+            以及板内向所有传感器分发的同源触发。前者决定时间戳属于哪条时间轴，后者决定不同频率的传感器
+            是否真的在同一时刻采样。
+          </p>
+          <p class="section-desc i18n-en">
+            SimpleSensorSync splits the timing problem in two: aligning the board clock with the host
+            (t_pc == t_sys), and distributing one homologous trigger to every sensor. The first decides which
+            timeline a timestamp belongs to; the second decides whether differently-rated sensors sample the same instant.
+          </p>
+        </div>
+
+        <div class="product-sync">
+          <div class="scope reveal" data-scope aria-label="同源 PWM 与 PPS 输出的同步时序">
+            <div class="scope__bar">
+              <div class="scope__lights" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="scope__title">sync_timing · window 1.0 s</span>
+              <span class="scope__live"><span class="dot"></span>PPS LOCKED</span>
+            </div>
+            <div class="scope__body"></div>
+            <div class="scope__foot">
+              <span class="i18n-zh">同源触发 · 相位对齐 · 时间戳回传</span>
+              <span class="i18n-en">Homologous triggers · phase aligned · timestamps reported</span>
+              <b class="mono">Δt = 0</b>
+            </div>
+          </div>
+
+          <ol class="sync-steps">
+            <li class="sync-step reveal">
+              <span class="sync-step__idx mono">01</span>
+              <div>
+                <h3 class="sync-step__title i18n-zh">上位机与板卡时钟对齐</h3>
+                <h3 class="sync-step__title i18n-en">Align the host and board clocks</h3>
+                <p class="i18n-zh">
+                  SDK 与固件之间周期性交换时间戳，估计链路单向时延与晶振偏差（<code class="mono">xtal_diff</code>），
+                  把上位机时间 t_pc 与系统时间 t_sys 校到同一参考；GPS 接入时再用 1PPS + GPRMC 估计
+                  t_sys = t_gps + Δt。
+                </p>
+                <p class="i18n-en">
+                  The SDK and firmware exchange timestamps periodically to estimate one-way delay and crystal
+                  deviation (<code class="mono">xtal_diff</code>), pulling t_pc and t_sys onto one reference. With
+                  a GNSS receiver attached, t_sys = t_gps + Δt is estimated from 1PPS + GPRMC.
+                </p>
+              </div>
+            </li>
+            <li class="sync-step reveal">
+              <span class="sync-step__idx mono">02</span>
+              <div>
+                <h3 class="sync-step__title i18n-zh">下发配置</h3>
+                <h3 class="sync-step__title i18n-en">Push the configuration</h3>
+                <p class="i18n-zh">
+                  一条 JSON 同时声明每路触发频率、网口 IP 与端口、三路串口波特率、是否启用 GPS 与 PPS 输出。
+                  配置写入后可掉电保持，也可以用出厂重置固件回到默认值。
+                </p>
+                <p class="i18n-en">
+                  A single JSON frame declares every trigger rate, the IP and port, three UART baud rates, and
+                  whether GPS and PPS output are enabled. Settings survive power cycles and can be reset by the
+                  factory-reset firmware.
+                </p>
+              </div>
+            </li>
+            <li class="sync-step reveal">
+              <span class="sync-step__idx mono">03</span>
+              <div>
+                <h3 class="sync-step__title i18n-zh">同源 PWM 触发</h3>
+                <h3 class="sync-step__title i18n-en">Trigger with homologous PWM</h3>
+                <p class="i18n-zh">
+                  五路 PWM 由同一时钟分频派生，频率不同但相位锁定。因此 10 Hz 的相机帧一定落在 100 Hz IMU
+                  采样的整数倍位置上——不是“大致同时”，而是结构上必然对齐。
+                </p>
+                <p class="i18n-en">
+                  All five PWM channels are divided from one clock, so different rates keep a locked phase. A
+                  10 Hz camera frame therefore always lands on an integer multiple of the 100 Hz IMU grid — not
+                  approximately together, but aligned by construction.
+                </p>
+              </div>
+            </li>
+            <li class="sync-step reveal">
+              <span class="sync-step__idx mono">04</span>
+              <div>
+                <h3 class="sync-step__title i18n-zh">时间戳回传与插值</h3>
+                <h3 class="sync-step__title i18n-en">Timestamp feedback and interpolation</h3>
+                <p class="i18n-zh">
+                  每个触发上升沿由板卡打上微秒级时间戳，连同 8 位设备状态掩码回传（如
+                  <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>）。上位机按时间戳插值，
+                  即可把不同延迟的传感器数据归到同一时刻。
+                </p>
+                <p class="i18n-en">
+                  Every rising edge is stamped on-board to the microsecond and reported together with an 8-bit
+                  device mask (e.g. <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>). The host
+                  interpolates by timestamp and folds sensors with different latencies onto one instant.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <figure class="align-fig reveal">
+          <div class="align-fig__head">
+            <span class="mono">phase_lock · 1.000 s</span>
+            <span class="chip chip--accent"><span class="dot"></span>CAM_1 10 Hz / IMU_2 100 Hz</span>
+          </div>
+          <div class="align-fig__canvas">
+            <svg viewBox="0 0 640 214" role="img" aria-label="10 Hz 相机帧与 100 Hz IMU 采样在整数倍相位上对齐">
+              <defs>
+                <pattern id="imu-ticks" width="6" height="14" patternUnits="userSpaceOnUse">
+                  <rect x="0" y="0" width="1.4" height="14" fill="var(--accent)" opacity="0.5" />
+                </pattern>
+                <linearGradient id="align-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="var(--accent)" stop-opacity="0.05" />
+                  <stop offset="0.5" stop-color="var(--accent)" stop-opacity="0.6" />
+                  <stop offset="1" stop-color="var(--accent)" stop-opacity="0.05" />
+                </linearGradient>
+              </defs>
+
+              <!-- CAM 行 -->
+              <text x="8" y="46" class="align-fig__label">CAM_1</text>
+              <text x="8" y="60" class="align-fig__sub">10 Hz</text>
+              <line x1="84" y1="52" x2="628" y2="52" class="align-fig__base" />
+              <g class="align-fig__frames">
+                <rect x="82" y="40" width="10" height="24" rx="2" /><rect x="142" y="40" width="10" height="24" rx="2" />
+                <rect x="202" y="40" width="10" height="24" rx="2" /><rect x="262" y="40" width="10" height="24" rx="2" />
+                <rect x="322" y="40" width="10" height="24" rx="2" /><rect x="382" y="40" width="10" height="24" rx="2" />
+                <rect x="442" y="40" width="10" height="24" rx="2" /><rect x="502" y="40" width="10" height="24" rx="2" />
+                <rect x="562" y="40" width="10" height="24" rx="2" /><rect x="622" y="40" width="10" height="24" rx="2" />
+              </g>
+
+              <!-- IMU 行 -->
+              <text x="8" y="112" class="align-fig__label">IMU_2</text>
+              <text x="8" y="126" class="align-fig__sub">100 Hz</text>
+              <line x1="84" y1="118" x2="628" y2="118" class="align-fig__base" />
+              <rect x="84" y="104" width="544" height="14" fill="url(#imu-ticks)" />
+
+              <!-- 对齐列 -->
+              <rect class="align-fig__lock" x="320" y="26" width="2" height="150" fill="url(#align-glow)" />
+              <line x1="321" y1="26" x2="321" y2="176" class="align-fig__lock-line" />
+              <text x="328" y="24" class="align-fig__note">k · 100 ms</text>
+
+              <!-- 时间轴 -->
+              <line x1="84" y1="176" x2="628" y2="176" class="align-fig__axis" />
+              <text x="84" y="196" class="align-fig__tick">0.0</text>
+              <text x="220" y="196" class="align-fig__tick">0.25</text>
+              <text x="356" y="196" class="align-fig__tick">0.50</text>
+              <text x="492" y="196" class="align-fig__tick">0.75</text>
+              <text x="628" y="196" class="align-fig__tick align-fig__tick--end">1.00 s</text>
+            </svg>
+          </div>
+          <figcaption class="align-fig__foot">
+            <span class="i18n-zh">1 秒窗口：10 Hz 相机帧（方块）与 100 Hz IMU 采样（细线）共享同一相位基准，任意相机帧都落在 IMU 的整数倍格点上。</span>
+            <span class="i18n-en">One-second window: 10 Hz camera frames (blocks) and 100 Hz IMU samples (ticks) share one phase reference — every frame lands on an IMU grid point.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ======================= 03 关键能力 ======================= -->
+    <section class="section product-section" id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">关键能力</span><span class="i18n-en">Capabilities</span></span>
+          <h2 class="section-title i18n-zh">硬件、协议、SDK、工具，各自负责一段确定性</h2>
+          <h2 class="section-title i18n-en">Hardware, protocol, SDK and tooling — each owns one part of the determinism</h2>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12h4l2-6 3 12 2.5-8 2 4h6.5" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">同源触发</h3>
+            <h3 class="i18n-en">Homologous triggering</h3>
+            <p class="i18n-zh">五路 PWM 由同一时钟派生，各自可编程频率，相位天然锁定；相机、IMU、外部设备可以按整数倍关系组合。</p>
+            <p class="i18n-en">Five PWM channels divided from one clock, independently programmable, inherently phase-locked — mix cameras and IMUs in integer multiples.</p>
+            <span class="cap-card__tag mono">PWM × 5 · 1 Hz–10 kHz</span>
+          </article>
+
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">PPS / GPS 授时</h3>
+            <h3 class="i18n-en">PPS / GPS time transfer</h3>
+            <p class="i18n-zh">两路 PPS 输出以 1 Hz 秒脉冲加串口时间信息模拟 GPS，为雷达与工业 IMU 授时；一路 PPS 输入从 GNSS 取基准秒与 GPRMC。</p>
+            <p class="i18n-en">Two PPS outputs emit a 1 Hz second pulse plus serial time-of-day, acting as a GPS to LiDARs and industrial IMUs; one PPS input takes the reference second and GPRMC from GNSS.</p>
+            <span class="cap-card__tag mono">PPS OUT × 2 · PPS IN × 1</span>
+          </article>
+
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="7" r="2.4" /><circle cx="18" cy="7" r="2.4" /><circle cx="12" cy="17.5" r="2.4" />
+                <path d="M8.4 7h7.2M7 9.2l3.6 6.6M17 9.2l-3.6 6.6" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">雷达 + 相机 + IMU 混合</h3>
+            <h3 class="i18n-en">LiDAR + camera + IMU, mixed</h3>
+            <p class="i18n-zh">8 个设备通道位（IMU_1/2、CAM_1–4、LASER、GPS）随触发帧一起上报状态掩码，任何组合都可追溯哪一帧在何时被触发。</p>
+            <p class="i18n-en">Eight channel bits (IMU_1/2, CAM_1–4, LASER, GPS) ride along with every trigger frame, so any combination stays traceable to the instant it fired.</p>
+            <span class="cap-card__tag mono">BIT0–BIT7 status mask</span>
+          </article>
+
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">C++ / Python SDK</h3>
+            <h3 class="i18n-en">C++ / Python SDK</h3>
+            <p class="i18n-zh">C++ SDK 提供 Synchronizer 与 Messenger 订阅接口，Python 包 <code class="mono">infinite_sense_core</code> 提供同一套语义映射，覆盖 ROS1 / ROS2 场景。</p>
+            <p class="i18n-en">The C++ SDK exposes Synchronizer plus Messenger subscriptions; the <code class="mono">infinite_sense_core</code> Python package mirrors the same semantics for ROS1 / ROS2 workflows.</p>
+            <span class="cap-card__tag mono">C++17 · PyPI 0.2.0</span>
+          </article>
+
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 8h18M8 12h8M8 15h5" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">网页配置工具</h3>
+            <h3 class="i18n-en">Browser configuration tool</h3>
+            <p class="i18n-zh">不装驱动、不写脚本，在浏览器里连上板卡即可改触发频率、IP、波特率并下发，适合现场快速换传感器组合。</p>
+            <p class="i18n-en">No drivers, no scripts: connect the board in a browser, change trigger rates, IP and baud rates, and push. Built for swapping sensor rigs on site.</p>
+            <span class="cap-card__tag mono">WebSerial / 免安装</span>
+          </article>
+
+          <article class="cap-card card--glow reveal">
+            <div class="cap-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5h16M4 12h10M4 19h13" /><circle cx="18" cy="12" r="2" /><circle cx="20" cy="19" r="2" />
+              </svg>
+            </div>
+            <h3 class="i18n-zh">日志与验证工具链</h3>
+            <h3 class="i18n-en">Logging and verification</h3>
+            <p class="i18n-zh">分级日志记录同步状态与配置变更，四类 LED 分别指示系统、同步、触发、传输；GUI 实时画出 8 路触发节拍，异常一眼可辨。</p>
+            <p class="i18n-en">Levelled logs capture sync state and configuration changes; four LEDs report system, sync, trigger and transfer. The GUI plots all eight trigger streams live.</p>
+            <span class="cap-card__tag mono">sys · sync · trig · link</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 04 硬件规格 ======================= -->
+    <section class="section product-section" id="specs">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">硬件规格</span><span class="i18n-en">Specifications</span></span>
+          <h2 class="section-title i18n-zh">所有会影响时间戳的参数，都写在明面上</h2>
+          <h2 class="section-title i18n-en">Every parameter that touches a timestamp is stated up front</h2>
+          <p class="section-desc i18n-zh">
+            下表以 V4 板为准，V3 与 MINI 在接口数量与结构上略有差异。带“详见文档”的条目指向对应章节，
+            含接线定义、时序图与电源注意事项。
+          </p>
+          <p class="section-desc i18n-en">
+            The table describes the V4 board; V3 and MINI differ slightly in connector count and mechanical layout.
+            Rows marked with a documentation link point to connector pinouts, timing diagrams and power notes.
+          </p>
+        </div>
+
+        <div class="spec-wrap">
+          <div class="spec-blocks">
+            <section class="spec-block reveal">
+              <h3 class="spec-block__title"><span class="mono">01</span><span class="i18n-zh">主控</span><span class="i18n-en">Processing</span></h3>
+              <dl class="spec-list">
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">主控芯片</span><span class="i18n-en">MCU</span></dt>
+                  <dd><span class="i18n-zh">双核 Arm Cortex-M0+，主频 133 MHz</span><span class="i18n-en">Dual-core Arm Cortex-M0+, 133 MHz</span></dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">内存</span><span class="i18n-en">Memory</span></dt>
+                  <dd><span class="i18n-zh">264 KB SRAM，多路 DMA 通道</span><span class="i18n-en">264 KB SRAM, multi-channel DMA</span></dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">固件升级</span><span class="i18n-en">Firmware update</span></dt>
+                  <dd>
+                    <span class="i18n-zh">UF2 拖拽烧录（RP1-RP2 磁盘），支持出厂重置固件</span>
+                    <span class="i18n-en">UF2 drag-and-drop (RP1-RP2 volume), with a factory-reset build</span>
+                    <a class="spec-link" href="docs.html?doc=firmware"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="spec-block reveal">
+              <h3 class="spec-block__title"><span class="mono">02</span><span class="i18n-zh">触发与授时</span><span class="i18n-en">Trigger &amp; timing</span></h3>
+              <dl class="spec-list">
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">PWM 触发输出</span><span class="i18n-en">PWM outputs</span></dt>
+                  <dd>
+                    <span class="i18n-zh">5 路同源可编程，1 Hz – 10 kHz，3.3 V 电平，单口供电 &lt; 0.3 W</span>
+                    <span class="i18n-en">5 homologous channels, 1 Hz – 10 kHz, 3.3 V, &lt; 0.3 W per connector</span>
+                    <a class="spec-link" href="docs.html?doc=wiring"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">PPS 输出</span><span class="i18n-en">PPS outputs</span></dt>
+                  <dd>
+                    <span class="i18n-zh">2 路，1 Hz 秒脉冲 + 串口时间信息（默认 9600 bps），供雷达 / 外部 IMU</span>
+                    <span class="i18n-en">2 channels, 1 Hz pulse + serial time-of-day (9600 bps default) for LiDARs / external IMUs</span>
+                    <a class="spec-link" href="docs.html?doc=architecture"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">PPS 输入</span><span class="i18n-en">PPS input</span></dt>
+                  <dd>
+                    <span class="i18n-zh">1 路，接 GNSS 接收机 1PPS + GPRMC（NMEA0183）</span>
+                    <span class="i18n-en">1 channel, GNSS 1PPS + GPRMC (NMEA0183)</span>
+                    <a class="spec-link" href="docs.html?doc=architecture"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">时间戳</span><span class="i18n-en">Timestamps</span></dt>
+                  <dd><span class="i18n-zh">触发上升沿微秒级整数时间戳 + 8 位状态掩码回传</span><span class="i18n-en">Microsecond integer stamp per rising edge, plus an 8-bit status mask</span></dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="spec-block reveal">
+              <h3 class="spec-block__title"><span class="mono">03</span><span class="i18n-zh">通信</span><span class="i18n-en">Connectivity</span></h3>
+              <dl class="spec-list">
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">以太网</span><span class="i18n-en">Ethernet</span></dt>
+                  <dd>
+                    <span class="i18n-zh">W5500 全硬件 TCP/IP 控制器，100/10 M，默认 192.168.1.188:8888</span>
+                    <span class="i18n-en">W5500 hardware TCP/IP controller, 100/10 M, default 192.168.1.188:8888</span>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">串口</span><span class="i18n-en">Serial</span></dt>
+                  <dd>
+                    <span class="i18n-zh">USB Type-C 虚拟串口，可配置最高 921600 bps；另有两路外设串口（雷达 9600 / GPS 115200）</span>
+                    <span class="i18n-en">USB Type-C virtual port, configurable up to 921600 bps; two auxiliary UARTs (LiDAR 9600 / GPS 115200)</span>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">协议</span><span class="i18n-en">Protocol</span></dt>
+                  <dd>
+                    <span class="i18n-zh">CAN 风格 JSON 帧：<code class="mono">cfg</code> / <code class="mono">imu</code> / <code class="mono">t</code> / <code class="mono">GNGGA</code></span>
+                    <span class="i18n-en">CAN-style JSON frames: <code class="mono">cfg</code> / <code class="mono">imu</code> / <code class="mono">t</code> / <code class="mono">GNGGA</code></span>
+                    <a class="spec-link" href="docs.html?doc=internals"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="spec-block reveal">
+              <h3 class="spec-block__title"><span class="mono">04</span><span class="i18n-zh">电源与对外供电</span><span class="i18n-en">Power</span></h3>
+              <dl class="spec-list">
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">输入</span><span class="i18n-en">Input</span></dt>
+                  <dd><span class="i18n-zh">10–24 V 宽压输入，推荐 12 V</span><span class="i18n-en">10–24 V wide input, 12 V recommended</span></dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">板内功耗</span><span class="i18n-en">Board draw</span></dt>
+                  <dd><span class="i18n-zh">&lt; 1 W</span><span class="i18n-en">&lt; 1 W</span></dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">对外供电</span><span class="i18n-en">Auxiliary rails</span></dt>
+                  <dd>
+                    <span class="i18n-zh">12 V @ 1 A（默认不转发到 PWM 口，需短接背面电阻）· 5 V @ 0.2 A · 3.3 V @ 0.1 A</span>
+                    <span class="i18n-en">12 V @ 1 A (not forwarded to the PWM header by default; bridge the rear resistor) · 5 V @ 0.2 A · 3.3 V @ 0.1 A</span>
+                    <a class="spec-link" href="docs.html?doc=wiring"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="spec-block reveal">
+              <h3 class="spec-block__title"><span class="mono">05</span><span class="i18n-zh">板载传感器与指示</span><span class="i18n-en">On-board sensing &amp; LEDs</span></h3>
+              <dl class="spec-list">
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">IMU</span><span class="i18n-en">IMU</span></dt>
+                  <dd>
+                    <span class="i18n-zh">ICM-42688P（2026-09-16 起新批次为 ICM42670P），6 轴，可做航姿解算</span>
+                    <span class="i18n-en">ICM-42688P (ICM42670P in batches from 2026-09-16), 6-axis, attitude estimation supported</span>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">状态指示</span><span class="i18n-en">Indicators</span></dt>
+                  <dd><span class="i18n-zh">4 类 LED：系统运行 / 同步节拍 / 触发节拍 / 数据传输</span><span class="i18n-en">Four LED groups: system, sync rate, trigger rate, link activity</span></dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">外观尺寸</span><span class="i18n-en">Dimensions</span></dt>
+                  <dd>
+                    <span class="i18n-zh">尺寸图与安装孔位见文档</span>
+                    <span class="i18n-en">Dimensional drawing and mounting holes in the docs</span>
+                    <a class="spec-link" href="docs.html?doc=architecture"><span class="i18n-zh">详见文档</span><span class="i18n-en">Docs</span></a>
+                  </dd>
+                </div>
+                <div class="spec-row">
+                  <dt><span class="i18n-zh">硬件版本</span><span class="i18n-en">Revisions</span></dt>
+                  <dd><span class="i18n-zh">V3 / V4 / MINI</span><span class="i18n-en">V3 / V4 / MINI</span></dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+
+          <aside class="spec-aside reveal">
+            <figure class="spec-figure">
+              <img src="../../assets/img/wiki/db5ecf76aac1.png" width="1114" height="788"
+                   alt="SimpleSensorSync 同步板外观尺寸图（正视图与安装孔位）" loading="lazy" decoding="async" />
+              <figcaption class="i18n-zh">V4 同步板外观尺寸图，安装孔位与接口位置一目了然。</figcaption>
+              <figcaption class="i18n-en">V4 dimensional drawing: mounting holes and connector placement at a glance.</figcaption>
+            </figure>
+            <div class="spec-aside__note">
+              <h4 class="i18n-zh">PWM 触发口定义</h4>
+              <h4 class="i18n-en">PWM trigger pinout</h4>
+              <ul class="spec-pins">
+                <li><span class="mono">VIN_O</span><span class="i18n-zh">12 V 转发（默认悬空）</span><span class="i18n-en">12 V passthrough (open by default)</span></li>
+                <li><span class="mono">3.3V_O</span><span class="i18n-zh">3.3 V 输出，&lt; 0.3 W</span><span class="i18n-en">3.3 V output, &lt; 0.3 W</span></li>
+                <li><span class="mono">CAM_TRIGGER</span><span class="i18n-zh">触发信号，上升沿有效</span><span class="i18n-en">Trigger output, rising edge</span></li>
+                <li><span class="mono">GND</span><span class="i18n-zh">信号与电源参考地</span><span class="i18n-en">Signal and power ground</span></li>
+              </ul>
+              <a class="spec-link spec-link--block" href="docs.html?doc=wiring">
+                <span class="i18n-zh">查看完整接线图鉴</span><span class="i18n-en">Full wiring guide</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 05 支持设备 ======================= -->
+    <section class="section product-section" id="devices">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">支持设备</span><span class="i18n-en">Supported devices</span></span>
+          <h2 class="section-title i18n-zh">只要你手上的设备接受上升沿或 PPS，它就能被同步</h2>
+          <h2 class="section-title i18n-en">If it accepts a rising edge or a PPS input, it can be synchronised</h2>
+          <p class="section-desc i18n-zh">
+            下列型号已在示例工程与接线图鉴中验证。驱动侧的差异留给 SDK 示例层，硬件层始终是同五路触发与两路 PPS。
+          </p>
+          <p class="section-desc i18n-en">
+            The models below are covered by tested examples and wiring diagrams. Driver differences stay in the
+            example layer; the hardware layer is always the same five triggers and two PPS outputs.
+          </p>
+        </div>
+
+        <figure class="dev-banner card reveal">
+          <picture>
+            <source type="image/webp"
+                    srcset="../../assets/img/brand/all-sensor-720.webp 720w, ../../assets/img/brand/all-sensor-1200.webp 1200w"
+                    sizes="(max-width: 900px) 92vw, 1120px" />
+            <img src="../../assets/img/brand/all-sensor.png" width="1200" height="675"
+                 alt="多传感器同步布置：相机、IMU 与激光雷达经同步板接到同一触发源" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>
+            <span class="i18n-zh">典型布置：五路触发分别接到相机、外部 IMU 与雷达，PPS 输出为雷达授时，PPS 输入接 GNSS。</span>
+            <span class="i18n-en">Typical rig: five triggers fan out to cameras, an external IMU and LiDARs; PPS outputs time the LiDARs; PPS input takes GNSS.</span>
+          </figcaption>
+        </figure>
+
+        <div class="dev-grid">
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">A</span><span class="i18n-zh">工业相机</span><span class="i18n-en">Industrial cameras</span></h3>
+            <ul class="dev-list">
+              <li><strong>Hikvision</strong><span class="i18n-zh">海康 · 网口 / USB3</span><span class="i18n-en">GigE / USB3</span></li>
+              <li><strong>HuaRay</strong><span class="i18n-zh">华睿 · 网口</span><span class="i18n-en">GigE</span></li>
+              <li><strong>Daheng</strong><span class="i18n-zh">大恒 · 网口</span><span class="i18n-en">GigE</span></li>
+              <li><strong>Jinghang</strong><span class="i18n-zh">京航 · 网口</span><span class="i18n-en">GigE</span></li>
+              <li><strong>FLIR PointGrey</strong><span class="i18n-zh">USB3 触发模式</span><span class="i18n-en">USB3, trigger mode</span></li>
+              <li><strong>Basler</strong><span class="i18n-zh">ace / dart 系列</span><span class="i18n-en">ace / dart series</span></li>
+            </ul>
+          </section>
+
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">B</span><span class="i18n-zh">深度相机</span><span class="i18n-en">Depth cameras</span></h3>
+            <ul class="dev-list">
+              <li><strong>OAK (Luxonis)</strong><span class="i18n-zh">OAK-D 系列，FSYNC 触发</span><span class="i18n-en">OAK-D series, FSYNC trigger</span></li>
+              <li><strong>Intel RealSense</strong><span class="i18n-zh">D4xx 系列，硬件同步接口</span><span class="i18n-en">D4xx series, hardware sync</span></li>
+              <li><strong>USB UVC</strong><span class="i18n-zh">免驱相机（曝光受触发限制）</span><span class="i18n-en">Driver-free UVC cameras</span></li>
+            </ul>
+          </section>
+
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">C</span><span class="i18n-zh">IMU</span><span class="i18n-en">IMUs</span></h3>
+            <ul class="dev-list">
+              <li><strong>TDK InvenSense</strong><span class="i18n-zh">板载 ICM-42688P / ICM42670P</span><span class="i18n-en">On-board ICM-42688P / ICM42670P</span></li>
+              <li><strong>Xsens</strong><span class="i18n-zh">MTi 系列，PPS 授时</span><span class="i18n-en">MTi series, PPS disciplined</span></li>
+              <li><strong>HiPNUC</strong><span class="i18n-zh">HI 系列，PPS / 触发同步</span><span class="i18n-en">HI series, PPS / trigger sync</span></li>
+            </ul>
+          </section>
+
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">D</span><span class="i18n-zh">激光雷达</span><span class="i18n-en">LiDARs</span></h3>
+            <ul class="dev-list">
+              <li><strong>Livox</strong><span class="i18n-zh">Mid-360 / Mid-70 / Hub / Converter 1.0</span><span class="i18n-en">Mid-360 / Mid-70 / Hub / Converter 1.0</span></li>
+              <li><strong>RoboSense</strong><span class="i18n-zh">速腾 · RS 系列</span><span class="i18n-en">RS series</span></li>
+              <li><strong>Ouster</strong><span class="i18n-zh">OS 系列，PPS + 时间报文</span><span class="i18n-en">OS series, PPS + time packet</span></li>
+              <li><strong>Horizon / Tele-15</strong><span class="i18n-zh">先锋 / 泰览 系列</span><span class="i18n-en">Horizon / Tele-15 units</span></li>
+            </ul>
+          </section>
+
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">E</span><span class="i18n-zh">GPS / RTK</span><span class="i18n-en">GPS / RTK</span></h3>
+            <ul class="dev-list">
+              <li><strong>NMEA0183</strong><span class="i18n-zh">所有输出 1PPS + GPRMC 的接收机</span><span class="i18n-en">Any receiver emitting 1PPS + GPRMC</span></li>
+              <li><strong>u-blox</strong><span class="i18n-zh">F9P 等 RTK 模块</span><span class="i18n-en">F9P-class RTK modules</span></li>
+              <li><strong>Combined GNSS</strong><span class="i18n-zh">多星座 RTK 基站 / 移动站</span><span class="i18n-en">Multi-constellation base / rover</span></li>
+            </ul>
+          </section>
+
+          <section class="dev-group reveal">
+            <h3 class="dev-group__title"><span class="mono">F</span><span class="i18n-zh">主机</span><span class="i18n-en">Hosts</span></h3>
+            <ul class="dev-list">
+              <li><strong>Ubuntu x86</strong><span class="i18n-zh">PTP 类时钟对齐，ROS1 / ROS2</span><span class="i18n-en">PTP-like alignment, ROS1 / ROS2</span></li>
+              <li><strong>Jetson / ARM64</strong><span class="i18n-zh">Orin / Xavier，串口与网口均可</span><span class="i18n-en">Orin / Xavier, serial or Ethernet</span></li>
+              <li><strong>Windows</strong><span class="i18n-zh">USB 串口 + GUI 监控</span><span class="i18n-en">USB serial + GUI monitor</span></li>
+            </ul>
+          </section>
+        </div>
+
+        <p class="dev-foot reveal">
+          <span class="chip chip--accent"><span class="dot"></span><span class="i18n-zh">更多设备持续适配</span><span class="i18n-en">More devices added continuously</span></span>
+          <span class="i18n-zh">没有列到你的型号？硬件层接口是通用的：接入触发线与地线即可同步，SDK 示例层可按厂商驱动二次开发。</span>
+          <span class="i18n-en">Model missing from the list? The hardware interface is generic: wire the trigger and ground and it syncs; the example layer can be extended per vendor driver.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================= 06 软件栈 ======================= -->
+    <section class="section product-section" id="software">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">软件栈</span><span class="i18n-en">Software stack</span></span>
+          <h2 class="section-title i18n-zh">同一套同步语义，C++、Python、GUI 与浏览器都能用</h2>
+          <h2 class="section-title i18n-en">One set of sync semantics, reachable from C++, Python, a GUI and the browser</h2>
+        </div>
+
+        <div class="sw-grid">
+          <article class="sw-card card--glow reveal">
+            <span class="sw-card__kicker mono">SDK · C++</span>
+            <h3 class="i18n-zh">C++ SDK</h3>
+            <h3 class="i18n-en">C++ SDK</h3>
+            <p class="i18n-zh">以 Synchronizer 统一管理链路与 PTP 对齐，Messenger 以 ZeroMQ 发布订阅分发 <code class="mono">imu_1</code>、<code class="mono">cam_1</code> 等主题，网络链路同步精度更高、触发回传可达 100 Hz。</p>
+            <p class="i18n-en">Synchronizer owns the link and PTP alignment; Messenger distributes topics such as <code class="mono">imu_1</code> and <code class="mono">cam_1</code> over ZeroMQ. The network link gives the highest precision, with trigger feedback up to 100 Hz.</p>
+            <span class="sw-card__tag mono">libzmq · CMake</span>
+          </article>
+
+          <article class="sw-card card--glow reveal">
+            <span class="sw-card__kicker mono">SDK · PYTHON</span>
+            <h3><span class="i18n-zh">Python SDK</span><span class="i18n-en">Python SDK</span></h3>
+            <p class="i18n-zh">PyPI 包 <code class="mono">infinite_sense_core</code> 0.2.0，API 与 C++ 一一对应：<code class="mono">set_net_link</code> / <code class="mono">use_sensor</code> / <code class="mono">start</code>，并提供 <code class="mono">get_trigger_processor()</code> 逐事件回调。</p>
+            <p class="i18n-en">The <code class="mono">infinite_sense_core</code> 0.2.0 package on PyPI mirrors the C++ API — <code class="mono">set_net_link</code> / <code class="mono">use_sensor</code> / <code class="mono">start</code> — and adds <code class="mono">get_trigger_processor()</code> for per-event callbacks.</p>
+            <span class="sw-card__tag mono">pip install infinite_sense_core</span>
+          </article>
+
+          <article class="sw-card card--glow reveal">
+            <span class="sw-card__kicker mono">GUI · PYQT6</span>
+            <h3 class="i18n-zh">桌面监控界面</h3>
+            <h3 class="i18n-en">Desktop monitor</h3>
+            <p class="i18n-zh">左侧 8 路触发状态灯，右侧触发节拍曲线；配置存于 <code class="mono">~/.config/SimpleSensorSync/config.json</code>，一条命令即可启动。</p>
+            <p class="i18n-en">Eight trigger lamps on the left, cadence plots on the right; configuration lives in <code class="mono">~/.config/SimpleSensorSync/config.json</code>. One command to launch.</p>
+            <pre class="sw-card__cmd mono">cd python &amp;&amp; python gui_main.py</pre>
+          </article>
+
+          <article class="sw-card card--glow reveal">
+            <span class="sw-card__kicker mono">GUI · WEB / FIRMWARE</span>
+            <h3 class="i18n-zh">网页配置工具与固件</h3>
+            <h3 class="i18n-en">Web config &amp; firmware</h3>
+            <p class="i18n-zh">浏览器内通过串口写入配置，无需安装任何环境；固件为 RP2040 UF2，拖进 RP1-RP2 磁盘即完成升级。</p>
+            <p class="i18n-en">Write configuration over serial from a browser with nothing to install; firmware ships as RP2040 UF2 — drop it on the RP1-RP2 volume and the update is done.</p>
+            <div class="sw-card__row">
+              <a class="btn btn--ghost btn--sm" href="https://imaginative-fenglisu-9fcdf0.netlify.app/" target="_blank" rel="noopener">
+                <span class="i18n-zh">打开配置工具</span><span class="i18n-en">Open config tool</span>
+              </a>
+              <a class="btn btn--ghost btn--sm" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware" target="_blank" rel="noopener">
+                <span class="i18n-zh">固件目录</span><span class="i18n-en">Firmware</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="sw-code-wrap">
+          <figure class="sw-shot reveal">
+            <img src="../../assets/img/brand/web-ui-900.webp" width="900" height="563"
+                 alt="SimpleSensorSync 上位机软件界面：8 路触发状态与节拍曲线" loading="lazy" decoding="async" />
+            <figcaption class="i18n-zh">上位机界面：8 路触发状态实时显示，节拍曲线的抖动一眼可见。</figcaption>
+            <figcaption class="i18n-en">Host UI: eight live trigger states, with jitter in the cadence plots visible at a glance.</figcaption>
+          </figure>
+
+          <div class="code-pair">
+            <figure class="code-block reveal">
+              <div class="code-block__head">
+                <span class="mono">minimal_sync.cpp</span>
+                <span class="chip chip--muted">C++</span>
+              </div>
+<pre><code><span class="t-com">// 连接同步板并订阅 IMU 与触发时间戳</span>
+<span class="t-kw">#include</span> <span class="t-str">&lt;infinite_sense/synchronizer.h&gt;</span>
+
+<span class="t-kw">int</span> <span class="t-fn">main</span>() {
+  <span class="t-var">Synchronizer</span> sync;
+  sync.<span class="t-fn">SetNetLink</span>(<span class="t-str">"192.168.1.188"</span>, <span class="t-num">8888</span>);   <span class="t-com">// 或 SetUsbLink("/dev/ttyACM0", 921600)</span>
+  sync.<span class="t-fn">UseSensor</span>(<span class="t-var">SensorId</span>::<span class="t-num">CAM_1</span>, <span class="t-var">SensorId</span>::<span class="t-num">IMU_1</span>);
+
+  <span class="t-var">Messenger</span>::<span class="t-fn">GetInstance</span>().<span class="t-fn">SubStruct</span>(<span class="t-str">"imu_1"</span>, <span class="t-var">ImuCallback</span>);
+  sync.<span class="t-fn">Start</span>();
+
+  <span class="t-com">// ImuCallback 中拿到的每帧都带 synced 时间戳</span>
+  <span class="t-fn">while</span> (sync.<span class="t-fn">Running</span>()) { <span class="t-com">/* 处理图像与 IMU */</span> }
+  sync.<span class="t-fn">Stop</span>();
+}</code></pre>
+            </figure>
+
+            <figure class="code-block reveal">
+              <div class="code-block__head">
+                <span class="mono">minimal_sync.py</span>
+                <span class="chip chip--muted">Python</span>
+              </div>
+<pre><code><span class="t-com"># pip install infinite_sense_core==0.2.0</span>
+<span class="t-kw">from</span> infinite_sense_core.infinit_sense <span class="t-kw">import</span> Synchronizer
+<span class="t-kw">from</span> infinite_sense_core.message <span class="t-kw">import</span> Messenger
+<span class="t-kw">from</span> infinite_sense_core.data <span class="t-kw">import</span> get_trigger_processor
+
+sync = <span class="t-fn">Synchronizer</span>()
+sync.<span class="t-fn">set_net_link</span>(<span class="t-str">"192.168.1.188"</span>, <span class="t-num">8888</span>)   <span class="t-com"># 或 set_usb_link</span>
+sync.<span class="t-fn">use_sensor</span>(sensor)
+
+msg = Messenger.<span class="t-fn">get_instance</span>()
+msg.<span class="t-fn">sub</span>(<span class="t-str">"imu_1"</span>, on_imu)
+
+tp = <span class="t-fn">get_trigger_processor</span>()
+tp.<span class="t-fn">add_callback</span>(<span class="t-kw">lambda</span> e: <span class="t-fn">print</span>(e.timestamp_str, e.triggered_devices))
+
+sync.<span class="t-fn">start</span>()</code></pre>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 07 快速开始 ======================= -->
+    <section class="section product-section" id="quickstart">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">快速开始</span><span class="i18n-en">Quick start</span></span>
+          <h2 class="section-title i18n-zh">四步，从零到看见触发节拍</h2>
+          <h2 class="section-title i18n-en">Four steps from a fresh clone to visible trigger cadence</h2>
+        </div>
+
+        <ol class="qs-steps">
+          <li class="qs-step card reveal">
+            <span class="qs-step__num mono">1</span>
+            <h3 class="i18n-zh">拉取代码并编译 C++ SDK</h3>
+            <h3 class="i18n-en">Clone and build the C++ SDK</h3>
+            <pre class="qs-code mono">sudo apt install libzmq3-dev
+git clone https://github.com/InfiniteSenseLab/SimpleSensorSync.git
+cd SimpleSensorSync &amp;&amp; mkdir build &amp;&amp; cd build
+cmake .. &amp;&amp; make -j</pre>
+          </li>
+
+          <li class="qs-step card reveal">
+            <span class="qs-step__num mono">2</span>
+            <h3 class="i18n-zh">安装 Python SDK</h3>
+            <h3 class="i18n-en">Install the Python SDK</h3>
+            <pre class="qs-code mono">pip install infinite_sense_core==0.2.0
+# 或者使用仓库内依赖
+pip install -r python/requirements.txt</pre>
+          </li>
+
+          <li class="qs-step card reveal">
+            <span class="qs-step__num mono">3</span>
+            <h3 class="i18n-zh">写入板卡配置</h3>
+            <h3 class="i18n-en">Write the board configuration</h3>
+            <pre class="qs-code mono">{"f":"cfg","port":8888,"ip":[192,168,1,188],
+ "hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,
+ "hz_imu_2":100,"uart_0_baud_rate":921600,
+ "uart_1_baud_rate":9600,"uart_2_baud_rate":115200,
+ "use_gps":true,"use_pps":true,"version":400}</pre>
+            <p class="qs-step__note i18n-zh">通过串口或网页配置工具发送一条 JSON 即可，配置掉电保持。</p>
+            <p class="qs-step__note i18n-en">Send one JSON frame over serial or the web tool; settings persist across power cycles.</p>
+          </li>
+
+          <li class="qs-step card reveal">
+            <span class="qs-step__num mono">4</span>
+            <h3 class="i18n-zh">启动监控界面</h3>
+            <h3 class="i18n-en">Launch the monitor</h3>
+            <pre class="qs-code mono">cd python
+python gui_main.py</pre>
+            <p class="qs-step__note i18n-zh">连接网口或串口，F5 开始监控，观察 8 路触发状态与节拍曲线。</p>
+            <p class="qs-step__note i18n-en">Pick the network or serial link, press F5, and watch all eight channels beat.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ======================= 08 下载与资源 ======================= -->
+    <section class="section product-section" id="downloads">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow"><span class="i18n-zh">下载与资源</span><span class="i18n-en">Downloads &amp; resources</span></span>
+          <h2 class="section-title i18n-zh">代码、固件、图纸、工具，都在同一个仓库里</h2>
+          <h2 class="section-title i18n-en">Code, firmware, drawings and tools, all in one repository</h2>
+        </div>
+
+        <div class="dl-grid">
+          <a class="dl-item card reveal" href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">01</span>
+            <h3>GitHub<small class="mono">SimpleSensorSync</small></h3>
+            <p class="i18n-zh">固件、SDK、示例工程与 3D 模型的主仓库</p>
+            <p class="i18n-en">Firmware, SDK, example projects and 3D models</p>
+          </a>
+          <a class="dl-item card reveal" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/wiki" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">02</span>
+            <h3>Wiki<small class="mono">docs source</small></h3>
+            <p class="i18n-zh">中英双语技术手册的原始来源</p>
+            <p class="i18n-en">The bilingual manual this site mirrors</p>
+          </a>
+          <a class="dl-item card reveal" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">03</span>
+            <h3><span class="i18n-zh">固件</span><span class="i18n-en">Firmware</span><small class="mono">*.uf2</small></h3>
+            <p class="i18n-zh">按日期命名，含 FACTORY_RESET 重置版本</p>
+            <p class="i18n-en">Date-named builds, including a FACTORY_RESET image</p>
+          </a>
+          <a class="dl-item card reveal" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/assets/3dmodel" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">04</span>
+            <h3><span class="i18n-zh">3D 模型</span><span class="i18n-en">3D models</span><small class="mono">step</small></h3>
+            <p class="i18n-zh">结构件建模用，仓库内直接下载，不在本站镜像</p>
+            <p class="i18n-en">For enclosure design; downloaded from the repo, not mirrored here</p>
+          </a>
+          <a class="dl-item card reveal" href="https://imaginative-fenglisu-9fcdf0.netlify.app/" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">05</span>
+            <h3><span class="i18n-zh">自动配置工具</span><span class="i18n-en">Config tool</span><small class="mono">web</small></h3>
+            <p class="i18n-zh">浏览器内连接板卡，改频率、IP 与波特率</p>
+            <p class="i18n-en">Connect from a browser and edit rates, IP and baud</p>
+          </a>
+          <a class="dl-item card reveal" href="https://item.taobao.com/item.htm?id=832624497202" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">06</span>
+            <h3><span class="i18n-zh">淘宝咨询</span><span class="i18n-en">Taobao</span><small class="mono">V3 / V4 / MINI</small></h3>
+            <p class="i18n-zh">购买板卡、配件与线束</p>
+            <p class="i18n-en">Boards, accessories and cable harnesses</p>
+          </a>
+          <a class="dl-item card reveal" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/issues" target="_blank" rel="noopener">
+            <span class="dl-item__idx mono">07</span>
+            <h3>Issues<small class="mono">support</small></h3>
+            <p class="i18n-zh">硬件兼容性、驱动问题与适配请求</p>
+            <p class="i18n-en">Hardware compatibility, driver issues and porting requests</p>
+          </a>
+          <a class="dl-item card reveal" href="docs.html?doc=sdk-examples">
+            <span class="dl-item__idx mono">08</span>
+            <h3><span class="i18n-zh">示例工程</span><span class="i18n-en">Examples</span><small class="mono">ROS1 / ROS2</small></h3>
+            <p class="i18n-zh">相机、雷达与 IMU 的组合同步例程</p>
+            <p class="i18n-en">Camera, LiDAR and IMU combination recipes</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 09 底部 CTA ======================= -->
+    <section class="section product-section section--tight" id="contact">
+      <div class="container">
+        <div class="product-cta card reveal">
+          <div class="product-cta__text">
+            <span class="eyebrow"><span class="i18n-zh">下一步</span><span class="i18n-en">Next step</span></span>
+            <h2 class="i18n-zh">把同步问题交给底板，把时间留给算法</h2>
+            <h2 class="i18n-en">Hand synchronisation to the board, keep the time for your algorithms</h2>
+            <p class="i18n-zh">
+              从产品概览读到系统解析，接线、烧录、SDK 与日志都能在同一份手册里查到。
+              遇到特定传感器组合或适配需求，直接在 Issues 里开一条就行。
+            </p>
+            <p class="i18n-en">
+              From the overview down to system internals, wiring, flashing, SDK and logging live in one manual.
+              For a specific sensor combination or a porting request, just open an issue.
+            </p>
+          </div>
+          <div class="product-cta__actions">
+            <a class="btn btn--primary" href="docs.html?doc=overview">
+              <span class="i18n-zh">进入文档中心</span>
+              <span class="i18n-en">Open the docs</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a class="btn btn--ghost" href="https://github.com/InfiniteSenseLab/SimpleSensorSync/issues" target="_blank" rel="noopener">
+              <span class="i18n-zh">联系我们</span>
+              <span class="i18n-en">Contact us</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= Footer（复用首页结构） ======================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../../index.html"><img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" style="height: 28px" loading="lazy" decoding="async" /></a>
+          <p class="i18n-zh">稳定 · 易用 · 精度。多传感器时间同步硬件与软件栈。</p>
+          <p class="i18n-en">Stable · Easy to use · Precise. Synchronization hardware and software for multi-sensor systems.</p>
+        </div>
+        <div class="footer-col">
+          <h4 class="i18n-zh">产品</h4>
+          <h4 class="i18n-en">Product</h4>
+          <a href="index.html">SimpleSensorSync</a>
+          <a href="docs.html"><span class="i18n-zh">文档中心</span><span class="i18n-en">Documentation</span></a>
+          <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="footer-col">
+          <h4 class="i18n-zh">资源</h4>
+          <h4 class="i18n-en">Resources</h4>
+          <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync/wiki" target="_blank" rel="noopener">Wiki</a>
+          <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware" target="_blank" rel="noopener"><span class="i18n-zh">固件下载</span><span class="i18n-en">Firmware</span></a>
+          <a href="https://imaginative-fenglisu-9fcdf0.netlify.app/" target="_blank" rel="noopener"><span class="i18n-zh">自动配置工具</span><span class="i18n-en">Config tool</span></a>
+        </div>
+        <div class="footer-col">
+          <h4 class="i18n-zh">联系</h4>
+          <h4 class="i18n-en">Contact</h4>
+          <a href="https://github.com/InfiniteSenseLab" target="_blank" rel="noopener"><span class="i18n-zh">组织主页</span><span class="i18n-en">Organization</span></a>
+          <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="https://item.taobao.com/item.htm?id=832624497202" target="_blank" rel="noopener"><span class="i18n-zh">淘宝咨询</span><span class="i18n-en">Taobao</span></a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> InfiniteSenseLab</span>
+        <span class="mono">Sensing, Synchronized.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/site.js"></script>
+  <script>
+    /* 数字滚动 + 子导航跟随（≤ 40 行，尊重 prefers-reduced-motion） */
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var nums = document.querySelectorAll("[data-count]");
+
+      function run(el) {
+        var target = parseFloat(el.dataset.count);
+        if (reduce || !isFinite(target)) return;
+        var t0 = 0;
+        function step(ts) {
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / 900);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = el.dataset.count;
+        }
+        el.textContent = "0";
+        requestAnimationFrame(step);
+      }
+
+      if (nums.length && "IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            run(en.target);
+            io.unobserve(en.target);
+          });
+        }, { threshold: 0.4 });
+        nums.forEach(function (n) { io.observe(n); });
+      }
+
+      var links = Array.prototype.slice.call(document.querySelectorAll(".product-nav__links a"));
+      var pairs = [];
+      links.forEach(function (a) {
+        var sec = document.querySelector(a.getAttribute("href"));
+        if (sec) pairs.push([a, sec]);
+      });
+      if (pairs.length && "IntersectionObserver" in window) {
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            pairs.forEach(function (p) {
+              var on = p[1] === en.target;
+              p[0].classList.toggle("is-active", on);
+              if (on) p[0].setAttribute("aria-current", "true");
+              else p[0].removeAttribute("aria-current");
+            });
+          });
+        }, { rootMargin: "-46% 0px -50% 0px" });
+        pairs.forEach(function (p) { spy.observe(p[1]); });
+      }
+    })();
+  </script>
+</body>
+</html>

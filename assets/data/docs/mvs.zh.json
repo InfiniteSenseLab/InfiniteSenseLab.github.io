@@ -1,0 +1,58 @@
+{
+  "slug": "mvs",
+  "lang": "zh",
+  "fallbackLang": null,
+  "title": "MVS 使用指南",
+  "html": "<h1 id=\"mvs-介绍\">MVS 介绍</h1>\n<p>MVS介绍 MVS是工业相机客户端，是为调试工业相机开发的软件应用程序。 GigE,USB3.0,10GigE和CoaXPress接口工业面阵，线阵相机，支持实时预览，参数配置，抓圆，升级相机固件等功能。</p>\n<h1 id=\"mvs下载\">MVS下载</h1>\n<p><a href=\"https://www.hikrobotics.com/cn/machinevision/service/download\">下载链接</a></p>\n<h1 id=\"mvs主界面\">MVS主界面</h1>\n<p><img src=\"../../assets/img/wiki/ddc6305b6d8d.png\" alt=\"2612aa13ab6460c3e798d1ffa7789c81\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"1500\" height=\"869\"></p>\n<h1 id=\"配置相机名称\">配置相机名称</h1>\n<p><img src=\"../../assets/img/wiki/25be5b01b3c9.png\" alt=\"7373d6b11bdecddfbf7d23a721e2eed7\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"1500\" height=\"869\">\n<img src=\"../../assets/img/wiki/67b25485f79a.png\" alt=\"5fff226342f7681a60a615ac96453b36\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"396\" height=\"234\"></p>\n<h1 id=\"配置触发\">配置触发</h1>\n<p><img src=\"../../assets/img/wiki/0d932f74f5c0.png\" alt=\"图片\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"1500\" height=\"886\">\n<img src=\"../../assets/img/wiki/4f03c48b9e16.png\" alt=\"8264bb9a842b4cb823f66d319ab65806\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"1306\" height=\"436\"></p>\n<h1 id=\"配置曝光\">配置曝光</h1>\n<p><img src=\"../../assets/img/wiki/808307d8ac1b.png\" alt=\"20d15a2d333560832ba69ed3cfbed941\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"906\" height=\"570\"></p>\n<h1 id=\"保存参数\">保存参数</h1>\n<p><img src=\"../../assets/img/wiki/e2d50124ec8b.png\" alt=\"2bb61b82a0b104dd8f1b11909544b79e\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"372\" height=\"440\"></p>\n<h1 id=\"检查触发帧率\">检查触发帧率</h1>\n<p>如果同步板触发帧率与相机帧率相同，则表示触发是正常的。如果帧率抵御相机帧率，则需要检查相机配置与网络传输的延迟等相关问题。\n<img src=\"../../assets/img/wiki/bf6a8f0ff22b.png\" alt=\"4b012fbf2e327bd3966e20f0f1099826\" class=\"doc-img\" loading=\"lazy\" decoding=\"async\" width=\"1500\" height=\"1316\"></p>",
+  "toc": [
+    {
+      "id": "mvs-介绍",
+      "text": "MVS 介绍",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "mvs下载",
+      "text": "MVS下载",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "mvs主界面",
+      "text": "MVS主界面",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "配置相机名称",
+      "text": "配置相机名称",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "配置触发",
+      "text": "配置触发",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "配置曝光",
+      "text": "配置曝光",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "保存参数",
+      "text": "保存参数",
+      "level": 1,
+      "children": []
+    },
+    {
+      "id": "检查触发帧率",
+      "text": "检查触发帧率",
+      "level": 1,
+      "children": []
+    }
+  ],
+  "minutes": 1
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "sdk-examples",
+  "lang": "zh",
+  "fallbackLang": null,
+  "title": "SDK 示例",
+  "html": "<h1 id=\"example-demos\">Example Demos</h1>\n<p>本目录包含使用 SimpleSensorSync 的示例代码，共 5 个 Demo：</p>\n<hr>\n<h2 id=\"1-customcam-自定义相机\">1. CustomCam - 自定义相机</h2>\n<p><strong>路径</strong>: <code>CustomCam/</code></p>\n<p>展示如何通过继承 <code>Sensor</code> 类实现自定义传感器。</p>\n<p><strong>核心文件</strong>:</p>\n<ul>\n<li><code>cus_cam.h/cus_cam.cpp</code> - 自定义相机类，继承自 <code>Sensor</code></li>\n<li><code>main.cpp</code> - 演示如何配置同步器并接收数据</li>\n</ul>\n<p><strong>使用方法</strong>:</p>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">// 1. 创建同步器\nSynchronizer synchronizer;\nsynchronizer.SetNetLink(&quot;192.168.1.188&quot;, 8888);\n\n// 2. 配置自定义传感器\nauto mv_cam = std::make_shared&lt;CustomCam&gt;();\nmv_cam-&gt;SetParams({{&quot;cam_1&quot;, CAM_1}, {&quot;cam_2&quot;, CAM_2}});\nsynchronizer.UseSensor(mv_cam);\n\n// 3. 开启同步\nsynchronizer.Start();\n\n// 4. 订阅数据\nMessenger::GetInstance().SubStruct(&quot;imu_1&quot;, ImuCallback);\nMessenger::GetInstance().SubStruct(&quot;cam_1&quot;, ImageCallback);\n\n// 5. 停止\nsynchronizer.Stop();\n\n</code></pre></div>\n<hr>\n<h2 id=\"2-videocam-视频相机\">2. VideoCam - 视频相机</h2>\n<p><strong>路径</strong>: <code>VideoCam/</code></p>\n<p>使用 OpenCV 读取 USB 视频设备，支持多相机同时采集。</p>\n<p><strong>核心文件</strong>:</p>\n<ul>\n<li><code>video_cam.h/video_cam.cpp</code> - 继承 <code>Sensor</code>，使用 <code>cv::VideoCapture</code> 读取相机</li>\n<li><code>main.cpp</code> - 基础示例</li>\n<li><code>main_ros.cpp</code> - ROS 版本</li>\n<li><code>main_ros2.cpp</code> - ROS2 版本</li>\n</ul>\n<p><strong>特点</strong>:</p>\n<ul>\n<li>每个相机独立线程读取</li>\n<li>线程安全的数据访问</li>\n</ul>\n<hr>\n<h2 id=\"3-videocamlvi-lvi-视频相机\">3. VideoCam_LVI - LVI 视频相机</h2>\n<p><strong>路径</strong>: <code>VideoCam_LVI/</code></p>\n<p>VideoCam 的 LVI 设备专用版本，接口与 VideoCam 相同。</p>\n<hr>\n<h2 id=\"4-netcam-网口工业相机\">4. NetCam - 网口工业相机</h2>\n<p><strong>路径</strong>: <code>NetCam/</code></p>\n<p>支持网口工业相机（如海康威视等），包含 ROS 和 ROS2 示例。</p>\n<p><strong>核心文件</strong>:</p>\n<ul>\n<li><code>mv_cam.h/mv_cam.cpp</code> - 网口相机实现</li>\n<li><code>main.cpp</code> - 基础示例</li>\n<li><code>main_ros.cpp</code> - ROS 版本</li>\n<li><code>main_ros2.cpp</code> - ROS2 版本</li>\n</ul>\n<hr>\n<h2 id=\"5-netcamlvi-lvi-网口相机\">5. NetCam_LVI - LVI 网口相机</h2>\n<p><strong>路径</strong>: <code>NetCam_LVI/</code></p>\n<p>NetCam 的 LVI 设备专用版本。</p>\n<hr>\n<h2 id=\"编译方法\">编译方法</h2>\n<div class=\"doc-code\" data-lang=\"bash\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-bash\">cd example\nmkdir build &amp;&amp; cd build\ncmake ..\nmake\n\n</code></pre></div>\n<hr>\n<h2 id=\"数据回调示例\">数据回调示例</h2>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">void ImuCallback(const void* msg, size_t) {\n    const auto* imu_data = static_cast&lt;const ImuData*&gt;(msg);\n    // 处理IMU数据\n}\n\nvoid ImageCallback(const void* msg, size_t) {\n    const auto* cam_data = static_cast&lt;const CamData*&gt;(msg);\n    // 处理图像数据\n}\n\n</code></pre></div>\n<hr>\n<h2 id=\"继承-sensor-类的标准写法\">继承 Sensor 类的标准写法</h2>\n<div class=\"doc-code\" data-lang=\"cpp\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-cpp\">class MyCam final : public Sensor {\n public:\n  ~MyCam() override;\n\n  bool Initialization() override;  // 初始化相机\n  void Stop() override;            // 停止采集\n  void Start() override;           // 开始采集\n\n private:\n  void Receive(void* handle, const std::string&amp;) override;  // 数据接收\n};\n\n</code></pre></div>",
+  "toc": [
+    {
+      "id": "1-customcam-自定义相机",
+      "text": "1. CustomCam - 自定义相机",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "2-videocam-视频相机",
+      "text": "2. VideoCam - 视频相机",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "3-videocamlvi-lvi-视频相机",
+      "text": "3. VideoCam_LVI - LVI 视频相机",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "4-netcam-网口工业相机",
+      "text": "4. NetCam - 网口工业相机",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "5-netcamlvi-lvi-网口相机",
+      "text": "5. NetCam_LVI - LVI 网口相机",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "编译方法",
+      "text": "编译方法",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "数据回调示例",
+      "text": "数据回调示例",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "继承-sensor-类的标准写法",
+      "text": "继承 Sensor 类的标准写法",
+      "level": 2,
+      "children": []
+    }
+  ],
+  "minutes": 1
+}
