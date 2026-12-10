@@ -67,6 +67,9 @@ e. 代码块：统一在 HTML 阶段把 `<pre><code>` 包成
    `<div class="doc-code" data-lang="x"><button class="doc-code__copy">复制</button><pre>...</pre></div>`；
    多词 info string（```` ```json lines ````）只取第一个词作为 data-lang。
 f. 表格：`<table>` 外包 `<div class="doc-table">`；`<blockquote>` 原样保留。
+g3. 跨语言尾巴（`drop_language_switcher()`）：删掉页尾只有一个语言跳转链接的
+    `<blockquote>`（`> 📝 English Page` / `> 📝 中文页面`）及其前面的 `<hr>`，
+    站点用右上角语言切换代替；正文里的引用块不动。
 f2. 段落结构（`restructure_paragraphs()`）：把「引导句 + 配图」同段拆成文字段与
     `<p class="doc-figure">`，图片独占一行；`<p><p …>…</p></p>` 这类非法嵌套
     把内层提成同级段落；纯图片段落保持原状，避免无谓 diff。
@@ -386,6 +389,14 @@ _WIKI_URL_RE = re.compile(
     re.I,
 )
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:")
+# wiki 源里用页尾 blockquote 做「跨语言跳转」（`> 📝 English Page` / `> 📝 中文页面 (Chinese Page)`），
+# 站点自带语言切换，这类尾巴整段删掉。
+# 只匹配「不含嵌套 blockquote 的最后一个引用块」，否则会把前面正经引用块整段吞掉。
+_TRAIL_BLOCKQUOTE_RE = re.compile(
+    r"<blockquote>(?P<body>(?:(?!<blockquote>|</blockquote>).)*)</blockquote>\s*$", re.S | re.I
+)
+_LANG_SWITCH_TEXT_RE = re.compile(r"English Page|Chinese Page|中文页面|英文页面", re.I)
+
 # 站点不再链出 GitHub Wiki：指向 wiki 页面的 <a> 一律拆成纯文字（保留可见文字）。
 _WIKI_ANCHOR_RE = re.compile(
     r'<a\b[^>]*\bhref="https?://github\.com/InfiniteSenseLab/SimpleSensorSync/wiki(?:/[^"]*)?"[^>]*>(.*?)</a>',
@@ -1214,6 +1225,24 @@ def normalize_prose(html_text: str) -> str:
     return map_outside_pre(html_text, _fix)
 
 
+def drop_language_switcher(html_text: str) -> str:
+    """删掉 wiki 源页尾的「跨语言跳转」尾巴（站点右上角已有语言切换）。
+
+    形态固定为文档最后一个 `<blockquote>`，里面只有一个指向同篇文档的链接：
+    `> 📝 [English Page](Home)` / `> 📝 中文页面 (Chinese Page)`。
+    删掉 blockquote 本身，连同它前面的分隔线 `<hr>`（有的篇目有、有的没有）。
+    只认最后一个 blockquote 且文字命中语言标记，正文里的引用块不受影响。
+    """
+    m = _TRAIL_BLOCKQUOTE_RE.search(html_text)
+    if not m:
+        return html_text
+    text = re.sub(r"<[^>]+>", "", m.group("body")).strip()
+    if not _LANG_SWITCH_TEXT_RE.search(text):
+        return html_text
+    before = re.sub(r"(?:\s*<hr\s*/?>)+\s*$", "", html_text[: m.start()])
+    return before.rstrip() + "\n"
+
+
 def finalize_document(conv: dict, renderer: Renderer):
     """阶段二：链接/图片/代码块/表格/清洗 → (fragment, stats)。"""
     doc = conv["doc"]
@@ -1244,6 +1273,9 @@ def finalize_document(conv: dict, renderer: Renderer):
     drop_ids = _DROP_SECTIONS.get(doc["slug"], {}).get(conv["effective_lang"], set())
     if drop_ids:
         body = drop_sections(body, drop_ids)
+
+    # g3. 页尾「跨语言跳转」链接（站点已有语言切换，不再展示）
+    body = drop_language_switcher(body)
 
     def _tidy(chunk: str) -> str:
         chunk = re.sub(r"\n{3,}", "\n\n", chunk)
