@@ -1,0 +1,58 @@
+{
+  "slug": "firmware-v4-2027",
+  "lang": "zh",
+  "fallbackLang": null,
+  "title": "固件配置（V4-2027）",
+  "html": "<p>本页对应 <strong>V4-2027 固件</strong>（<code>new_core_rtk_v1.1</code>，PIO 触发版）。它与 V4-2026 的<strong>配置键完全不同</strong>，按 V4-2026 的报文配 V4-2027 的板子不会生效——固件只认下表的键，旧键名已经全部删除。配置工具见 <a href=\"studio.html?fw=2027\">网页配置工具（V4-2027）</a>。</p>\n<blockquote>\n<p>先确认板子上跑的是哪一版：连上串口后发送 <code>{\"f\":\"cfg\",\"action\":\"load\"}</code> 回读，返回的 <code>f</code> 帧里出现 <code>duty_cam_1</code> / <code>typc</code> / <code>boot_delay</code> 就是 V4-2027；出现 <code>cam1_ms</code> / <code>uart_0_baud_rate</code> / <code>use_gps</code> 则是 V4-2026（见 <a href=\"?doc=firmware\">固件烧录与配置</a>）。</p>\n</blockquote>\n<h2 id=\"1-与-v4-2026-的差异\">1. 与 V4-2026 的差异</h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>变化</th>\n<th>V4-2026</th>\n<th>V4-2027</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>触发脉宽</td>\n<td><code>cam1_ms</code> / <code>cam2_ms</code> … 直接给高电平毫秒数</td>\n<td><code>duty_cam_1..4</code> / <code>duty_imu_2</code> / <code>duty_pps</code>，按<strong>占空比百分比</strong>给，随频率自动换算</td>\n</tr>\n<tr>\n<td>串口键</td>\n<td><code>uart_0_baud_rate</code> / <code>uart_1_baud_rate</code> / <code>uart_2_baud_rate</code>（按 UART 编号）</td>\n<td><code>typc</code> / <code>lidar</code> / <code>gps</code>（按<strong>接的是什么</strong>命名）</td>\n</tr>\n<tr>\n<td>功能开关</td>\n<td><code>use_gps</code> / <code>use_pps</code> / <code>imu</code> / <code>mid360</code></td>\n<td><code>gps_enable</code> / <code>pps_enable</code> / <code>imu_enable</code> / <code>pps_mid360</code></td>\n</tr>\n<tr>\n<td>新增</td>\n<td>—</td>\n<td><code>boot_delay</code>（启动延时秒），PTP 粗对时报文</td>\n</tr>\n<tr>\n<td>删除</td>\n<td><code>version</code> / <code>sleep</code> / <code>xtal_diff</code> / <code>cam*_us</code></td>\n<td>不再支持（时钟靠 PPS 自动驯服）</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"2-配置键表\">2. 配置键表</h2>\n<p>频率类键是<strong>整数 Hz</strong>，<code>0</code> 表示关掉该路；写法带小数（如 <code>7.5</code>）会被拒绝并保留原值；超过 <code>500Hz</code> 会被夹到上限。</p>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>键</th>\n<th>取值</th>\n<th>默认</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>ip</code></td>\n<td><code>[a,b,c,d]</code>，每段 0–255</td>\n<td><code>[192,168,1,188]</code></td>\n<td>板卡静态 IP，越界整组拒绝</td>\n</tr>\n<tr>\n<td><code>subnet</code></td>\n<td><code>[a,b,c,d]</code>，必须是<strong>连续且非 0</strong> 的掩码</td>\n<td><code>[255,255,255,0]</code></td>\n<td>真正作为 <code>Ethernet.begin()</code> 参数生效，广播地址按 <code>ip \\| ~mask</code> 计算</td>\n</tr>\n<tr>\n<td><code>port</code></td>\n<td>1–65535</td>\n<td><code>8888</code></td>\n<td>UDP 监听/上报端口</td>\n</tr>\n<tr>\n<td><code>hz_cam_1</code> ~ <code>hz_cam_4</code></td>\n<td>整数 Hz，0–500</td>\n<td><code>10</code></td>\n<td>4 路相机触发频率</td>\n</tr>\n<tr>\n<td><code>hz_imu_2</code></td>\n<td>整数 Hz，0–500</td>\n<td><code>10</code></td>\n<td>外接 IMU 触发频率</td>\n</tr>\n<tr>\n<td><code>duty_cam_1</code> ~ <code>duty_cam_4</code></td>\n<td>0.1–100.0（%），支持一位小数</td>\n<td><code>50.0</code></td>\n<td>相机触发高电平占空比；<code>0</code> 关闭该路</td>\n</tr>\n<tr>\n<td><code>duty_imu_2</code></td>\n<td>0.1–100.0（%）</td>\n<td><code>50.0</code></td>\n<td>外接 IMU 触发占空比</td>\n</tr>\n<tr>\n<td><code>duty_pps</code></td>\n<td>0.1–100.0（%）</td>\n<td><code>10.0</code></td>\n<td>PPS 输出占空比；10% @1Hz = 100ms 脉宽</td>\n</tr>\n<tr>\n<td><code>typc</code></td>\n<td>正整数</td>\n<td><code>921600</code></td>\n<td>USB Type-C 调试口（<code>Serial</code>）波特率</td>\n</tr>\n<tr>\n<td><code>lidar</code></td>\n<td>正整数</td>\n<td><code>9600</code></td>\n<td>雷达口（<code>Serial1</code> / 硬件 uart0）波特率</td>\n</tr>\n<tr>\n<td><code>gps</code></td>\n<td>正整数</td>\n<td><code>115200</code></td>\n<td>GPS/RTK 口（<code>Serial2</code> / 硬件 uart1）波特率</td>\n</tr>\n<tr>\n<td><code>gps_enable</code></td>\n<td><code>true</code> / <code>false</code></td>\n<td><code>true</code></td>\n<td>是否解析并上报 GPS/RTK 的 GGA/RMC</td>\n</tr>\n<tr>\n<td><code>pps_enable</code></td>\n<td><code>true</code> / <code>false</code></td>\n<td><code>true</code></td>\n<td>收到 RTK 的 PPS 后，是否把 GPRMC 授时报文发到 uart0（与 <code>duty_pps</code> 的引脚输出无关）</td>\n</tr>\n<tr>\n<td><code>imu_enable</code></td>\n<td><code>true</code> / <code>false</code></td>\n<td><code>true</code></td>\n<td>是否上报 IMU 采样帧（初始化失败会在运行时自动置 false，不写回配置）</td>\n</tr>\n<tr>\n<td><code>pps_mid360</code></td>\n<td><code>true</code> / <code>false</code></td>\n<td><code>true</code></td>\n<td>授时 GPRMC 按 MID360 字段格式输出；<code>false</code> 用通用格式</td>\n</tr>\n<tr>\n<td><code>boot_delay</code></td>\n<td>整数秒，≥ 0</td>\n<td><code>5</code></td>\n<td>上电后等待外设稳定再开始工作</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"3-下发与回读\">3. 下发与回读</h2>\n<p>配置帧与其它报文一样是<strong>每行一条 JSON</strong>，走 UDP 或 USB 串口都可以：</p>\n<ul>\n<li><strong>回读</strong>：<code>{\"f\":\"cfg\",\"action\":\"load\"}</code> —— 只读出 EEPROM 里的配置并原样返回，不保存、不重启。</li>\n<li><strong>写入</strong>：带 <code>\"f\":\"cfg\"</code> 但<strong>没有</strong> <code>\"action\":\"load\"</code> 的报文 —— 整帧写入 EEPROM，回读一份确认后<strong>立即重启</strong>，重启后按新配置工作。</li>\n</ul>\n<p>写入语义有三条要点，是排障时最常踩的坑：</p>\n<ol>\n<li><strong>缺键保留原值</strong>：报文里没出现的键不会被清成 0 / false。所以可以只发要改的几项。</li>\n<li><strong>非法值拒绝并保留原值</strong>：越界值不会写进 EEPROM，串口会收到一条 <code>WARNING</code> 级 <code>log</code> 帧说明拒绝原因。</li>\n<li><strong>占空比越界会被夹紧而不是拒绝</strong>：<code>duty_*</code> 给了 0.1–100 之外的值（<code>0</code> 除外，<code>0</code> 表示关闭）会被夹到边界并打 <code>WARNING</code>。</li>\n</ol>\n<h2 id=\"4-报文示例\">4. 报文示例</h2>\n<div class=\"doc-code\" data-lang=\"json\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-json\">{&quot;f&quot;:&quot;cfg&quot;,&quot;action&quot;:&quot;save&quot;,&quot;port&quot;:8888,&quot;ip&quot;:[192,168,1,100],&quot;subnet&quot;:[255,255,255,0],\n &quot;hz_cam_1&quot;:20,&quot;hz_cam_2&quot;:20,&quot;hz_cam_3&quot;:20,&quot;hz_cam_4&quot;:20,&quot;hz_imu_2&quot;:100,\n &quot;duty_cam_1&quot;:10,&quot;duty_cam_2&quot;:10,&quot;duty_cam_3&quot;:10,&quot;duty_cam_4&quot;:10,&quot;duty_imu_2&quot;:50,\n &quot;duty_pps&quot;:10,&quot;typc&quot;:921600,&quot;lidar&quot;:921600,&quot;gps&quot;:115200,\n &quot;gps_enable&quot;:true,&quot;pps_enable&quot;:true,&quot;imu_enable&quot;:true,&quot;pps_mid360&quot;:true,\n &quot;boot_delay&quot;:5}\n\n</code></pre></div>\n<p>只改相机频率、其余保持原值：</p>\n<div class=\"doc-code\" data-lang=\"json\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-json\">{&quot;f&quot;:&quot;cfg&quot;,&quot;hz_cam_1&quot;:20,&quot;hz_cam_2&quot;:20,&quot;hz_cam_3&quot;:20,&quot;hz_cam_4&quot;:20}\n\n</code></pre></div>\n<blockquote>\n<p>写入后板子会重启，串口/网口会断开重连，属正常现象。</p>\n</blockquote>\n<h2 id=\"5-常见拒绝原因\">5. 常见拒绝原因</h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>现象（<code>log</code> 帧内容）</th>\n<th>原因</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>Cam1 hz must be an integer (got 7.5), keep 10</code></td>\n<td>频率只能是整数，小数被拒</td>\n</tr>\n<tr>\n<td><code>Cam1 hz 800 &gt; 500Hz, clamped</code></td>\n<td>超过 <code>TRIGGER_MAX_HZ</code>（500Hz）被夹到 500</td>\n</tr>\n<tr>\n<td><code>Invalid subnet mask … (must be contiguous, non-zero), keep …</code></td>\n<td>掩码不连续（如 <code>255.0.255.0</code>）或全 0</td>\n</tr>\n<tr>\n<td><code>Invalid IP array (octet out of 0..255), keep …</code></td>\n<td><code>ip</code> 某段越界</td>\n</tr>\n<tr>\n<td><code>port invalid (0 not in 1..65535), keep 8888</code></td>\n<td>端口越界</td>\n</tr>\n<tr>\n<td><code>Cam1 duty 120.0% out of range [0.1,100.0], clamped to 100.0%</code></td>\n<td>占空比越界被夹紧</td>\n</tr>\n<tr>\n<td><code>typc baud rate invalid (0), keep 921600</code></td>\n<td>波特率 ≤ 0</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"6-串口与引脚对应\">6. 串口与引脚对应</h2>\n<p>V4-2027 的串口键按「接的是什么」命名，接线端与硬件 UART 的对应关系是固定的：</p>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>键</th>\n<th>硬件口</th>\n<th>用途</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>typc</code></td>\n<td><code>Serial</code>（USB Type-C）</td>\n<td>调试/配置，同时也是没走网络时的上报通道</td>\n</tr>\n<tr>\n<td><code>lidar</code></td>\n<td><code>Serial1</code>（硬件 uart0）</td>\n<td>雷达；<code>pps_enable</code> 打开时 GPRMC 授时报文也从这里输出</td>\n</tr>\n<tr>\n<td><code>gps</code></td>\n<td><code>Serial2</code>（硬件 uart1）</td>\n<td>GPS/RTK，读 GGA/RMC 与 PPS 输入</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"7-ptp-粗对时\">7. PTP 粗对时</h2>\n<p>上位机与板卡的时钟可以用两帧完成一次粗对时，全程走同一条链路：</p>\n<ol>\n<li>上位机发 <code>{\"f\":\"a\", …}</code>，板卡立刻回 <code>{\"f\":\"b\",\"a\":&lt;板卡本地时间&gt;, …}</code>，紧接着再发一帧 <code>{\"f\":\"a\":&lt;同一时间&gt;, …}</code>。</li>\n<li>上位机把这帧原样回给板卡（<code>{\"f\":\"b\",\"a\":&lt;上位机发出时刻&gt;,\"b\":&lt;上位机收到时刻&gt;}</code>）。</li>\n<li>板卡据此算出偏移写进 <code>ptp_config</code>，此后<strong>所有对外时间戳都走同一时钟</strong>（<code>f</code>/<code>t</code> 字段整体平移）。</li>\n</ol>\n<p>配置工具里的「PTP 对时」按钮就是这套流程，网页上会显示往返延时与偏移。</p>\n<h2 id=\"8-从-v4-2026-迁移\">8. 从 V4-2026 迁移</h2>\n<p>旧键在 V4-2027 里<strong>已彻底删除</strong>，不做向后兼容。迁移时按下表换键，并把脉宽改成占空比：</p>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>V4-2026</th>\n<th>V4-2027</th>\n<th>换算</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>cam1_ms</code> … <code>cam4_ms</code>、<code>cam*_us</code></td>\n<td><code>duty_cam_1..4</code></td>\n<td>占空比 = 脉宽(ms) × 频率(Hz) / 10，例如 10Hz + 50ms → 50%</td>\n</tr>\n<tr>\n<td><code>imu2_ms</code></td>\n<td><code>duty_imu_2</code></td>\n<td>同上</td>\n</tr>\n<tr>\n<td><code>pps_ms</code></td>\n<td><code>duty_pps</code></td>\n<td>同上（1Hz + 100ms → 10%）</td>\n</tr>\n<tr>\n<td><code>uart_0_baud_rate</code></td>\n<td><code>typc</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>uart_1_baud_rate</code></td>\n<td><code>lidar</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>uart_2_baud_rate</code></td>\n<td><code>gps</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>use_gps</code></td>\n<td><code>gps_enable</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>use_pps</code></td>\n<td><code>pps_enable</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>imu</code></td>\n<td><code>imu_enable</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>mid360</code></td>\n<td><code>pps_mid360</code></td>\n<td>同名同义</td>\n</tr>\n<tr>\n<td><code>xtal_diff</code></td>\n<td>—</td>\n<td>PPS 自动驯服时钟，不再需要手工晶振修正</td>\n</tr>\n<tr>\n<td><code>version</code> / <code>sleep</code></td>\n<td>—</td>\n<td>删除；上电延时改用 <code>boot_delay</code>（秒）</td>\n</tr>\n</tbody>\n</table></div>",
+  "toc": [
+    {
+      "id": "1-与-v4-2026-的差异",
+      "text": "1. 与 V4-2026 的差异",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "2-配置键表",
+      "text": "2. 配置键表",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "3-下发与回读",
+      "text": "3. 下发与回读",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "4-报文示例",
+      "text": "4. 报文示例",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "5-常见拒绝原因",
+      "text": "5. 常见拒绝原因",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "6-串口与引脚对应",
+      "text": "6. 串口与引脚对应",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "7-ptp-粗对时",
+      "text": "7. PTP 粗对时",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "8-从-v4-2026-迁移",
+      "text": "8. 从 V4-2026 迁移",
+      "level": 2,
+      "children": []
+    }
+  ],
+  "minutes": 4
+}

@@ -1,0 +1,70 @@
+{
+  "slug": "protocol-v4-2027",
+  "lang": "zh",
+  "fallbackLang": null,
+  "title": "协议与实现（V4-2027）",
+  "html": "<p>本页讲 <strong>V4-2027 固件</strong>（<code>new_core_rtk_v1.1</code>，PIO 触发版）的报文格式与内部实现。配置键的定义见 <a href=\"?doc=firmware-v4-2027\">固件配置（V4-2027）</a>；V4-2026 的协议见 <a href=\"?doc=internals\">系统解析</a>。</p>\n<p>串口（USB Type-C）与网口（UDP）<strong>共用同一套报文</strong>：每行一条 JSON，<code>f</code> 字段是帧类型。解析失败只丢弃这一帧，不会影响其他功能。</p>\n<h2 id=\"1-帧类型总览\">1. 帧类型总览</h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th><code>f</code></th>\n<th>方向</th>\n<th>用途</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>cfg</code></td>\n<td>双向</td>\n<td>配置帧：带 <code>action:\"load\"</code> 是回读，不带是写入</td>\n</tr>\n<tr>\n<td><code>log</code></td>\n<td>板卡 → 上位机</td>\n<td>日志与校验告警</td>\n</tr>\n<tr>\n<td><code>a</code> / <code>b</code></td>\n<td>双向</td>\n<td>PTP 粗对时（单帧往返）</td>\n</tr>\n<tr>\n<td><code>GNGGA</code> / <code>GPRMC</code> / <code>GNRMC</code> / <code>PTNTA</code></td>\n<td>板卡 → 上位机</td>\n<td>GNSS 原始语句上报</td>\n</tr>\n<tr>\n<td><code>t</code></td>\n<td>板卡 → 上位机</td>\n<td>每一拍的触发状态（8 位状态字节 + 节拍计数）</td>\n</tr>\n<tr>\n<td><code>imu</code></td>\n<td>板卡 → 上位机</td>\n<td>该拍有 IMU 采样时的六轴数据与融合四元数</td>\n</tr>\n</tbody>\n</table></div>\n<h2 id=\"2-配置帧-cfg\">2. 配置帧 <code>cfg</code></h2>\n<div class=\"doc-code\" data-lang=\"json\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-json\">{&quot;f&quot;:&quot;cfg&quot;,&quot;action&quot;:&quot;load&quot;}\n\n</code></pre></div>\n<p>回读：把 EEPROM 里的配置原样返回，不保存、不重启。\n写入：去掉 <code>action</code>，整帧写入 EEPROM → 回读确认 → 立即重启。EEPROM 里存的是一条以 <code>\\0</code> 结尾的 JSON 字符串，所以<strong>没写过的键不会存在</strong>，上电后走编译期默认值（见 <code>src/app/app_config.h</code>）。</p>\n<h2 id=\"3-日志帧-log\">3. 日志帧 <code>log</code></h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>字段</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>t</code></td>\n<td>板卡时间戳（微秒，PTP 生效后为对时后的时钟）</td>\n</tr>\n<tr>\n<td><code>l</code></td>\n<td>级别：<code>INFO</code> / <code>WARNING</code> / <code>ERROR</code></td>\n</tr>\n<tr>\n<td><code>msg</code></td>\n<td>文本</td>\n</tr>\n</tbody>\n</table></div>\n<p>非法配置值不会写进 EEPROM，而是回一条 <code>WARNING</code> 级日志说明原因（例如 <code>Cam1 hz must be an integer (got 7.5), keep 10</code>）。</p>\n<h2 id=\"4-ptp-粗对时-a-b\">4. PTP 粗对时 <code>a</code> / <code>b</code></h2>\n<p>单帧往返，四步完成：</p>\n<ol>\n<li>上位机 → 板卡：<code>{\"f\":\"a\", …}</code></li>\n<li>板卡立刻回两帧：<code>{\"f\":\"b\",\"a\":&lt;板卡本地时间&gt;}</code>，再发 <code>{\"f\":\"a\":&lt;同一时间&gt;}</code>（同时把状态引脚拉低，便于示波器观察）</li>\n<li>上位机把收到 <code>b</code> 的时刻与最初发 <code>a</code> 的时刻回填：<code>{\"f\":\"b\",\"a\":&lt;上位机发送时刻&gt;,\"b\":&lt;上位机接收时刻&gt;}</code></li>\n<li>板卡用两点算出偏移写进 <code>ptp_config.time_offset</code> / <code>time_delay</code>，并置 <code>enable = true</code></li>\n</ol>\n<p>此后所有对外时间戳走 <code>MicrosSystem()</code>，与上位机同一时钟；只想看本地时钟（上电以来的微秒数）时用 <code>Micros64()</code>。两个 64 位值由 core0 写、core1 的 PPS 中断读，用序号锁（seqlock）保证不会读到「半个新值 + 半个旧值」。</p>\n<h2 id=\"5-gnss-帧\">5. GNSS 帧</h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>字段</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>f</code></td>\n<td>语句名：<code>GNGGA</code> / <code>GPRMC</code> / <code>GNRMC</code> / <code>PTNTA</code></td>\n</tr>\n<tr>\n<td><code>g</code></td>\n<td>仅 <code>GNGGA</code> 有：本条 GGA 之前是否已收到 PPS（<code>true</code> 表示这一秒有秒脉冲）</td>\n</tr>\n<tr>\n<td><code>t</code></td>\n<td>板卡时间戳（微秒）</td>\n</tr>\n<tr>\n<td><code>d</code></td>\n<td>原始 NMEA 语句全文</td>\n</tr>\n<tr>\n<td><code>pps</code></td>\n<td>最近一次 PPS 的时间戳</td>\n</tr>\n</tbody>\n</table></div>\n<p><code>gps_enable = false</code> 时不读串口、不产生这些帧。空写时每轮最多处理 8 条语句，串口读超时设为 5ms——默认的 1000ms 会把授时报文整条推迟近一秒。</p>\n<h2 id=\"6-触发状态帧-t-与-imu-帧-imu\">6. 触发状态帧 <code>t</code> 与 IMU 帧 <code>imu</code></h2>\n<p>每一拍先发一帧 <code>t</code>，该拍带 IMU 位且 <code>imu_enable</code> 为真时再补一帧 <code>imu</code>：</p>\n<div class=\"doc-code\" data-lang=\"json\"><button class=\"doc-code__copy\" type=\"button\">复制</button><pre><code class=\"language-json\">{&quot;f&quot;:&quot;t&quot;,&quot;s&quot;:5,&quot;t&quot;:11325745,&quot;c&quot;:12}\n{&quot;f&quot;:&quot;imu&quot;,&quot;t&quot;:11325745,&quot;c&quot;:12,&quot;d&quot;:[ax,ay,az,gx,gy,gz,temp],&quot;q&quot;:[w,x,y,z]}\n\n</code></pre></div>\n<p>状态字节 <code>s</code> 的位定义（老上位机协议，固件不改）：</p>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>位</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bit 0</td>\n<td>本位有 IMU 采样</td>\n</tr>\n<tr>\n<td>bit 1</td>\n<td>外接 IMU（IMU2）触发</td>\n</tr>\n<tr>\n<td>bit 2 ~ 5</td>\n<td>相机 1 ~ 4 触发</td>\n</tr>\n<tr>\n<td>bit 6</td>\n<td>PPS 输出上升沿</td>\n</tr>\n<tr>\n<td>bit 7</td>\n<td>RTK 的 PPS 输入（外部秒脉冲）到达</td>\n</tr>\n</tbody>\n</table></div>\n<p><code>c</code> 是节拍计数，<code>t</code> 是该拍的时间戳（微秒），两者一起用来对齐多传感器数据。</p>\n<h2 id=\"7-时间基准与时钟驯服\">7. 时间基准与时钟驯服</h2>\n<ul>\n<li>1ms 节拍中断维护 <code>base_count</code>，所有触发时刻都从它推算。</li>\n<li>RTK 的 PPS 上升沿进 core1 中断：记录原始微秒，按 1 秒间隔做 EMA；间隔超出 998–1002ms（丢星/重启）这一拍直接丢弃。</li>\n<li>前 10 个 PPS 只收敛不施加；之后算出 <code>drift_ppb</code>（十亿分之一），同时作用于<strong>时间戳滑尺</strong>与<strong>触发周期重算</strong>，让相机节拍的长期速率跟着 RTK 走。</li>\n<li>结果是不需要手工填晶振修正（V4-2026 的 <code>xtal_diff</code> 在 V4-2027 已删除）。</li>\n</ul>\n<h2 id=\"8-pio-触发\">8. PIO 触发</h2>\n<ul>\n<li>触发由 PIO 状态机产生，SM 周期 25MHz（40ns）。频率与占空比直接换算成<strong>周期数</strong>，不经过「先换成微秒再换回来」，所以不会丢精度。</li>\n<li>占空比分辨率 0.1%（千分比 1–1000）；<code>0</code> 表示关闭该路。50% @10Hz = 50ms 脉宽，10% @1Hz = 100ms 脉宽。</li>\n<li>频率上限 500Hz：每一拍用一次 <code>irq set</code> 报「这一拍出现了上升沿」，而该标志由 1ms 中断清一次，标志没清掉时 SM 会阻塞在 <code>irq set</code> 上，所以周期必须大于 1ms。</li>\n<li>通道固定 5 路：4 路相机 + 1 路外接 IMU；<code>duty_pps</code> 是 PPS 输出引脚，不占这 5 路。</li>\n</ul>\n<h2 id=\"9-网络上报\">9. 网络上报</h2>\n<ul>\n<li>链路就绪时走 UDP，否则自动退回 USB 串口（同一套报文，行为一致）。</li>\n<li>UDP 目标地址优先用<strong>上一次收到数据的来源</strong>（单播回给上位机）；刚上电还没收到任何包时退回广播地址 <code>ip | ~mask</code>，端口退回配置里的 <code>port</code>——早期版本这时会把数据发到 <code>0.0.0.0:0</code>，表现为「上电看不到数据」。</li>\n<li><code>subnet</code> 真正作为 <code>Ethernet.begin()</code> 的参数生效，所以改掩码后广播地址随之变化。</li>\n</ul>\n<h2 id=\"10-与-v4-2026-的差异\">10. 与 V4-2026 的差异</h2>\n<div class=\"doc-table\"><table>\n<thead>\n<tr>\n<th>项</th>\n<th>V4-2026</th>\n<th>V4-2027</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>触发参数</td>\n<td>频率 + 脉宽（ms）</td>\n<td>频率 + <strong>占空比（%）</strong>，PIO 按周期数取</td>\n</tr>\n<tr>\n<td>时钟</td>\n<td>手工 <code>xtal_diff</code> 晶振修正</td>\n<td>PPS 自动驯服（EMA + ppb 滑尺）</td>\n</tr>\n<tr>\n<td>配置键</td>\n<td><code>cam1_ms</code> / <code>uart_*_baud_rate</code> / <code>use_gps</code> …</td>\n<td><code>duty_cam_1</code> / <code>typc</code> / <code>gps_enable</code> …</td>\n</tr>\n<tr>\n<td>对时</td>\n<td>—</td>\n<td>PTP 粗对时（<code>a</code>/<code>b</code> 两帧）</td>\n</tr>\n<tr>\n<td>其它帧</td>\n<td><code>cfg</code> / <code>log</code> / GNSS / <code>t</code> / <code>imu</code></td>\n<td>同上，字段含义不变</td>\n</tr>\n</tbody>\n</table></div>",
+  "toc": [
+    {
+      "id": "1-帧类型总览",
+      "text": "1. 帧类型总览",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "2-配置帧-cfg",
+      "text": "2. 配置帧 cfg",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "3-日志帧-log",
+      "text": "3. 日志帧 log",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "4-ptp-粗对时-a-b",
+      "text": "4. PTP 粗对时 a / b",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "5-gnss-帧",
+      "text": "5. GNSS 帧",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "6-触发状态帧-t-与-imu-帧-imu",
+      "text": "6. 触发状态帧 t 与 IMU 帧 imu",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "7-时间基准与时钟驯服",
+      "text": "7. 时间基准与时钟驯服",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "8-pio-触发",
+      "text": "8. PIO 触发",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "9-网络上报",
+      "text": "9. 网络上报",
+      "level": 2,
+      "children": []
+    },
+    {
+      "id": "10-与-v4-2026-的差异",
+      "text": "10. 与 V4-2026 的差异",
+      "level": 2,
+      "children": []
+    }
+  ],
+  "minutes": 4
+}

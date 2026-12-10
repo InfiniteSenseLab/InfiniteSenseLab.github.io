@@ -1365,3 +1365,16 @@
     transform: none;
   }
 }
+
+/* 卡片内的补充说明（配置工具的两版固件提示） */
+.sw-card__note {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.sw-card__note strong {
+  color: var(--text);
+  font-weight: 650;
+}

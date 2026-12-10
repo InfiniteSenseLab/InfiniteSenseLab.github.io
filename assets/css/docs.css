@@ -1807,3 +1807,125 @@ html[data-theme="light"] .search-overlay {
     text-decoration: none;
   }
 }
+
+/* ==========================================================================
+   文档版本条（固件 V4-2026 / V4-2027）
+   两版固件的配置键完全不同，文档各写一套；切换只换目录与正文，不换页面。
+   ========================================================================== */
+.docs-fwbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px);
+}
+
+.docs-fwbar__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.docs-fwbar__seg {
+  display: inline-flex;
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  gap: 3px;
+  background: var(--bg, #0a1119);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.docs-fwbar__btn {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.docs-fwbar__btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.docs-fwbar__btn.is-active {
+  color: #04130f;
+  background: var(--accent);
+}
+
+.chip--fw {
+  color: var(--accent);
+  border-color: rgba(47, 214, 165, 0.35);
+  background: rgba(47, 214, 165, 0.1);
+  font-family: var(--font-mono);
+}
+
+.doc-fw-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 22px;
+}
+
+.doc-fw-banner__link {
+  font-weight: 650;
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(47, 214, 165, 0.35);
+}
+
+.doc-fw-banner__link:hover {
+  border-bottom-color: var(--accent);
+}
+
+/* 移动端：目录收进抽屉后，版本开关在工具条上也要能点到 */
+.docs-fwmini {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.docs-fwmini__btn {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.docs-fwmini__btn.is-active {
+  color: #04130f;
+  background: var(--accent);
+}
+
+@media (min-width: 1041px) {
+  .docs-fwmini {
+    display: none;
+  }
+}

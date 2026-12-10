@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T09:14:19+08:00",
+  "generated": "2026-12-10T09:50:26+08:00",
   "product": "simplesensorsync",
   "groups": [
     {
@@ -35,6 +35,11 @@
     {
       "slug": "overview",
       "group": "start",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "产品概览",
         "en": "Overview"
@@ -56,6 +61,10 @@
     {
       "slug": "firmware",
       "group": "start",
+      "fw": [
+        "2026"
+      ],
+      "pair": "firmware-v4-2027",
       "title": {
         "zh": "固件烧录与配置",
         "en": "Firmware Flashing & Setup"
@@ -77,6 +86,11 @@
     {
       "slug": "wiring",
       "group": "hardware",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "传感器接线图鉴",
         "en": "Sensor Wiring Guide"
@@ -98,6 +112,11 @@
     {
       "slug": "architecture",
       "group": "hardware",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "硬件系统架构",
         "en": "Hardware Architecture"
@@ -119,6 +138,11 @@
     {
       "slug": "mvs",
       "group": "hardware",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "MVS 使用指南",
         "en": "MVS User Guide"
@@ -140,6 +164,11 @@
     {
       "slug": "sdk-usage",
       "group": "software",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "SDK 运行与同步",
         "en": "SDK Operation & Sync"
@@ -161,6 +190,11 @@
     {
       "slug": "sdk-examples",
       "group": "software",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "SDK 示例",
         "en": "SDK Examples"
@@ -182,6 +216,11 @@
     {
       "slug": "python-sdk",
       "group": "software",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "Python SDK",
         "en": "Python SDK"
@@ -203,6 +242,11 @@
     {
       "slug": "logging",
       "group": "software",
+      "fw": [
+        "2026",
+        "2027"
+      ],
+      "pair": null,
       "title": {
         "zh": "日志使用指南",
         "en": "Log Guide"
@@ -224,6 +268,10 @@
     {
       "slug": "internals",
       "group": "internals",
+      "fw": [
+        "2026"
+      ],
+      "pair": "protocol-v4-2027",
       "title": {
         "zh": "系统解析",
         "en": "System Analysis"
@@ -241,6 +289,56 @@
         "en": 5
       },
       "updated": "2026-06-29"
+    },
+    {
+      "slug": "firmware-v4-2027",
+      "group": "start",
+      "fw": [
+        "2027"
+      ],
+      "pair": "firmware",
+      "title": {
+        "zh": "固件配置（V4-2027）",
+        "en": "Firmware Setup (V4-2027)"
+      },
+      "desc": {
+        "zh": "PIO 触发版的配置键表、下发与回读语义、报文示例与从 V4-2026 的迁移对照。",
+        "en": "Key table, write/read-back semantics, example payloads and the migration map from V4-2026."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 4,
+        "en": 4
+      },
+      "updated": "2026-12-10"
+    },
+    {
+      "slug": "protocol-v4-2027",
+      "group": "internals",
+      "fw": [
+        "2027"
+      ],
+      "pair": "internals",
+      "title": {
+        "zh": "协议与实现（V4-2027）",
+        "en": "Protocol & Internals (V4-2027)"
+      },
+      "desc": {
+        "zh": "帧类型、状态字节、PTP 对时、时间基准与 PIO 触发的实现细节。",
+        "en": "Frame types, status byte, PTP sync, timebase and the PIO trigger implementation."
+      },
+      "hasLang": {
+        "zh": true,
+        "en": true
+      },
+      "minutes": {
+        "zh": 4,
+        "en": 4
+      },
+      "updated": "2026-12-10"
     }
   ]
 }

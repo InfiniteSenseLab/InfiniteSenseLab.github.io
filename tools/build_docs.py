@@ -142,6 +142,7 @@ GROUPS = [
 REGISTRY = [
     {
         "slug": "overview",
+        "fw": ["2026", "2027"],
         "group": "start",
         "title": {"zh": "产品概览", "en": "Overview"},
         "src": {"zh": "Home.md", "en": "Home-EN.md"},
@@ -152,6 +153,8 @@ REGISTRY = [
     },
     {
         "slug": "firmware",
+        "fw": ["2026"],
+        "pair": "firmware-v4-2027",
         "group": "start",
         "title": {"zh": "固件烧录与配置", "en": "Firmware Flashing & Setup"},
         "src": {"zh": "固件烧录与配置.md", "en": "Firmware-Flashing-and-Configuration.md"},
@@ -162,6 +165,7 @@ REGISTRY = [
     },
     {
         "slug": "wiring",
+        "fw": ["2026", "2027"],
         "group": "hardware",
         "title": {"zh": "传感器接线图鉴", "en": "Sensor Wiring Guide"},
         "src": {"zh": "传感器接线图鉴.md", "en": "Sensor-Wiring-Guide.md"},
@@ -172,6 +176,7 @@ REGISTRY = [
     },
     {
         "slug": "architecture",
+        "fw": ["2026", "2027"],
         "group": "hardware",
         "title": {"zh": "硬件系统架构", "en": "Hardware Architecture"},
         "src": {"zh": "硬件系统架构.md", "en": "Hardware-System-Architecture.md"},
@@ -182,6 +187,7 @@ REGISTRY = [
     },
     {
         "slug": "mvs",
+        "fw": ["2026", "2027"],
         "group": "hardware",
         "title": {"zh": "MVS 使用指南", "en": "MVS User Guide"},
         "src": {"zh": "MVS使用指南.md", "en": "MVS-User-Guide.md"},
@@ -192,6 +198,7 @@ REGISTRY = [
     },
     {
         "slug": "sdk-usage",
+        "fw": ["2026", "2027"],
         "group": "software",
         "title": {"zh": "SDK 运行与同步", "en": "SDK Operation & Sync"},
         "src": {"zh": "SDK运行与同步.md", "en": "SDK-Operation-and-Synchronization.md"},
@@ -202,6 +209,7 @@ REGISTRY = [
     },
     {
         "slug": "sdk-examples",
+        "fw": ["2026", "2027"],
         "group": "software",
         "title": {"zh": "SDK 示例", "en": "SDK Examples"},
         "src": {"zh": "SDK示例.md", "en": "SDK-Examples.md"},
@@ -212,6 +220,7 @@ REGISTRY = [
     },
     {
         "slug": "python-sdk",
+        "fw": ["2026", "2027"],
         "group": "software",
         "title": {"zh": "Python SDK", "en": "Python SDK"},
         # 仅中文源：英文片段按 fallbackLang 回落到中文
@@ -223,6 +232,7 @@ REGISTRY = [
     },
     {
         "slug": "logging",
+        "fw": ["2026", "2027"],
         "group": "software",
         "title": {"zh": "日志使用指南", "en": "Log Guide"},
         "src": {"zh": "日志使用指南.md", "en": "Log-Usage-Guide.md"},
@@ -233,12 +243,41 @@ REGISTRY = [
     },
     {
         "slug": "internals",
+        "fw": ["2026"],
+        "pair": "protocol-v4-2027",
         "group": "internals",
         "title": {"zh": "系统解析", "en": "System Analysis"},
         "src": {"zh": "系统解析.md", "en": "System-Analysis.md"},
         "desc": {
             "zh": "时间管理、同源 PWM、PPS+GPRMC 时序与 JSON 通信协议。",
             "en": "Time management, same-source PWM, PPS+GPRMC timing and the JSON protocol.",
+        },
+    },
+    {
+        "slug": "firmware-v4-2027",
+        "group": "start",
+        # 固件版本切换：V4-2027 的配置键与 V4-2026 完全不同，各写一套文档
+        "fw": ["2027"],
+        "pair": "firmware",
+        "dir": "tools/fw2027",
+        "title": {"zh": "固件配置（V4-2027）", "en": "Firmware Setup (V4-2027)"},
+        "src": {"zh": "firmware.zh.md", "en": "firmware.en.md"},
+        "desc": {
+            "zh": "PIO 触发版的配置键表、下发与回读语义、报文示例与从 V4-2026 的迁移对照。",
+            "en": "Key table, write/read-back semantics, example payloads and the migration map from V4-2026.",
+        },
+    },
+    {
+        "slug": "protocol-v4-2027",
+        "group": "internals",
+        "fw": ["2027"],
+        "pair": "internals",
+        "dir": "tools/fw2027",
+        "title": {"zh": "协议与实现（V4-2027）", "en": "Protocol & Internals (V4-2027)"},
+        "src": {"zh": "protocol.zh.md", "en": "protocol.en.md"},
+        "desc": {
+            "zh": "帧类型、状态字节、PTP 对时、时间基准与 PIO 触发的实现细节。",
+            "en": "Frame types, status byte, PTP sync, timebase and the PIO trigger implementation.",
         },
     },
 ]
@@ -694,6 +733,9 @@ class Renderer:
             return None
 
         path, _, frag = raw.partition("#")
+        # 站内配置工具页：仓库内源文档会直接写 studio.html?fw=2027，原样保留
+        if path.split("?")[0].strip() == "studio.html":
+            return raw
         path = _unquote(path).strip()
         if path.endswith(".md"):
             path = path[:-3]
@@ -994,14 +1036,14 @@ def effective_lang(doc: dict, lang: str) -> str:
     return "en" if doc["src"].get(lang) else "zh"
 
 
-def convert_document(doc: dict, lang: str, wiki_dir: Path) -> dict:
+def convert_document(doc: dict, lang: str, wiki_dir: Path, src_dir: Path | None = None) -> dict:
     """阶段一：markdown → 未后处理的 html（标题锚点已由 toc 扩展写入）。"""
     src_name = doc["src"].get(lang)
     fallback = None
     if not src_name:
         src_name = doc["src"]["zh"]
         fallback = "zh"
-    src_path = wiki_dir / src_name
+    src_path = (src_dir or wiki_dir) / src_name
     raw = src_path.read_text(encoding="utf-8-sig")
 
     md = build_markdown()
@@ -1399,8 +1441,9 @@ def main(argv=None) -> int:
     # 阶段一：全部转 html，先收集锚点，供跨篇链接校验/修复
     converted = []
     for doc in REGISTRY:
+        doc_dir = (repo / doc["dir"]) if doc.get("dir") else wiki_dir
         for lang in LANGS:
-            conv = convert_document(doc, lang, wiki_dir)
+            conv = convert_document(doc, lang, wiki_dir, doc_dir)
             renderer.register_anchors(doc["slug"], conv["effective_lang"], conv["ids"])
             converted.append(conv)
 
@@ -1422,15 +1465,18 @@ def main(argv=None) -> int:
                 search[lang].append(entry)
             per_doc_stats.append((slug, lang, stats, frag_path.stat().st_size))
 
+        doc_dir = (repo / doc["dir"]) if doc.get("dir") else wiki_dir
         index_docs.append(
             {
                 "slug": slug,
                 "group": doc["group"],
+                "fw": doc.get("fw", ["2026"]),
+                "pair": doc.get("pair"),
                 "title": {"zh": doc["title"]["zh"], "en": doc["title"]["en"]},
                 "desc": {"zh": doc["desc"]["zh"], "en": doc["desc"]["en"]},
                 "hasLang": has_lang,
                 "minutes": fragment_minutes,
-                "updated": wiki_updated(wiki_dir, [doc["src"].get("zh"), doc["src"].get("en")]),
+                "updated": wiki_updated(doc_dir, [doc["src"].get("zh"), doc["src"].get("en")]),
             }
         )
 

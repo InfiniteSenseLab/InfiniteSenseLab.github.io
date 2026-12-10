@@ -13,6 +13,11 @@
   var DATA_BASE = "../../assets/data/docs/";
   var DEFAULT_SLUG = "overview";
 
+  /* 固件版本：同一站点要同时容纳 V4-2026 与 V4-2027 两套文档。
+     缺省 2026（与既有链接、搜索引擎收录保持一致） */
+  var DEFAULT_FW = "2026";
+  var FW_LABELS = { "2026": "V4-2026", "2027": "V4-2027" };
+
   /* index.json 之外的旧链接/别名（首页里出现过的写法） */
   var SLUG_ALIASES = {
     "sdk-operation": "sdk-usage",
@@ -47,6 +52,7 @@
 
   /* ------------------------------------------------------------------ 状态 */
   var state = {
+    fw: DEFAULT_FW, // 当前固件版本（"2026" / "2027"）
     index: null, // 规范化后的 index.json
     slug: null, // 当前文档 slug
     fragment: null, // 当前片段 JSON
@@ -148,8 +154,14 @@
   }
 
   /* ================================================================== 路由 */
+  function parseFw(value) {
+    var fw = String(value || "").trim();
+    return FW_LABELS[fw] ? fw : DEFAULT_FW;
+  }
+
   function parseLoc() {
     var params = new URLSearchParams(location.search);
+    var fw = parseFw(params.get("fw"));
     var raw = params.get("doc");
     var slug = raw ? String(raw).trim() : DEFAULT_SLUG;
     if (SLUG_ALIASES[slug]) slug = SLUG_ALIASES[slug];
@@ -161,11 +173,35 @@
         hash = location.hash.slice(1);
       }
     }
-    return { slug: slug, anchor: hash };
+    return { slug: slug, anchor: hash, fw: fw };
   }
 
-  function urlFor(slug, anchor) {
-    return "?doc=" + encodeURIComponent(slug) + (anchor ? "#" + anchor : "");
+  function urlFor(slug, anchor, fw) {
+    var version = fw || state.fw;
+    return (
+      "?doc=" +
+      encodeURIComponent(slug) +
+      (version !== DEFAULT_FW ? "&fw=" + version : "") +
+      (anchor ? "#" + anchor : "")
+    );
+  }
+
+  /* 跳到某篇文档时该用哪个固件版本：当前版本适用就用当前，否则用它自己的版本 */
+  function fwForDoc(slug) {
+    var meta = findDoc(slug);
+    if (!meta) return state.fw;
+    return isApplicable(meta, state.fw) ? state.fw : docFw(meta)[0];
+  }
+
+  /* 该篇文档是否适用于当前固件版本 */
+  function docFw(doc) {
+    if (!doc) return [];
+    if (Array.isArray(doc.fw) && doc.fw.length) return doc.fw;
+    return [DEFAULT_FW];
+  }
+
+  function isApplicable(doc, fw) {
+    return docFw(doc).indexOf(fw || state.fw) >= 0;
   }
 
   function findDoc(slug) {
@@ -179,7 +215,9 @@
   /* ================================================================== 初始化 */
   function boot() {
     if (!elContent || !elTree) return; // 不是文档页
+    state.fw = parseLoc().fw;
     bindChrome();
+    bindFwSwitch();
     bindSearch();
     bindLightbox();
     bindDrawer();
@@ -365,8 +403,19 @@
     if (meta && meta.hasLang && meta.hasLang[L] === false) {
       chips.appendChild(makeChip(L === "en" ? "No English version" : "暂无该语言版本"));
     }
+    var fwList = docFw(meta);
+    if (fwList.length === 1) {
+      var fwChip = makeChip(FW_LABELS[fwList[0]] + (L === "en" ? " firmware" : " 固件"));
+      fwChip.className = "chip chip--fw";
+      chips.appendChild(fwChip);
+    }
     head.appendChild(chips);
     wrap.appendChild(head);
+
+    /* ---- 版本不匹配提示 ---- */
+    if (meta && !isApplicable(meta, state.fw)) {
+      wrap.appendChild(buildFwBanner(meta));
+    }
 
     /* ---- 语言回退提示 ---- */
     if (frag.fallbackLang && frag.fallbackLang !== L) {
@@ -378,6 +427,7 @@
     body.className = "doc-body";
     body.setAttribute("data-doc-body", "");
     body.innerHTML = typeof frag.html === "string" ? frag.html : "";
+    applyFwToStudioLinks(body);
     enhanceBody(body);
     wrap.appendChild(body);
 
@@ -427,6 +477,47 @@
     if (frag && typeof frag.minutes === "number") return frag.minutes;
     if (meta && meta.minutes) return meta.minutes[lang()] || meta.minutes.zh || null;
     return null;
+  }
+
+  /* 正文里的配置工具链接统一带上当前固件版本 */
+  function applyFwToStudioLinks(scope) {
+    if (!scope) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('a[href^="studio.html"]'), function (a) {
+      a.setAttribute("href", "studio.html?fw=" + state.fw);
+    });
+  }
+
+  /* 「这篇是另一个固件版本」的提示条：给出当前版本的对应文档 */
+  function buildFwBanner(meta) {
+    var L = lang();
+    var docFwList = docFw(meta);
+    var docFwLabel = FW_LABELS[docFwList[0]] || docFwList[0];
+    var box = document.createElement("div");
+    box.className = "doc-fallback doc-fw-banner";
+    box.setAttribute("role", "status");
+
+    var p = document.createElement("p");
+    p.style.margin = "0";
+    p.textContent =
+      L === "en"
+        ? "This page documents " + docFwLabel + " firmware, but you are viewing " +
+          FW_LABELS[state.fw] + " documentation. "
+        : "本文档面向 " + docFwLabel + " 固件，当前查看的是 " + FW_LABELS[state.fw] +
+          " 文档，配置键与报文可能不同。";
+    box.appendChild(p);
+
+    var pair = meta && meta.pair ? findDoc(meta.pair) : null;
+    if (pair && isApplicable(pair, state.fw)) {
+      var a = document.createElement("a");
+      a.className = "doc-fw-banner__link";
+      a.href = urlFor(pair.slug, "");
+      a.textContent =
+        L === "en"
+          ? "Open the " + FW_LABELS[state.fw] + " version →"
+          : "打开 " + FW_LABELS[state.fw] + " 版本 →";
+      box.appendChild(a);
+    }
+    return box;
   }
 
   function buildFallbackBanner(fallbackLang) {
@@ -500,7 +591,10 @@
 
   function buildPager(meta) {
     if (!state.index || !meta) return null;
-    var docs = state.index.docs;
+    // 上/下一篇只在当前固件版本适用的文档里走
+    var docs = state.index.docs.filter(function (d) {
+      return isApplicable(d);
+    });
     var idx = docs.indexOf(meta);
     if (idx < 0) return null;
     var prev = idx > 0 ? docs[idx - 1] : null;
@@ -794,6 +888,67 @@
   }
 
   /* ---------------------------------------------------------------- 目录树 */
+  function bindFwSwitch() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-fw-btn]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      var fw = parseFw(btn.getAttribute("data-fw-btn"));
+      if (fw === state.fw) return;
+      state.fw = fw;
+      syncFwSwitch();
+      renderTree();
+      // 当前这篇在新版本里没有对应文档时，跳到配对文档（没有就用第一篇可用的）
+      var meta = findDoc(state.slug);
+      var targetSlug = state.slug;
+      if (!isApplicable(meta, fw)) {
+        var pair = meta && meta.pair ? findDoc(meta.pair) : null;
+        if (isApplicable(pair, fw)) {
+          targetSlug = pair.slug;
+        } else {
+          var first = firstApplicable(fw);
+          targetSlug = first ? first.slug : null;
+        }
+      }
+      if (targetSlug) {
+        loadDoc(targetSlug, { push: true, resetScroll: true });
+      } else {
+        renderTree();
+        showEmpty();
+      }
+    });
+    syncFwSwitch();
+  }
+
+  function firstApplicable(fw) {
+    if (!state.index) return null;
+    for (var i = 0; i < state.index.docs.length; i++) {
+      if (isApplicable(state.index.docs[i], fw)) return state.index.docs[i];
+    }
+    return null;
+  }
+
+  function syncFwSwitch() {
+    var root = document.documentElement;
+    root.setAttribute("data-docs-fw", state.fw);
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-fw-btn]"),
+      function (btn) {
+        var on = parseFw(btn.getAttribute("data-fw-btn")) === state.fw;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    );
+    // 侧栏「网页配置工具」入口跟着版本走
+    Array.prototype.forEach.call(
+      document.querySelectorAll('a[href^="studio.html"]'),
+      function (a) {
+        var base = "studio.html?fw=" + state.fw;
+        if (a.getAttribute("href") !== base) a.setAttribute("href", base);
+      }
+    );
+  }
+
   function renderTree() {
     if (!elTree || !state.index) return;
     var L = lang();
@@ -801,7 +956,7 @@
 
     state.index.groups.forEach(function (g) {
       var docs = state.index.docs.filter(function (d) {
-        return d.group === g.id;
+        return d.group === g.id && isApplicable(d);
       });
       if (!docs.length) return;
       html += '<div class="tree-group"><p class="tree-group__title">' + esc(pick(g.title, L) || g.id) + "</p>";
@@ -1047,7 +1202,17 @@
     }
   }
 
+  function syncFwForTarget(slug) {
+    var fw = fwForDoc(slug);
+    if (fw !== state.fw) {
+      state.fw = fw;
+      syncFwSwitch();
+      renderTree();
+    }
+  }
+
   function navigateDoc(slug, anchor) {
+    syncFwForTarget(slug);
     if (slug === state.slug) {
       if (anchor) scrollToAnchor(anchor, true);
       else {
@@ -1516,7 +1681,7 @@
         var entry = item.entry;
         var btn = document.createElement("a");
         btn.className = "search-hit";
-        btn.href = urlFor(g.doc, entry.id || "");
+        btn.href = urlFor(g.doc, entry.id || "", fwForDoc(g.doc));
         btn.setAttribute("role", "option");
         btn.setAttribute("aria-selected", "false");
         btn.dataset.doc = g.doc;

@@ -7,8 +7,8 @@
   <meta name="description" content="SimpleSensorSync 文档中心：固件烧录、传感器接线、SDK 运行与同步、硬件规格与系统原理。支持全文搜索、双语切换与深浅主题。" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
-  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210h" />
-  <link rel="stylesheet" href="../../assets/css/docs.css?v=20261210h" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210j" />
+  <link rel="stylesheet" href="../../assets/css/docs.css?v=20261210j" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -107,6 +107,14 @@
           </svg>
         </button>
       </div>
+      <!-- 固件版本：V4-2026 与 V4-2027 的配置键不同，两套文档各自独立 -->
+      <div class="docs-fwbar" role="group" aria-label="固件版本 / Firmware version">
+        <span class="docs-fwbar__label"><span class="i18n-zh">固件</span><span class="i18n-en">Firmware</span></span>
+        <div class="docs-fwbar__seg">
+          <button type="button" class="docs-fwbar__btn is-active" data-fw-btn="2026" aria-pressed="true">V4-2026</button>
+          <button type="button" class="docs-fwbar__btn" data-fw-btn="2027" aria-pressed="false">V4-2027</button>
+        </div>
+      </div>
       <nav class="docs-tree" data-doc-tree aria-label="文档目录 / Documentation">
         <div class="tree-skeleton" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -145,6 +153,12 @@
           </svg>
           <span class="i18n-zh">搜索</span><span class="i18n-en">Search</span>
         </button>
+        <div class="docs-fwmini" role="group" aria-label="固件版本 / Firmware version">
+          <button type="button" class="docs-fwmini__btn is-active" data-fw-btn="2026" aria-pressed="true"
+                  aria-label="V4-2026 文档">2026</button>
+          <button type="button" class="docs-fwmini__btn" data-fw-btn="2027" aria-pressed="false"
+                  aria-label="V4-2027 文档">2027</button>
+        </div>
       </div>
 
       <details class="toc-inline" data-toc-inline>
@@ -265,7 +279,7 @@
     <p style="padding:24px;text-align:center">本页文档由 assets/data/docs/ 下的 JSON 动态载入，请启用 JavaScript。</p>
   </noscript>
 
-  <script src="../../assets/js/site.js?v=20261210h" defer></script>
-  <script src="../../assets/js/docs.js?v=20261210h" defer></script>
+  <script src="../../assets/js/site.js?v=20261210j" defer></script>
+  <script src="../../assets/js/docs.js?v=20261210j" defer></script>
 </body>
 </html>
