@@ -40,7 +40,7 @@ About 5 seconds later the LEDs start working: the camera trigger indicators blin
   <img alt="Copying the UF2 onto RP1-RP2" src="https://github.com/user-attachments/assets/98140d50-2e58-44b3-bf3d-c66eb214d51e" width="45%">
 </p>
 
-> **Configure the board again after flashing.** The stored configuration still uses the V4-2026 key names. V4-2027 does not recognise those keys and does not overwrite them — on boot it simply falls back to the compiled defaults. After upgrading from V4-2026, send the configuration again as described in section 3.
+> **Configure the board again after flashing.** The configuration stored in the board was written by the previous firmware and uses the older key names. V4-2027 does not recognise those keys and does not overwrite them — on boot it simply falls back to the compiled defaults. After reflashing, send the configuration again as described in section 3.
 
 ## 3. Configure the board
 
@@ -160,39 +160,7 @@ V4-2027 adds **coarse time sync (PTP)**: no extra wiring and no extra hardware �
 
 The board clock is also disciplined by the GPS/RTK second pulse, so long runs do not accumulate drift — which is why the manual crystal-correction parameter from V4-2026 is gone.
 
-## 5. Upgrading from V4-2026
-
-The hardware, wiring and flashing procedure are unchanged; only parameter names and units differ:
-
-| V4-2026 | V4-2027 | Conversion |
-| --- | --- | --- |
-| `cam1_ms` … `cam4_ms` | `duty_cam_1` … `duty_cam_4` | duty % = pulse (ms) × rate (Hz) ÷ 10 |
-| `imu2_ms` | `duty_imu_2` | same |
-| `pps_ms` | `duty_pps` | same (1 Hz + 100 ms → 10 %) |
-| `uart_0_baud_rate` | `typc` | same meaning |
-| `uart_1_baud_rate` | `lidar` | same meaning |
-| `uart_2_baud_rate` | `gps` | same meaning |
-| `use_gps` | `gps_enable` | same meaning |
-| `use_pps` | `pps_enable` | same meaning |
-| `imu` | `imu_enable` | same meaning |
-| `mid360` | `pps_mid360` | same meaning |
-| `xtal_diff` | — | Not needed; the clock follows the second pulse automatically |
-| `sleep` | `boot_delay` | Similar meaning, both in seconds |
-| `version` | — | Removed |
-
-Common combinations, converted:
-
-| Trigger rate | Previous pulse width | Duty cycle |
-| --- | --- | --- |
-| 10 Hz | 50 ms | 50 % |
-| 20 Hz | 50 ms | 100 % |
-| 20 Hz | 10 ms | 20 % |
-| 30 Hz | 5 ms | 15 % |
-| 1 Hz (PPS) | 100 ms | 10 % |
-
-> If the conversion exceeds 100 %, the old pulse width was longer than the trigger period — that combination was never valid (the period must be longer than the high time). Lower the rate, or keep the duty cycle within 100 %.
-
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |

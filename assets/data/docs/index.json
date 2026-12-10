@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T10:14:34+08:00",
+  "generated": "2026-12-10T10:49:56+08:00",
   "product": "simplesensorsync",
   "groups": [
     {
@@ -302,8 +302,8 @@
         "en": "Firmware Setup (V4-2027)"
       },
       "desc": {
-        "zh": "完整配置步骤：烧写固件、连串口、下发参数、回读确认、恢复出厂，附参数表与从 V4-2026 的迁移换算。",
-        "en": "Full setup walkthrough: flash the firmware, connect over serial, send parameters, read back, factory reset — with the parameter table and the V4-2026 migration map."
+        "zh": "完整配置步骤：烧写固件、连串口、下发参数、回读确认、恢复出厂，附参数表与常见问题。",
+        "en": "Full setup walkthrough: flash the firmware, connect over serial, send parameters, read back, factory reset — with the parameter table and troubleshooting."
       },
       "hasLang": {
         "zh": true,
