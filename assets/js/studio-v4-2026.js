@@ -326,16 +326,19 @@
           "The port will drop — reconnect in about 5 s"));
   }
 
+  // 导出的配置文件按固件版本命名，与 V4-2027 面板保持一致
+  var CONFIG_FILE_NAME = "simplesensorsync-v4-2026.json";
+
   function exportConfig() {
     var cmd = buildConfigCmd();
     var blob = new Blob([JSON.stringify(cmd, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "syncboard_config.json";
+    a.download = CONFIG_FILE_NAME;
     a.click();
     URL.revokeObjectURL(url);
-    log(L("配置已导出为 JSON 文件", "Configuration exported as JSON"));
+    log(L("配置已导出为 ", "Configuration exported as ") + CONFIG_FILE_NAME);
   }
 
   function importConfig(event) {
@@ -494,7 +497,7 @@
     applyLangTexts();
     setConnectedUI(false);
 
-    log("SimpleSensorSync Studio Ready");
+    log(L("SimpleSensorSync Studio 2026 就绪", "SimpleSensorSync Studio 2026 ready"));
     log(L("操作说明：", "How to use:"));
     log(L("1. 选择波特率，点击「连接串口」选择设备",
           "1. Pick a baud rate and click “Connect” to choose the board"));

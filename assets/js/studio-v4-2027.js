@@ -772,16 +772,19 @@
         log(L('配置已上传，设备即将重启；串口断开属正常现象，请等待约 5 秒后重新连接', 'Configuration uploaded; the board is rebooting. The port will drop — reconnect in ~5 s'));
     }
 
+    // 导出的配置文件按固件版本命名，与 V4-2026 面板保持一致
+    var CONFIG_FILE_NAME = "simplesensorsync-v4-2027.json";
+
     function exportConfig() {
         const cmd = buildConfigCmd();
         const blob = new Blob([JSON.stringify(cmd, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'v4-2027_config.json';
+        a.download = CONFIG_FILE_NAME;
         a.click();
         URL.revokeObjectURL(url);
-        log(L('配置已导出为 ', 'Configuration exported as ') + 'v4-2027_config.json');
+        log(L('配置已导出为 ', 'Configuration exported as ') + CONFIG_FILE_NAME);
     }
 
     function importConfig(event) {
@@ -965,7 +968,7 @@
       // 导入按钮（原来是内联 onclick，移植后统一走 api）
       $('importConfigFile').addEventListener('change', importConfig);
 
-      log('V4-2027 Studio ' + L('就绪', 'ready') + ' · new_core_rtk_v1.1');
+      log(L('SimpleSensorSync Studio 2027 就绪', 'SimpleSensorSync Studio 2027 ready'));
       log(L('1. 选择波特率（出厂 typc = 921600），点「连接串口」选择设备', '1. Pick a baud rate (factory typc = 921600) and click “Connect”'));
       log(L('2. 连接后自动读取设备当前配置，也可手动点「加载配置」', '2. The current config is read automatically after connecting; “Load” re-reads it'));
       log(L('3. 修改参数后点「上传配置」，设备写入 EEPROM 并重启', '3. Edit the values, then “Upload” — the board writes EEPROM and reboots'));

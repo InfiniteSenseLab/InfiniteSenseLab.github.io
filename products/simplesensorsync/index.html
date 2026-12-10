@@ -7,8 +7,8 @@
   <meta name="description" content="SimpleSensorSync：5 路同源 PWM 触发、2 路 PPS 授时输出、1 路 GPS PPS 输入的多传感器时间同步板，配套 C++ / Python SDK、网页配置工具与完整日志体系。" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
-  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210r" />
-  <link rel="stylesheet" href="../../assets/css/product.css?v=20261210r" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210t" />
+  <link rel="stylesheet" href="../../assets/css/product.css?v=20261210t" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -615,6 +615,164 @@
           </p>
         </div>
 
+        <!-- ===== 同步扇出时序图（纯 SVG + CSS 动画，无外部资源） ===== -->
+        <figure class="sync-anim card reveal" data-sync-anim>
+          <div class="sync-anim__head">
+            <span class="chip chip--accent sync-anim__tag"><span class="dot"></span><span class="i18n-zh">同步时序</span><span class="i18n-en">Sync timing</span></span>
+            <p class="sync-anim__lead i18n-zh">GNSS 的 1PPS 进板后，同一颗时钟把五路触发与两路 PPS 一起扇出——所有设备收到的是同一条时间基准，不是各自的本机时间。</p>
+            <p class="sync-anim__lead i18n-en">One 1PPS from the GNSS reaches the board, and a single clock fans it out as five triggers plus two PPS outputs — every device shares one time base instead of its own local clock.</p>
+          </div>
+          <svg class="sync-anim__svg sync-anim__svg--wide" viewBox="0 0 960 322" role="img" aria-labelledby="syncAnimT syncAnimD">
+            <title id="syncAnimT">同步扇出时序 / Sync fan-out</title>
+            <desc id="syncAnimD">1PPS 进入同步分发板后同时扇出到四路相机触发、一路 IMU 触发与一路雷达 PPS。</desc>
+
+            <!-- 时间轴 -->
+            <g class="sp-ruler">
+              <line class="sp-axis" x1="16" y1="300" x2="944" y2="300"/>
+              <line class="sp-tick" x1="16" y1="300" x2="16" y2="306"/>
+              <line class="sp-tick" x1="248" y1="300" x2="248" y2="306"/>
+              <line class="sp-tick" x1="480" y1="300" x2="480" y2="306"/>
+              <line class="sp-tick" x1="712" y1="300" x2="712" y2="306"/>
+              <line class="sp-tick" x1="944" y1="300" x2="944" y2="306"/>
+              <text class="sp-t sp-t--axis" x="16" y="318">0</text>
+              <text class="sp-t sp-t--axis" x="248" y="318">10 ms</text>
+              <text class="sp-t sp-t--axis" x="480" y="318">20 ms</text>
+              <text class="sp-t sp-t--axis" x="712" y="318">30 ms</text>
+              <text class="sp-t sp-t--axis" x="908" y="318">40 ms</text>
+              <line class="sp-play" x1="16" y1="286" x2="16" y2="308"/>
+            </g>
+
+            <!-- 时源 -->
+            <g class="sp-node">
+              <rect class="sp-box" x="16" y="126" width="168" height="84" rx="12"/>
+              <text class="sp-t" x="34" y="158">GNSS / RTK</text>
+              <text class="sp-t sp-t--sm" x="34" y="180">1PPS + GPRMC</text>
+              <circle class="sp-beat" cx="176" cy="168" r="4.5"/>
+            </g>
+            <line class="sp-link" x1="184" y1="168" x2="288" y2="168"/>
+            <circle class="sp-dot sp-dot--in" cx="184" cy="168" r="4.5"/>
+
+            <!-- 分发板 -->
+            <g class="sp-node">
+              <rect class="sp-box sp-board" x="288" y="36" width="176" height="240" rx="12"/>
+              <text class="sp-t" x="306" y="62">SYNC</text>
+        <text class="sp-t sp-t--sm" x="306" y="80">T0</text>
+        <line class="sp-rail" x1="344" y1="76" x2="464" y2="76"/>
+        <text class="sp-t sp-t--sm" x="306" y="116">T1</text>
+        <line class="sp-rail" x1="344" y1="112" x2="464" y2="112"/>
+        <text class="sp-t sp-t--sm" x="306" y="152">T2</text>
+        <line class="sp-rail" x1="344" y1="148" x2="464" y2="148"/>
+        <text class="sp-t sp-t--sm" x="306" y="188">T3</text>
+        <line class="sp-rail" x1="344" y1="184" x2="464" y2="184"/>
+        <text class="sp-t sp-t--sm" x="306" y="224">IMU</text>
+        <line class="sp-rail" x1="344" y1="220" x2="464" y2="220"/>
+        <text class="sp-t sp-t--sm" x="306" y="260">PPS</text>
+        <line class="sp-rail" x1="344" y1="256" x2="464" y2="256"/>
+            </g>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="76" r="4.5"/>
+        <rect class="sp-frame" x="610" y="68" width="16" height="16" rx="3"/>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="112" r="4.5"/>
+        <rect class="sp-frame" x="610" y="104" width="16" height="16" rx="3"/>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="148" r="4.5"/>
+        <rect class="sp-frame" x="610" y="140" width="16" height="16" rx="3"/>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="184" r="4.5"/>
+        <rect class="sp-frame" x="610" y="176" width="16" height="16" rx="3"/>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="220" r="4.5"/>
+        <circle class="sp-dot sp-dot--out" cx="470" cy="256" r="4.5"/>
+        <circle class="sp-ring" cx="618" cy="256" r="9"/>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="61" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="61" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="80">CAM 1</text>
+        </g>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="97" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="97" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="116">CAM 2</text>
+        </g>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="133" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="133" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="152">CAM 3</text>
+        </g>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="169" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="169" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="188">CAM 4</text>
+        </g>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="205" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="205" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="224">IMU</text>
+        </g>
+        <g class="sp-node">
+          <rect class="sp-box" x="648" y="241" width="296" height="30" rx="9"/>
+        <rect class="sp-glow" x="648" y="241" width="296" height="30" rx="9"/>
+          <text class="sp-t" x="666" y="260">LIDAR PPS</text>
+        </g>
+          </svg>
+          <!-- 窄屏：同一套语义的竖排版本（960 宽的时序图在手机上会缩到看不清） -->
+          <svg class="sync-anim__svg sync-anim__svg--tall" viewBox="0 0 360 486" role="img" aria-labelledby="syncAnimT syncAnimD">
+            <g class="sp-node">
+              <rect class="sp-box" x="16" y="8" width="328" height="56" rx="10"/>
+              <text class="sp-t" x="32" y="32">GNSS / RTK</text>
+              <text class="sp-t sp-t--sm" x="32" y="50">1PPS + GPRMC</text>
+              <circle class="sp-beat" cx="180" cy="64" r="4.5"/>
+            </g>
+            <line class="sp-link" x1="180" y1="64" x2="180" y2="104"/>
+            <circle class="sp-dot sp-dot--in-down" cx="180" cy="64" r="4.5"/>
+
+            <g class="sp-node">
+              <rect class="sp-box sp-board" x="16" y="104" width="328" height="72" rx="10"/>
+              <text class="sp-t" x="32" y="130">SYNC</text>
+              <text class="sp-t sp-t--sm" x="34" y="152">T1</text>
+              <text class="sp-t sp-t--sm" x="86" y="152">T2</text>
+              <text class="sp-t sp-t--sm" x="138" y="152">T3</text>
+              <text class="sp-t sp-t--sm" x="190" y="152">T4</text>
+              <text class="sp-t sp-t--sm" x="242" y="152">IMU</text>
+              <text class="sp-t sp-t--sm" x="294" y="152">PPS</text>
+            </g>
+
+            <line class="sp-axis" x1="40" y1="176" x2="40" y2="450"/>
+            <circle class="sp-spine-dot" cx="40" cy="176" r="4.5"/>
+            <line class="sp-rail" x1="40" y1="200" x2="96" y2="200"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="200" r="4"/>
+            <rect class="sp-glow" x="96" y="184" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="184" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="204">CAM 1</text>
+            <line class="sp-rail" x1="40" y1="250" x2="96" y2="250"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="250" r="4"/>
+            <rect class="sp-glow" x="96" y="234" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="234" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="254">CAM 2</text>
+            <line class="sp-rail" x1="40" y1="300" x2="96" y2="300"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="300" r="4"/>
+            <rect class="sp-glow" x="96" y="284" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="284" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="304">CAM 3</text>
+            <line class="sp-rail" x1="40" y1="350" x2="96" y2="350"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="350" r="4"/>
+            <rect class="sp-glow" x="96" y="334" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="334" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="354">CAM 4</text>
+            <line class="sp-rail" x1="40" y1="400" x2="96" y2="400"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="400" r="4"/>
+            <rect class="sp-glow" x="96" y="384" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="384" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="404">IMU</text>
+            <line class="sp-rail" x1="40" y1="450" x2="96" y2="450"/>
+            <circle class="sp-dot sp-dot--stub" cx="40" cy="450" r="4"/>
+            <rect class="sp-glow" x="96" y="434" width="248" height="32" rx="9"/>
+            <rect class="sp-box" x="96" y="434" width="248" height="32" rx="9"/>
+            <text class="sp-t" x="112" y="454">LIDAR PPS</text>
+            <circle class="sp-ring" cx="322" cy="450" r="9"/>
+          </svg>
+          <figcaption>
+            <span class="i18n-zh">动图示意：1PPS 与五路触发来自同一颗时钟，触发沿之间的偏差在微秒级；相机按触发曝光，雷达用 PPS 校准内部时间，IMU 用触发对齐采样。</span>
+            <span class="i18n-en">Animation: the 1PPS and all five triggers come from one clock, so edges differ by microseconds. Cameras expose on the trigger, LiDARs discipline their internal clock to PPS, the IMU aligns samples to the trigger.</span>
+          </figcaption>
+        </figure>
+
         <figure class="dev-banner card reveal">
           <picture>
             <source type="image/webp"
@@ -631,7 +789,7 @@
 
         <div class="dev-grid">
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">A</span><span class="i18n-zh">工业相机</span><span class="i18n-en">Industrial cameras</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle class="di-cam__ring" cx="12" cy="12" r="7.4" stroke-dasharray="10 5.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 4.6v2.4M16.9 6.6l-1.7 1.7"/></svg></span><span class="mono">A</span><span class="i18n-zh">工业相机</span><span class="i18n-en">Industrial cameras</span></h3>
             <ul class="dev-list">
               <li><strong>Hikvision</strong><span class="i18n-zh">海康 · 网口 / USB3</span><span class="i18n-en">GigE / USB3</span></li>
               <li><strong>HuaRay</strong><span class="i18n-zh">华睿 · 网口</span><span class="i18n-en">GigE</span></li>
@@ -643,7 +801,7 @@
           </section>
 
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">B</span><span class="i18n-zh">深度相机</span><span class="i18n-en">Depth cameras</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--depth" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle class="di-depth__dot" cx="7" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="12" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="17" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="7" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="17" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="7" cy="16" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="12" cy="16" r="1.5" fill="currentColor" stroke="none"/><circle class="di-depth__dot" cx="17" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg></span><span class="mono">B</span><span class="i18n-zh">深度相机</span><span class="i18n-en">Depth cameras</span></h3>
             <ul class="dev-list">
               <li><strong>OAK (Luxonis)</strong><span class="i18n-zh">OAK-D 系列，FSYNC 触发</span><span class="i18n-en">OAK-D series, FSYNC trigger</span></li>
               <li><strong>Intel RealSense</strong><span class="i18n-zh">D4xx 系列，硬件同步接口</span><span class="i18n-en">D4xx series, hardware sync</span></li>
@@ -652,7 +810,7 @@
           </section>
 
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">C</span><span class="i18n-zh">IMU</span><span class="i18n-en">IMUs</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--imu" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="di-imu__tri"><path d="M12 12V5.2"/><path d="M12 12l6.4 4.2"/><path d="M12 12l-6.4 4.2"/></g><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="mono">C</span><span class="i18n-zh">IMU</span><span class="i18n-en">IMUs</span></h3>
             <ul class="dev-list">
               <li><strong>TDK InvenSense</strong><span class="i18n-zh">板载 ICM-42688P / ICM42670P</span><span class="i18n-en">On-board ICM-42688P / ICM42670P</span></li>
               <li><strong>Xsens</strong><span class="i18n-zh">MTi 系列，PPS 授时</span><span class="i18n-en">MTi series, PPS disciplined</span></li>
@@ -661,7 +819,7 @@
           </section>
 
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">D</span><span class="i18n-zh">激光雷达</span><span class="i18n-en">LiDARs</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--lidar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 18.4a10.4 10.4 0 0 1 14.8 0"/><path d="M7.6 18.4a6.4 6.4 0 0 1 8.8 0"/><line class="di-lidar__sweep" x1="12" y1="18.4" x2="12" y2="6.6"/><circle cx="12" cy="18.4" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="mono">D</span><span class="i18n-zh">激光雷达</span><span class="i18n-en">LiDARs</span></h3>
             <ul class="dev-list">
               <li><strong>Livox</strong><span class="i18n-zh">Mid-360 / Mid-70 / Hub / Converter 1.0</span><span class="i18n-en">Mid-360 / Mid-70 / Hub / Converter 1.0</span></li>
               <li><strong>RoboSense</strong><span class="i18n-zh">速腾 · RS 系列</span><span class="i18n-en">RS series</span></li>
@@ -671,7 +829,7 @@
           </section>
 
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">E</span><span class="i18n-zh">GPS / RTK</span><span class="i18n-en">GPS / RTK</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--gnss" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="1.6" fill="currentColor" stroke="none"/><path class="di-gnss__wave" d="M11.4 12.4a4.6 4.6 0 0 0-3.4-1.4"/><path class="di-gnss__wave" d="M13.8 15a8.2 8.2 0 0 0-5.8-2.4"/><path class="di-gnss__wave" d="M16.2 17.6A11.8 11.8 0 0 0 8 14.6"/></svg></span><span class="mono">E</span><span class="i18n-zh">GPS / RTK</span><span class="i18n-en">GPS / RTK</span></h3>
             <ul class="dev-list">
               <li><strong>NMEA0183</strong><span class="i18n-zh">所有输出 1PPS + GPRMC 的接收机</span><span class="i18n-en">Any receiver emitting 1PPS + GPRMC</span></li>
               <li><strong>u-blox</strong><span class="i18n-zh">F9P 等 RTK 模块</span><span class="i18n-en">F9P-class RTK modules</span></li>
@@ -680,7 +838,7 @@
           </section>
 
           <section class="dev-group reveal">
-            <h3 class="dev-group__title"><span class="mono">F</span><span class="i18n-zh">主机</span><span class="i18n-en">Hosts</span></h3>
+            <h3 class="dev-group__title"><span class="dev-ico dev-ico--host" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><rect class="di-host__core" x="10" y="10" width="4" height="4" rx="1" fill="currentColor" stroke="none"/><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3"/></svg></span><span class="mono">F</span><span class="i18n-zh">主机</span><span class="i18n-en">Hosts</span></h3>
             <ul class="dev-list">
               <li><strong>Ubuntu x86</strong><span class="i18n-zh">PTP 类时钟对齐，ROS1 / ROS2</span><span class="i18n-en">PTP-like alignment, ROS1 / ROS2</span></li>
               <li><strong>Jetson / ARM64</strong><span class="i18n-zh">Orin / Xavier，串口与网口均可</span><span class="i18n-en">Orin / Xavier, serial or Ethernet</span></li>
@@ -964,7 +1122,7 @@ python gui_main.py</pre>
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="../../index.html"><img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" style="height: 28px" loading="lazy" decoding="async" /></a>
+          <a class="brand brand--sm" href="../../index.html"><img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" loading="lazy" decoding="async" /></a>
           <p class="i18n-zh">稳定 · 易用 · 精度。多传感器时间同步硬件与软件栈。</p>
           <p class="i18n-en">Stable · Easy to use · Precise. Synchronization hardware and software for multi-sensor systems.</p>
         </div>
@@ -996,7 +1154,7 @@ python gui_main.py</pre>
     </div>
   </footer>
 
-  <script src="../../assets/js/site.js?v=20261210r"></script>
+  <script src="../../assets/js/site.js?v=20261210t"></script>
   <script>
     /* 数字滚动 + 子导航跟随（≤ 40 行，尊重 prefers-reduced-motion） */
     (function () {

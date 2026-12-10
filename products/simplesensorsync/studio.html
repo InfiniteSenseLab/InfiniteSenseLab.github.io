@@ -7,8 +7,8 @@
   <meta name="description" content="SimpleSensorSync 配置工具：在浏览器里通过 Web Serial 连接同步板，V4-2026 与 V4-2027 两版固件的配置键不同，页面顶部可切换；支持读取、写入、导入导出 JSON 与实时数据面板。" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
-  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210r" />
-  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261210r" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210t" />
+  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261210t" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -130,26 +130,28 @@
     <section class="studio-wrap studio-wrap--switch">
       <div class="container">
         <div class="version-bar">
-          <span class="version-bar__label">
-            <span class="i18n-zh">固件版本</span><span class="i18n-en">Firmware</span>
-          </span>
-          <div class="version-switch" role="group" aria-label="固件版本 / Firmware version">
-            <button type="button" class="version-switch__btn is-active" data-fw-btn="2026" aria-pressed="true">
-              V4-2026
-              <span class="version-switch__tag i18n-zh">旧键</span>
-              <span class="version-switch__tag i18n-en">legacy keys</span>
-            </button>
-            <button type="button" class="version-switch__btn" data-fw-btn="2027" aria-pressed="false">
-              V4-2027
-              <span class="version-switch__tag i18n-zh">新版</span>
-              <span class="version-switch__tag i18n-en">new</span>
-            </button>
+          <div class="fw-switch" role="group" aria-label="固件版本 / Firmware version">
+            <span class="fw-switch__label">
+              <span class="i18n-zh">固件版本</span><span class="i18n-en">Firmware</span>
+            </span>
+            <div class="fw-switch__seg">
+              <button type="button" class="fw-switch__btn is-active" data-fw-btn="2026" aria-pressed="true">
+                V4-2026
+                <span class="fw-switch__tag i18n-zh">旧键</span>
+                <span class="fw-switch__tag i18n-en">legacy keys</span>
+              </button>
+              <button type="button" class="fw-switch__btn" data-fw-btn="2027" aria-pressed="false">
+                V4-2027
+                <span class="fw-switch__tag i18n-zh">新版</span>
+                <span class="fw-switch__tag i18n-en">new</span>
+              </button>
+            </div>
           </div>
           <span class="version-bar__hint">
             <span class="i18n-zh">V4-2026 = SimpleSensorSync 固件（cam1_ms / uart_0_baud_rate / use_gps …）；
-              V4-2027 = new_core_rtk_v1.1（duty_cam_1 / typc / gps_enable / boot_delay …），切换后表单与字段说明整体替换。</span>
+              V4-2027 = 采集 / 分发板固件（duty_cam_1 / typc / gps_enable / boot_delay …），切换后表单与字段说明整体替换。</span>
             <span class="i18n-en">V4-2026 = the SimpleSensorSync firmware (cam1_ms / uart_0_baud_rate / use_gps …);
-              V4-2027 = new_core_rtk_v1.1 (duty_cam_1 / typc / gps_enable / boot_delay …). Switching replaces the whole form.</span>
+              V4-2027 = the capture / distribution board firmware (duty_cam_1 / typc / gps_enable / boot_delay …). Switching replaces the whole form.</span>
           </span>
         </div>
       </div>
@@ -313,7 +315,7 @@
         <span class="i18n-zh">触发信号高电平持续时间 (ms)</span>
         <span class="i18n-en">Pulse width, high level (ms)</span>
       </div>
-      <div class="info-box" style="margin-bottom:10px;">
+      <div class="info-box">
         <span class="i18n-zh">触发周期必须大于持续时间。例如 20Hz 的周期为 50ms，持续时间应小于 50ms。</span>
         <span class="i18n-en">The pulse must be shorter than its period. At 20 Hz the period is 50 ms, so keep the width below 50 ms.</span>
       </div>
@@ -480,7 +482,7 @@
         </div>
         <div class="status-item">
           <div class="status-label"><span class="i18n-zh">配置时间</span><span class="i18n-en">Last config</span></div>
-          <div class="status-value" id="statusLastCfg" style="font-size:16px;">—</div>
+          <div class="status-value small" id="statusLastCfg">—</div>
         </div>
       </div>
     </div>
@@ -519,7 +521,7 @@
     <button class="gray" id="importConfigBtn" type="button">
       <span class="i18n-zh">导入配置 (JSON)</span><span class="i18n-en">Import JSON</span>
     </button>
-    <input type="file" id="importConfigFile" accept=".json" style="display:none">
+    <input type="file" id="importConfigFile" class="import-file" accept=".json">
   </div>
 </div>
 
@@ -540,7 +542,7 @@
               <div class="title">SimpleSensorSync Studio 2027</div>
               <div class="subtitle">
                 <span data-en="Capture / distribution board configuration console">采集 / 分发板配置控制台</span>
-                &middot; <span class="mono">new_core_rtk_v1.1</span>
+                &middot; <span class="mono">V4-2027</span>
                 <span data-en="(duty-cycle trigger)">（占空比触发）</span>
               </div>
             </div>
@@ -629,7 +631,7 @@
 
               <div class="section">
                 <div class="section-title" data-en="Trigger channels (frequency + duty)">触发通道（频率 + 占空比）</div>
-                <div class="info-box" style="margin-bottom:10px;">
+                <div class="info-box">
                   <strong data-en="Frequency">频率</strong><span data-en-html=": integer Hz, 0~500; <code>0</code> turns the channel off.">：整数 Hz，范围 0~500，填 <code>0</code> 关闭该路。</span><br>
                   <strong data-en="Duty">占空比</strong><span data-en-html=": percentage with 0.1 resolution; <code>0</code> turns the channel off. The duty cycle is generated from period counts in hardware.">：百分比（0.1 精度），填 <code>0</code> 关闭该路。占空比在硬件里按周期计数生成，精度 0.1%。</span>
                 </div>
@@ -795,12 +797,12 @@
 
               <div class="section">
                 <div class="section-title" data-en="PTP coarse sync (single round trip)">PTP 粗对时（单帧往返）</div>
-                <div class="info-box" style="margin-bottom:10px;">
+                <div class="info-box">
                   <span data-en-html="“Sync” sends <code>{&quot;f&quot;:&quot;a&quot;}</code>; the board answers with two timestamps. The page computes the offset and link delay and sends back <code>{&quot;f&quot;:&quot;b&quot;,&quot;b&quot;:offset,&quot;a&quot;:delay}</code> in µs, after which the reported <code>t</code> is aligned with the host clock. The correction lives in RAM only and is lost on reboot.">点「对时」会发送 <code>{"f":"a"}</code>，设备回两帧时间戳；页面算出偏移与链路延时后回送
                   <code>{"f":"b","b":偏移,"a":延时}</code>（单位 µs），设备此后上报的 <code>t</code> 就与主机时钟对齐。
                   对时值只存在于内存，重启即失效。</span>
                 </div>
-                <div class="btn-group" style="margin-bottom:12px;">
+                <div class="btn-group">
                   <button class="success" data-act="ptpSync" data-en="Sync">对时</button>
                   <button class="gray" data-act="ptpClear" data-en="Clear offset (offset = 0)">清除偏移（offset = 0）</button>
                 </div>
@@ -824,7 +826,7 @@
                 </div>
               </div>
 
-              <div class="section" style="margin-bottom:0;">
+              <div class="section">
                 <div class="section-title" data-en="Device status">设备状态</div>
                 <div class="status-grid">
                   <div class="status-item">
@@ -833,7 +835,7 @@
                   </div>
                   <div class="status-item">
                     <div class="status-label" data-en="Frames received">已接收帧数</div>
-                    <div class="status-value" id="statusFrames" style="font-size:20px;">0</div>
+                    <div class="status-value big" id="statusFrames">0</div>
                   </div>
                   <div class="status-item">
                     <div class="status-label" data-en="Last config time">最近配置时间</div>
@@ -867,11 +869,11 @@
               <button class="primary" data-act="sendConfig" data-en="Upload config">上传配置</button>
               <button class="gray" data-act="exportConfig" data-en="Export (JSON)">导出配置 (JSON)</button>
               <button class="gray" data-act="importFile" data-en="Import (JSON)">导入配置 (JSON)</button>
-              <input type="file" id="importConfigFile" accept=".json" style="display:none">
+              <input type="file" id="importConfigFile" class="import-file" accept=".json">
             </div>
 
             <details class="proto">
-              <summary data-en="Config message fields (new_core_rtk_v1.1)">配置报文字段对照（new_core_rtk_v1.1）</summary>
+              <summary data-en="Config message fields">配置报文字段对照</summary>
               <div class="pin-table-wrap">
               <table class="pin-table">
                 <tr><th data-en="Key">报文键</th><th data-en="Meaning">含义</th><th data-en="Value">取值</th></tr>
@@ -952,7 +954,7 @@
             <div class="section">
               <div class="section-title"><span data-en="Trigger status byte">触发状态字节</span> <span class="mono" id="liveStatusRaw">—</span></div>
               <div class="bits" id="liveBits"></div>
-              <div class="data-grid" style="margin-top:12px;">
+              <div class="data-grid">
                 <div class="data-cell">
                   <div class="k" data-en="Timestamp t (µs)">时间戳 t (µs)</div>
                   <div class="v mono" id="liveTickT">—</div>
@@ -983,7 +985,7 @@
               </div>
             </div>
 
-            <div class="section" style="margin-bottom:0;">
+            <div class="section">
               <div class="section-title" data-en="Latest GNSS / timing message">最新 GNSS / 授时报文</div>
               <div class="nmea"><div id="liveGnssHead" data-en="(waiting for $GNGGA / $GPRMC / PTNTA …)">（等待设备上报 $GNGGA / $GPRMC / PTNTA …）</div><div id="liveGnssBody"></div></div>
             </div>
@@ -995,7 +997,7 @@
               <span class="icon">&#128221;</span> <span data-en="System log">系统日志</span>
               <button class="gray btn-inline" data-act="clearLog" data-en="Clear">清空</button>
             </div>
-            <div class="toggle-row" style="margin-bottom:12px;">
+            <div class="toggle-row">
               <label><span data-en="Show live data frames (t / imu / GNSS)">显示实时数据帧（t / imu / GNSS）</span> <span class="hint" data-en="off by default to avoid flooding; at most 50 lines per second">默认关闭，避免刷屏（开启后每秒最多 50 条）</span></label>
               <label class="switch">
                 <input type="checkbox" id="cfgDebugFrames">
@@ -1011,7 +1013,7 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="../../index.html"><img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" style="height: 28px" loading="lazy" decoding="async" /></a>
+          <a class="brand brand--sm" href="../../index.html"><img src="../../assets/img/brand/logo-mark.png" alt="InfiniteSenseLab" loading="lazy" decoding="async" /></a>
           <p class="i18n-zh">稳定 · 易用 · 精度。多传感器时间同步硬件与软件栈。</p>
           <p class="i18n-en">Stable · Easy to use · Precise. Synchronization hardware and software for multi-sensor systems.</p>
         </div>
@@ -1044,9 +1046,9 @@
     </div>
   </footer>
 
-  <script src="../../assets/js/studio-v4-2026.js?v=20261210r"></script>
-  <script src="../../assets/js/studio-v4-2027.js?v=20261210r"></script>
-  <script src="../../assets/js/studio-shell.js?v=20261210r"></script>
-  <script src="../../assets/js/site.js?v=20261210r"></script>
+  <script src="../../assets/js/studio-v4-2026.js?v=20261210t"></script>
+  <script src="../../assets/js/studio-v4-2027.js?v=20261210t"></script>
+  <script src="../../assets/js/studio-shell.js?v=20261210t"></script>
+  <script src="../../assets/js/site.js?v=20261210t"></script>
 </body>
 </html>

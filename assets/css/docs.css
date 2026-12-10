@@ -1911,62 +1911,31 @@ html[data-theme="light"] .search-overlay {
    文档版本条（固件 V4-2026 / V4-2027）
    两版固件的配置键完全不同，文档各写一套；切换只换目录与正文，不换页面。
    ========================================================================== */
+/* 侧栏里的固件版本切换：外壳 + 共用 .fw-switch（base.css），这里只负责占满宽度 */
 .docs-fwbar {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: stretch;
   margin: 0 0 14px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 14px);
 }
 
-.docs-fwbar__label {
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-  white-space: nowrap;
-}
-
-.docs-fwbar__seg {
-  display: inline-flex;
+.docs-fwbar .fw-switch {
   flex: 1;
-  min-width: 0;
-  padding: 3px;
-  gap: 3px;
-  background: var(--bg, #0a1119);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 
-.docs-fwbar__btn {
+.docs-fwbar .fw-switch__seg {
+  display: flex;
+}
+
+.docs-fwbar .fw-switch__btn {
   flex: 1;
-  min-width: 0;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.18s, color 0.18s;
-}
-
-.docs-fwbar__btn:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.docs-fwbar__btn.is-active {
-  color: #04130f;
-  background: var(--accent);
+  justify-content: center;
 }
 
 .chip--fw {
@@ -1995,32 +1964,12 @@ html[data-theme="light"] .search-overlay {
   border-bottom-color: var(--accent);
 }
 
-/* 移动端：目录收进抽屉后，版本开关在工具条上也要能点到 */
+/* 移动端 / 桌面端收起目录后：工具条上的紧凑版版本切换（外观来自 .fw-switch--mini） */
 .docs-fwmini {
   display: inline-flex;
-  padding: 3px;
-  gap: 3px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-}
-
-.docs-fwmini__btn {
-  padding: 3px 9px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background 0.18s, color 0.18s;
-}
-
-.docs-fwmini__btn.is-active {
-  color: #04130f;
-  background: var(--accent);
+  flex: 0 0 auto;
+  padding: 0;
+  gap: 0;
 }
 
 @media (min-width: 1041px) {

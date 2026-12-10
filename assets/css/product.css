@@ -1378,3 +1378,374 @@
   color: var(--text);
   font-weight: 650;
 }
+
+/* ==========================================================================
+   支持设备：同步扇出时序动图 + 分组小动图
+   全部是内联 SVG + CSS 动画，不加载任何图片或脚本；prefers-reduced-motion
+   下动画整体停用，静态画面依然能看清结构和连线。
+   ========================================================================== */
+.sync-anim {
+  margin: 0 0 20px;
+  padding: 18px 18px 14px;
+}
+
+.sync-anim__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.sync-anim__tag {
+  flex: 0 0 auto;
+}
+
+.sync-anim__lead {
+  flex: 1 1 320px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.sync-anim__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--text-soft);
+}
+
+.sync-anim figcaption {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+/* ---------- 图元 ---------- */
+.sp-box {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1;
+  transition: stroke 0.2s;
+}
+
+.sp-board {
+  fill: var(--bg-elev);
+}
+
+.sp-t {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.sp-t--sm {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.sp-t--axis {
+  fill: var(--faint);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.sp-link,
+.sp-rail {
+  stroke: var(--border-strong);
+  stroke-width: 1.1;
+}
+
+.sp-link {
+  stroke-dasharray: 4 4;
+}
+
+.sp-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.sp-tick {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.sp-dot {
+  fill: var(--accent);
+  opacity: 0;
+}
+
+.sp-beat {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sp-beat 4.4s var(--ease) infinite;
+}
+
+.sp-frame {
+  fill: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sp-pop 4.4s var(--ease) infinite;
+}
+
+.sp-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sp-ring 4.4s var(--ease) infinite;
+}
+
+.sp-glow {
+  fill: var(--accent);
+  opacity: 0;
+  animation: sp-glow 4.4s var(--ease) infinite;
+}
+
+.sp-play {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  opacity: 0.55;
+  animation: sp-sweep 4.4s linear infinite;
+}
+
+.sp-dot--in {
+  animation: sp-fly-in 4.4s var(--ease) infinite;
+}
+
+.sp-dot--out {
+  animation: sp-fly-out 4.4s var(--ease) infinite;
+}
+
+/* ---------- 时间轴 ---------- */
+@keyframes sp-beat {
+  0%, 2% { transform: scale(0.7); opacity: 0.35; }
+  6% { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(0.7); opacity: 0.35; }
+}
+
+@keyframes sp-fly-in {
+  0%, 4% { transform: translateX(0); opacity: 0; }
+  6% { opacity: 1; }
+  13% { transform: translateX(104px); opacity: 1; }
+  15%, 100% { transform: translateX(104px); opacity: 0; }
+}
+
+@keyframes sp-fly-out {
+  0%, 15% { transform: translateX(0); opacity: 0; }
+  17% { opacity: 1; }
+  25% { transform: translateX(178px); opacity: 1; }
+  27%, 100% { transform: translateX(178px); opacity: 0; }
+}
+
+@keyframes sp-glow {
+  0%, 25% { opacity: 0; }
+  29% { opacity: 0.16; }
+  42% { opacity: 0.1; }
+  52%, 100% { opacity: 0; }
+}
+
+@keyframes sp-pop {
+  0%, 25% { opacity: 0; transform: scale(0.55); }
+  29% { opacity: 1; transform: scale(1); }
+  44% { opacity: 1; transform: scale(1); }
+  56%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes sp-ring {
+  0%, 25% { opacity: 0; transform: scale(0.6); }
+  30% { opacity: 0.9; transform: scale(1); }
+  52% { opacity: 0; transform: scale(2.2); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+@keyframes sp-sweep {
+  0% { transform: translateX(0); opacity: 0.5; }
+  92% { opacity: 0.5; }
+  100% { transform: translateX(928px); opacity: 0; }
+}
+
+/* ---------- 分组小动图 ---------- */
+.dev-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
+.dev-ico svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  overflow: visible;
+}
+
+.di-cam__ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: di-spin 9s linear infinite;
+}
+
+.di-depth__dot {
+  animation: di-blink 2.4s ease-in-out infinite;
+}
+
+.di-depth__dot:nth-child(2) { animation-delay: 0.12s; }
+.di-depth__dot:nth-child(3) { animation-delay: 0.24s; }
+.di-depth__dot:nth-child(4) { animation-delay: 0.36s; }
+.di-depth__dot:nth-child(5) { animation-delay: 0.48s; }
+.di-depth__dot:nth-child(6) { animation-delay: 0.6s; }
+.di-depth__dot:nth-child(7) { animation-delay: 0.72s; }
+.di-depth__dot:nth-child(8) { animation-delay: 0.84s; }
+.di-depth__dot:nth-child(9) { animation-delay: 0.96s; }
+
+.di-imu__tri {
+  transform-box: fill-box;
+  transform-origin: 12px 12px;
+  animation: di-tilt 4.6s ease-in-out infinite;
+}
+
+.di-lidar__sweep {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: di-sweep 3.2s ease-in-out infinite;
+}
+
+.di-gnss__wave {
+  animation: di-wave 2.8s ease-out infinite;
+}
+
+.di-gnss__wave:nth-of-type(2) { animation-delay: 0.25s; }
+.di-gnss__wave:nth-of-type(3) { animation-delay: 0.5s; }
+
+.di-host__core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: di-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes di-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes di-blink {
+  0%, 70%, 100% { opacity: 0.22; }
+  18% { opacity: 1; }
+}
+
+@keyframes di-tilt {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes di-sweep {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(26deg); }
+}
+
+@keyframes di-wave {
+  0% { opacity: 0.15; }
+  40% { opacity: 1; }
+  100% { opacity: 0.15; }
+}
+
+@keyframes di-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* 动效降级：结构与连线保留，运动全部关掉 */
+@media (prefers-reduced-motion: reduce) {
+  .sync-anim *,
+  .dev-ico * {
+    animation: none !important;
+  }
+
+  .sp-beat { opacity: 0.9; }
+  .sp-dot, .sp-frame, .sp-ring, .sp-glow, .sp-play { opacity: 0; }
+  .di-depth__dot, .di-gnss__wave, .di-host__core { opacity: 0.85; }
+}
+
+@media (max-width: 700px) {
+  .sync-anim {
+    padding: 14px 12px 10px;
+  }
+
+  .sync-anim__lead {
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- 竖排版本（窄屏）：同一套语义，改成自上而下 ---------- */
+.sync-anim__svg--tall {
+  display: none;
+}
+
+.sp-dot--in-down {
+  animation: sp-fly-down-sm 4.4s var(--ease) infinite;
+}
+
+.sp-dot--stub {
+  animation: sp-fly-stub 4.4s var(--ease) infinite;
+}
+
+.sp-spine-dot {
+  fill: var(--accent);
+  opacity: 0;
+  animation: sp-fly-spine 4.4s var(--ease) infinite;
+}
+
+@keyframes sp-fly-down-sm {
+  0%, 4% { transform: translateY(0); opacity: 0; }
+  6% { opacity: 1; }
+  13% { transform: translateY(40px); opacity: 1; }
+  15%, 100% { transform: translateY(40px); opacity: 0; }
+}
+
+@keyframes sp-fly-stub {
+  0%, 15% { transform: translateX(0); opacity: 0; }
+  17% { opacity: 1; }
+  25% { transform: translateX(56px); opacity: 1; }
+  27%, 100% { transform: translateX(56px); opacity: 0; }
+}
+
+@keyframes sp-fly-spine {
+  0%, 15% { transform: translateY(0); opacity: 0; }
+  17% { opacity: 0.85; }
+  25% { transform: translateY(274px); opacity: 0.85; }
+  27%, 100% { transform: translateY(274px); opacity: 0; }
+}
+
+@media (max-width: 700px) {
+  .sync-anim__svg--wide {
+    display: none;
+  }
+
+  .sync-anim__svg--tall {
+    display: block;
+  }
+
+  .sp-t {
+    font-size: 13px;
+  }
+
+  .sp-t--sm {
+    font-size: 11.5px;
+  }
+}

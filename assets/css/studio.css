@@ -432,6 +432,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-bottom: 12px;
 }
 
 html[data-theme="light"] .studio .danger {
@@ -607,6 +608,10 @@ html[data-theme="light"] .studio .status.disconnected {
 }
 
 /* ---------- 日志 ---------- */
+.studio .import-file {
+  display: none;
+}
+
 .studio .log-area {
   display: block;
   width: 100%;
@@ -622,7 +627,11 @@ html[data-theme="light"] .studio .status.disconnected {
   resize: vertical;
 }
 
-html[data-theme="light"] .studio .log-area {
+html[data-theme="light"] .studio .import-file {
+  display: none;
+}
+
+.studio .log-area {
   background: #0b1220;
   color: #5af0b3;
 }
@@ -687,6 +696,7 @@ html[data-theme="light"] .studio .log-area {
    studio.html 只有一套外壳，面板按 data-fw 从 <template> 克隆进来，
    同一时刻 DOM 里只存在一个版本，避免 id 冲突。
    ========================================================================== */
+/* 外壳：版本切换 + 一句差异说明；开关本体来自 base.css 的 .fw-switch */
 .version-bar {
   display: flex;
   flex-wrap: wrap;
@@ -697,66 +707,6 @@ html[data-theme="light"] .studio .log-area {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 14px);
-}
-
-.version-bar__label {
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-
-.version-switch {
-  display: inline-flex;
-  padding: 4px;
-  gap: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-}
-
-.version-switch__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 16px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text-soft);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-}
-
-.version-switch__btn:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.version-switch__btn[aria-pressed="true"] {
-  color: #04130f;
-  background: var(--accent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-.version-switch__tag {
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(47, 214, 165, 0.22);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.version-switch__btn[aria-pressed="true"] .version-switch__tag {
-  background: rgba(4, 19, 15, 0.18);
-  color: #04130f;
 }
 
 .version-bar__hint {
@@ -826,6 +776,7 @@ html[data-theme="light"] .studio .log-area {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  margin-top: 12px;
 }
 
 .studio .data-cell {
@@ -850,9 +801,14 @@ html[data-theme="light"] .studio .log-area {
   color: var(--text);
 }
 
+/* 数值型状态的三个档位，两个版本共用；不要在标签上写行内字号 */
 .studio .status-value.small,
 .studio .status-value .mono {
   font-size: 14px;
+}
+
+.studio .status-value.big {
+  font-size: 20px;
 }
 
 /* ---------- 状态位 ---------- */
@@ -997,11 +953,6 @@ html[data-theme="light"] .studio .log-area {
 
   .version-bar {
     padding: 12px 14px;
-  }
-
-  .version-switch__btn {
-    padding: 7px 12px;
-    font-size: 12px;
   }
 }
 

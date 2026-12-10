@@ -319,6 +319,11 @@ html[data-lang="en"] .i18n-zh {
   height: 30px;
 }
 
+/* 页脚的小号 logo：尺寸走类，不再写行内 style */
+.brand--sm img {
+  height: 28px;
+}
+
 .brand__divider {
   width: 1px;
   height: 22px;
@@ -502,6 +507,108 @@ html[data-lang="en"] .i18n-zh {
   100% {
     box-shadow: 0 0 0 0 transparent;
   }
+}
+
+/* ---------- 固件版本切换（docs.html / studio.html 共用一套外观） ----------
+   文档站侧栏与配置工具工具条都用这个组件，保证「选哪个固件」这件事
+   在两种页面里长得一模一样：
+   · .fw-switch            工具条 / 侧栏里的完整形态（可带 __label 与 __tag）
+   · .fw-switch--mini      窄栏、移动端工具条里的紧凑形态，仍然显示 V4-2026 全写
+   状态由 JS 切换：同时加 .is-active 与 aria-pressed="true"，两种都认。 */
+.fw-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fw-switch__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.fw-switch__seg {
+  display: inline-flex;
+  min-width: 0;
+  padding: 3px;
+  gap: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.fw-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+}
+
+.fw-switch__btn:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.fw-switch__btn.is-active,
+.fw-switch__btn[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.fw-switch__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fw-switch__tag {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: color-mix(in srgb, var(--accent) 90%, var(--text));
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.fw-switch__btn.is-active .fw-switch__tag,
+.fw-switch__btn[aria-pressed="true"] .fw-switch__tag {
+  background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+  color: var(--accent-ink);
+}
+
+.fw-switch--mini {
+  gap: 8px;
+}
+
+.fw-switch--mini .fw-switch__seg {
+  padding: 2px;
+  gap: 2px;
+}
+
+.fw-switch--mini .fw-switch__btn {
+  flex: 1;
+  justify-content: center;
+  padding: 4px 9px;
+  font-size: 11px;
+  letter-spacing: 0;
 }
 
 /* ---------- Cards ---------- */
