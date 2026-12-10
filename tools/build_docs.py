@@ -371,6 +371,18 @@ _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:")
 _TOOL_PAGE_HOSTS = {
     "imaginative-fenglisu-9fcdf0.netlify.app": "studio.html",
 }
+# 旧域名被当作「链接文字」时（wiki 里就是直接把 URL 写在正文中），
+# 一并换成可读的站内工具名，避免页面上再出现已下线的外链。
+_TOOL_LINK_TEXT = {
+    "zh": " SimpleSensorSync Studio（本站「配置工具」页）",
+    "en": " SimpleSensorSync Studio (this site's Config studio page)",
+}
+_TOOL_TEXT_RE = re.compile(
+    r"(?P<scheme>https?://)?(?P<host>"
+    + "|".join(re.escape(h) for h in _TOOL_PAGE_HOSTS)
+    + r")(?::\d+)?/?(?=[\s，,。.、；;）)\]<]|$)",
+    re.I,
+)
 _TOOL_PAGE_RE = re.compile(
     r"^https?://(?P<host>" + "|".join(re.escape(h) for h in _TOOL_PAGE_HOSTS) + r")(?::\d+)?(?P<path>/[^?#]*)?(?P<anchor>#.*)?$",
     re.I,
@@ -467,6 +479,7 @@ class Renderer:
         self.unresolved_links: list[str] = []
         self.rewritten_links = 0
         self.rewritten_tool_links = 0  # 旧 Netlify 配置工具 → 站内 studio.html
+        self.rewritten_tool_texts = 0  # 旧 Netlify 域名作为链接文字被改写的次数
         # 跨篇锚点校验（阶段一先注册所有片段的 id，阶段二改写链接时用）
         self.anchor_ids: dict[str, set[str]] = {}
         self.anchor_repairs: list[tuple[str, str, str]] = []  # (slug, 旧锚点, 新锚点)
@@ -581,7 +594,17 @@ class Renderer:
             self.rewritten_links += 1
             return f'href="{htmllib.escape(new, quote=True)}"'
 
-        return _HREF_RE.sub(repl, html_text)
+        html_text = _HREF_RE.sub(repl, html_text)
+
+        # 旧 Netlify 域名若作为正文/链接文字出现（wiki 原文就是裸 URL），
+        # 换成可读的站内工具名，按当前语言取文案。
+        label = _TOOL_LINK_TEXT.get(self.current_lang) or _TOOL_LINK_TEXT["zh"]
+
+        def text_repl(m: re.Match) -> str:
+            self.rewritten_tool_texts += 1
+            return label
+
+        return _TOOL_TEXT_RE.sub(text_repl, html_text)
 
     def _rewrite_one(self, url: str):
         raw = url.strip()
