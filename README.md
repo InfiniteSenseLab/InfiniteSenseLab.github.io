@@ -124,10 +124,11 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 中文排版约定：正文行宽按语种分开定（中文 `--docs-content-w: 728px` @17px ≈ 35 字/行；英文 686px @16.5px ≈ 70 字符/行）；`body` 上开 `text-autospace: normal`（中英/中数自动留 1/8 em 间隙，代码块内用 `no-autospace` 保持对齐）；正文用 `overflow-wrap: break-word` 而不是 `anywhere`（后者会让「，」「。」被挤到行首），长 URL 由 `.doc-body a` 单独放开；段末孤字行用 `text-wrap: pretty` 抑制。wiki 源里连写的「！！！」属于源数据问题，由 `build_docs.py` 的 `normalize_prose()` 在生成时收干净（代码块内不动）。源里还有三类「该换行没换」的写法，也由生成器兜住：表格紧贴上一段（`preprocess_markdown()` 补空行，否则整张表退化成竖线文字）；引导句与配图写在同一段（`restructure_paragraphs()` 拆成文字段 + `doc-figure`，图独占一行）；`<p>` 套 `<p>`（同函数解嵌套）。正文里的裸 URL 由 `autolink_bare_urls()` 补成链接。表格外壳类名是 `.doc-table`，`docs.css` 里与早期的 `.table-wrap` 共用同一套外观。
 - 产品页「支持设备」的动图是内联 SVG + CSS 关键帧（`product.css` 里 `.sync-anim` / `.sp-*` / `.dev-*` 图标），不加载图片、不跑 JS：桌面用 960×322 的横版时序图，≤700px 换成 360×486 的竖排版（横版缩到手机上文字会看不清），`prefers-reduced-motion: reduce` 时全部动画停用、结构与连线保留。改图元时两边要一起改，它们共用同一套 `.sp-*` 类。
 - 支持设备动图讲的是**时间基准**，不只讲触发沿：GNSS 的 1PPS 定相位、NMEA 的 UTC 定绝对时间（合起来是板卡系统时间），PTP 粗对时（`a`/`b` 两帧往返）把这块时钟对齐上位机。图里的 `PTP` 双向虚线（`.sp-ptp`）与每台设备右侧的时间戳（`.sp-t--ts`）就是这两个要素，改文案时别只写「五路触发来自同一时钟」。
+- 面板里的串口波特率 `hint` 只写**接的是什么设备**（`USB Type-C 调试口` / `雷达` / `GPS/RTK`），不写 `→ Serial1（硬件 uart0）` 这类内部接线；硬件串口编号改了不该让用户重记一遍说明。
 - 配置工具面板**不写行内 style**：数值状态用 `.status-value`（18px）/ `.small`（14px）/ `.big`（20px），文件选择框用 `.import-file` 隐藏，间距交给组件默认值。两版面板的对应字段字号必须一致（`#statusLastCfg` 都用 `.small`）。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
 - 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
-- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210u`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
+- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210v`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
 
 ## 配置工具（SimpleSensorSync Studio）
 
