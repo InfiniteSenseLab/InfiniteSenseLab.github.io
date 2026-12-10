@@ -123,11 +123,20 @@
     return elHeader ? elHeader.offsetHeight : 68;
   }
 
+  /* 资源版本：把 docs.js 自身的 ?v= 透传给数据请求。
+     bump 页面里的 ?v= 时，数据 URL 也跟着变，浏览器旧缓存条目自然失效。 */
+  var ASSET_V = (function () {
+    var s = document.currentScript || document.querySelector('script[src*="docs.js"]');
+    var m = s && s.src && /[?&]v=([^&#]+)/.exec(s.src);
+    return m ? decodeURIComponent(m[1]) : "";
+  })();
+
   function fetchJSON(url) {
     if (jsonCache[url]) return jsonCache[url];
     // cache: "no-cache" —— GitHub Pages 给 JSON 带 max-age，改了文档内容刷新看不到更新，
     // 这里每次走协商缓存（304 很便宜），保证正文/搜索结果始终是最新数据。
-    var p = fetch(url, { credentials: "same-origin", cache: "no-cache" }).then(function (res) {
+    var reqUrl = ASSET_V ? url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + encodeURIComponent(ASSET_V) : url;
+    var p = fetch(reqUrl, { credentials: "same-origin", cache: "no-cache" }).then(function (res) {
       if (!res.ok) {
         var err = new Error("HTTP " + res.status + " · " + url);
         err.status = res.status;
