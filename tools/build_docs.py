@@ -388,6 +388,15 @@ _TOOL_PAGE_RE = re.compile(
     re.I,
 )
 
+# 站点侧不再展示的小节：wiki 源里保留原文，生成文档时连标题带内容一起去掉，
+# toc 与 search.json 会同步少掉这些条目（slug -> {语言: 标题 id 集合}）。
+_DROP_SECTIONS = {
+    "architecture": {
+        "zh": {"主控规格"},
+        "en": {"main-controller-specifications"},
+    },
+}
+
 # 图片源 URL 清理：GitHub 网页地址（/blob/）浏览器无法当图片用，换成 raw 直链；
 # 带过期签名的私有图床链接（JWT 已失效，永远 404）直接丢弃，避免站点上留下死图。
 _DEAD_IMG_HOSTS = ("private-user-images.githubusercontent.com",)
@@ -980,6 +989,29 @@ def convert_document(doc: dict, lang: str, wiki_dir: Path) -> dict:
     }
 
 
+def drop_sections(html_text: str, ids) -> str:
+    """按标题 id 删掉整个小节：标题行 + 紧随其后的首个列表/表格/段落块。"""
+    for sid in ids:
+        pattern = re.compile(
+            r'<h[2-4] id="%s"[^>]*>.*?</h[2-4]>\s*'
+            r'(?:<ul>.*?</ul>|<ol>.*?</ol>|<div class="doc-table">.*?</div>|<p\b.*?</p>)\s*' % re.escape(sid),
+            re.S,
+        )
+        html_text = pattern.sub("", html_text, count=1)
+    return html_text
+
+
+def prune_toc(toc, ids):
+    """同步摘掉被删小节在 toc 里的节点（含嵌套）。"""
+    out = []
+    for node in toc:
+        if node.get("id") in ids:
+            continue
+        node["children"] = prune_toc(node.get("children") or [], ids)
+        out.append(node)
+    return out
+
+
 def finalize_document(conv: dict, renderer: Renderer):
     """阶段二：链接/图片/代码块/表格/清洗 → (fragment, stats)。"""
     doc = conv["doc"]
@@ -1000,6 +1032,11 @@ def finalize_document(conv: dict, renderer: Renderer):
     body = re.sub(r"<p>\s*</p>\s*", "", body)
     body = re.sub(r"<div class=\"doc-table\">\s*</div>", "", body)
 
+    # g2. 站点侧删除的小节（wiki 源保留，站点不展示）
+    drop_ids = _DROP_SECTIONS.get(doc["slug"], {}).get(conv["effective_lang"], set())
+    if drop_ids:
+        body = drop_sections(body, drop_ids)
+
     def _tidy(chunk: str) -> str:
         chunk = re.sub(r"\n{3,}", "\n\n", chunk)
         chunk = re.sub(r">\s*\n\s*<", ">\n<", chunk)
@@ -1008,6 +1045,8 @@ def finalize_document(conv: dict, renderer: Renderer):
     body = map_outside_pre(body, _tidy).strip()
 
     toc = build_toc(conv["toc_tokens"])
+    if drop_ids:
+        toc = prune_toc(toc, drop_ids)
     text_for_minutes = plain_text(re.sub(r"(?is)<button\b.*?</button>", " ", body))
     minutes = count_minutes(text_for_minutes)
 
