@@ -128,6 +128,18 @@
   transform: translateX(-2px);
 }
 
+/* 「配置工具」入口：用品牌色区分于「返回产品页」 */
+.docs-backlink--studio {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: color-mix(in srgb, var(--accent) 82%, var(--text));
+}
+
+.docs-backlink--studio:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
 /* ==========================================================================
    3. 三栏骨架
    ========================================================================== */
@@ -279,12 +291,16 @@
 }
 
 .docs-sidebar__foot a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
   color: var(--muted);
   transition: color 0.2s;
+}
+
+.docs-sidebar__foot a + a {
+  margin-top: 9px;
 }
 
 .docs-sidebar__foot a:hover {

@@ -1,0 +1,679 @@
+/* ==========================================================================
+   InfiniteSenseLab — SimpleSensorSync Studio（网页配置工具）
+   复用 base.css 的令牌与站点组件；本文件只在 .studio 作用域内生效，
+   以免工具的历史类名（.card/.section/.title/.status…）与站点样式互相污染。
+   ========================================================================== */
+
+/* ---------- 页面骨架 ---------- */
+.studio-page {
+  background: var(--bg);
+}
+
+.studio-hero {
+  position: relative;
+  padding-block: clamp(36px, 5vw, 64px) clamp(24px, 3vw, 36px);
+  overflow: hidden;
+}
+
+.studio-hero::before {
+  content: "";
+  position: absolute;
+  inset: -40% 10% auto;
+  height: 420px;
+  background: radial-gradient(60% 60% at 30% 40%, rgba(47, 214, 165, 0.16), transparent 70%),
+    radial-gradient(50% 50% at 78% 20%, rgba(63, 166, 240, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.studio-hero__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+}
+
+.studio-hero h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.studio-hero__lede {
+  color: var(--text-soft);
+  font-size: clamp(15px, 1.35vw, 17px);
+  max-width: 68ch;
+}
+
+.studio-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studio-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.studio-wrap {
+  position: relative;
+  padding-bottom: clamp(56px, 7vw, 92px);
+}
+
+/* ---------- 工具根作用域 ---------- */
+.studio {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.studio *,
+.studio *::before,
+.studio *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 连接工具条 ---------- */
+.studio .toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.studio .title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.studio .title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.studio .subtitle {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.studio .subtitle a {
+  color: var(--accent-2);
+}
+
+.studio .connection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 卡片 ---------- */
+.studio .card {
+  position: relative;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  transition: border-color 0.3s var(--ease-out);
+}
+
+.studio .card + .card,
+.studio .card + .main-grid,
+.studio .main-grid + .card {
+  margin-top: 20px;
+}
+
+.studio .card:hover {
+  border-color: var(--border-strong);
+}
+
+.studio .card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.studio .card-title .icon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.studio .main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.studio .main-grid > .card {
+  margin-top: 0;
+}
+
+/* ---------- 小节 ---------- */
+.studio .section {
+  padding-block: 0;
+  margin-bottom: 18px;
+  position: static;
+}
+
+.studio .section:last-child {
+  margin-bottom: 0;
+}
+
+.studio .section-title {
+  margin-bottom: 12px;
+  padding-bottom: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-soft);
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- 表单行 ---------- */
+.studio .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.studio .row:last-child {
+  margin-bottom: 0;
+}
+
+.studio .row label {
+  flex: 0 0 148px;
+  width: 148px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.studio .row label .hint,
+.studio .toggle-row label .hint {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--faint);
+  letter-spacing: 0;
+}
+
+.studio input[type="number"],
+.studio input[type="text"],
+.studio select,
+.studio textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.studio select {
+  font-family: var(--font-sans);
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+
+.studio input:focus,
+.studio select:focus,
+.studio textarea:focus {
+  outline: none;
+  border-color: rgba(47, 214, 165, 0.55);
+  box-shadow: 0 0 0 3px rgba(47, 214, 165, 0.14);
+}
+
+.studio input::placeholder {
+  color: var(--faint);
+}
+
+/* ---------- IP 输入组 ---------- */
+.studio .ip-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.studio .ip-input-group input[type="number"] {
+  flex: none;
+  width: 68px;
+  padding: 9px 4px;
+  text-align: center;
+}
+
+.studio .ip-dot {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--faint);
+}
+
+/* ---------- 开关 ---------- */
+.studio .toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.studio .toggle-row label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.studio .switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 25px;
+}
+
+.studio .switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.studio .slider {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.studio .slider::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.25s var(--ease-out), background 0.25s;
+}
+
+.studio .switch input:checked + .slider {
+  background: rgba(47, 214, 165, 0.22);
+  border-color: rgba(47, 214, 165, 0.5);
+}
+
+.studio .switch input:checked + .slider::before {
+  transform: translateX(21px);
+  background: var(--accent);
+}
+
+.studio .switch input:focus-visible + .slider {
+  box-shadow: 0 0 0 3px rgba(47, 214, 165, 0.18);
+}
+
+/* ---------- 按钮 ---------- */
+.studio button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 0.18s var(--ease-out), background 0.2s, border-color 0.2s,
+    color 0.2s, box-shadow 0.2s;
+}
+
+.studio button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.studio button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.studio button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.studio .primary {
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  color: var(--accent-ink);
+  box-shadow: 0 10px 26px -14px rgba(47, 214, 165, 0.8);
+}
+
+.studio .primary:hover:not(:disabled) {
+  box-shadow: 0 14px 30px -14px rgba(47, 214, 165, 0.95);
+}
+
+.studio .danger {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #ff8f8f;
+}
+
+.studio .danger:hover:not(:disabled) {
+  background: rgba(220, 38, 38, 0.22);
+}
+
+.studio .gray {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+.studio .gray:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.studio .success {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(22, 163, 74, 0.4);
+  color: #7ee2a0;
+}
+
+.studio .warning {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #f3c168;
+}
+
+.studio .btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+html[data-theme="light"] .studio .danger {
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+}
+
+html[data-theme="light"] .studio .success {
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+}
+
+html[data-theme="light"] .studio .warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+}
+
+/* ---------- 连接状态徽标 ---------- */
+.studio .status {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.studio .status.connected {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #7ee2a0;
+  animation: studio-pulse 0.5s ease-in-out 3;
+}
+
+.studio .status.disconnected {
+  background: rgba(220, 38, 38, 0.13);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #ff9c9c;
+}
+
+html[data-theme="light"] .studio .status.connected {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+html[data-theme="light"] .studio .status.disconnected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+@keyframes studio-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 18px rgba(47, 214, 165, 0.45);
+  }
+}
+
+/* ---------- 状态监视格 ---------- */
+.studio .status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.studio .status-item {
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.studio .status-label {
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.studio .status-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+/* ---------- 徽标 ---------- */
+.studio .badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 650;
+  border: 1px solid transparent;
+}
+
+.studio .badge-blue {
+  background: rgba(63, 166, 240, 0.16);
+  border-color: rgba(63, 166, 240, 0.4);
+  color: #8ecbf7;
+}
+
+.studio .badge-green {
+  background: rgba(22, 163, 74, 0.16);
+  border-color: rgba(22, 163, 74, 0.4);
+  color: #7ee2a0;
+}
+
+.studio .badge-orange {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #f3c168;
+}
+
+.studio .badge-red {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.38);
+  color: #ff9c9c;
+}
+
+/* ---------- 快速发送 ---------- */
+.studio .quick-send-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.studio .quick-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio .quick-input-row input[type="text"] {
+  flex: 1;
+  padding: 11px 12px;
+}
+
+/* ---------- 说明框 ---------- */
+.studio .info-box {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: rgba(63, 166, 240, 0.08);
+  border: 1px solid rgba(63, 166, 240, 0.25);
+  border-radius: var(--radius);
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.studio .info-box strong {
+  color: var(--text);
+}
+
+.studio .info-box code {
+  padding: 1px 5px;
+  background: var(--surface-3);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.studio .info-box ol {
+  margin: 6px 0 0 18px;
+}
+
+/* ---------- 日志 ---------- */
+.studio .log-area {
+  display: block;
+  width: 100%;
+  height: 280px;
+  padding: 14px;
+  background: #04080d;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: #45f0a8;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+html[data-theme="light"] .studio .log-area {
+  background: #0b1220;
+  color: #5af0b3;
+}
+
+/* ---------- 兼容性提示 ---------- */
+.studio .compat {
+  display: none;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: var(--radius);
+  color: #f3c168;
+  font-size: 13px;
+}
+
+.studio[data-serial="unsupported"] .compat {
+  display: block;
+}
+
+.studio[data-serial="unsupported"] .connection button,
+.studio[data-serial="unsupported"] .quick-send button {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+  .studio .main-grid,
+  .studio .status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .studio .toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .studio .row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .studio .row label {
+    flex-basis: 100%;
+    width: auto;
+  }
+
+  .studio .quick-input-row {
+    flex-wrap: wrap;
+  }
+
+  .studio .quick-input-row button {
+    width: 100%;
+  }
+}

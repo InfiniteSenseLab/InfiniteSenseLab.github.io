@@ -366,6 +366,16 @@ _WIKI_URL_RE = re.compile(
 )
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:")
 
+# 早期把配置工具托管在 Netlify；现在工具已整合进站内（products/simplesensorsync/studio.html）。
+# wiki 源里的旧域名统一改写成站内相对地址，避免重新生成文档时又把外链带回来。
+_TOOL_PAGE_HOSTS = {
+    "imaginative-fenglisu-9fcdf0.netlify.app": "studio.html",
+}
+_TOOL_PAGE_RE = re.compile(
+    r"^https?://(?P<host>" + "|".join(re.escape(h) for h in _TOOL_PAGE_HOSTS) + r")(?::\d+)?(?P<path>/[^?#]*)?(?P<anchor>#.*)?$",
+    re.I,
+)
+
 # 图片源 URL 清理：GitHub 网页地址（/blob/）浏览器无法当图片用，换成 raw 直链；
 # 带过期签名的私有图床链接（JWT 已失效，永远 404）直接丢弃，避免站点上留下死图。
 _DEAD_IMG_HOSTS = ("private-user-images.githubusercontent.com",)
@@ -456,6 +466,7 @@ class Renderer:
         self.used_images: list[str] = []  # 本地化成功的图片 url
         self.unresolved_links: list[str] = []
         self.rewritten_links = 0
+        self.rewritten_tool_links = 0  # 旧 Netlify 配置工具 → 站内 studio.html
         # 跨篇锚点校验（阶段一先注册所有片段的 id，阶段二改写链接时用）
         self.anchor_ids: dict[str, set[str]] = {}
         self.anchor_repairs: list[tuple[str, str, str]] = []  # (slug, 旧锚点, 新锚点)
@@ -576,6 +587,15 @@ class Renderer:
         raw = url.strip()
         if not raw or raw.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
             return None
+
+        # 旧 Netlify 配置工具 → 站内配置工具页
+        tool = _TOOL_PAGE_RE.match(raw)
+        if tool:
+            page = _TOOL_PAGE_HOSTS.get(tool.group("host").lower())
+            if page:
+                anchor = (tool.group("anchor") or "")[1:]
+                self.rewritten_tool_links += 1
+                return f"{page}#{anchor}" if anchor else page
 
         wiki = _WIKI_URL_RE.match(raw)
         if wiki:

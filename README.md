@@ -10,13 +10,15 @@
 ├── products/
 │   └── simplesensorsync/
 │       ├── index.html                # 产品介绍页
-│       └── docs.html                 # 产品文档（中英双语，?doc=<slug>#<anchor>）
+│       ├── docs.html                 # 产品文档（中英双语，?doc=<slug>#<anchor>）
+│       └── studio.html               # 网页配置工具（Web Serial 串口读写板卡参数）
 ├── assets/
 │   ├── css/
 │   │   ├── base.css                  # 设计令牌 + 通用组件（header/footer/按钮/卡片/动效）
 │   │   ├── home.css                  # 首页
 │   │   ├── product.css               # 产品介绍页
-│   │   └── docs.css                  # 文档页
+│   │   ├── docs.css                  # 文档页
+│   │   └── studio.css                # 配置工具页（.studio 作用域内覆盖，不污染站点样式）
 │   ├── js/
 │   │   ├── site.js                   # 主题 / 语言 / 吸顶 / 滚动动效 / 示波器组件
 │   │   └── docs.js                   # 文档渲染 / 搜索 / 目录 / 灯箱 / 路由
@@ -97,6 +99,16 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 动效尊重 `prefers-reduced-motion`。
 - 文档图片全部本地化到 `assets/img/wiki/`（含 `width`/`height`，避免布局抖动）；文档正文允许长 URL 折行，窄屏不横向溢出。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
+- 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
+
+## 配置工具（SimpleSensorSync Studio）
+
+`products/simplesensorsync/studio.html` 是整合进站点的网页配置工具，通过浏览器 Web Serial API 读写同步板参数：
+
+- 需要桌面版 Chrome / Edge（≥ 89）且页面跑在 `https://` 或 `localhost` 下；无 Web Serial 时页面顶部会给出提示并禁用连接按钮。
+- 协议：每行一条 JSON。`{"f":"cfg",...}` 为配置帧（`action:"load"` 读、无 `action` 写），`{"f":"log","l":"INFO","msg":"…"}` 为设备日志。
+- 页内提供连接 / 加载 / 上传 / 导入 / 导出配置、快速发送 JSON、系统日志；英文界面随站点语言切换。
+- 早期版本把工具托管在 `imaginative-fenglisu-9fcdf0.netlify.app`，该地址已下线；站内所有入口与文档（`firmware` 篇）都指向 `studio.html`，`build_docs.py` 里的 `_TOOL_PAGE_HOSTS` 会把 wiki 源中的旧域名自动改写成站内地址。
 
 ## 部署
 
