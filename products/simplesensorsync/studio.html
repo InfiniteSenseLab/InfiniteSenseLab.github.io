@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SimpleSensorSync Studio · 网页配置工具 · InfiniteSenseLab</title>
-  <meta name="description" content="SimpleSensorSync Studio：在浏览器里通过 Web Serial 连接同步板，读取与写入 IP、触发频率、脉宽、串口波特率等参数，支持 JSON 配置的快速发送、导入与导出。" />
+  <title>配置工具 Studio · V4-2026 / V4-2027 · InfiniteSenseLab</title>
+  <meta name="description" content="SimpleSensorSync 配置工具：在浏览器里通过 Web Serial 连接同步板，V4-2026 与 V4-2027 两版固件的配置键不同，页面顶部可切换；支持读取、写入、导入导出 JSON 与实时数据面板。" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
-  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210h" />
-  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261210h" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210i" />
+  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261210i" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -23,8 +23,8 @@
   </script>
 </head>
 <body class="studio-page"
-      data-title-zh="SimpleSensorSync Studio · 网页配置工具 · InfiniteSenseLab"
-      data-title-en="SimpleSensorSync Studio · Browser config tool · InfiniteSenseLab">
+      data-title-zh="配置工具 Studio · V4-2026 / V4-2027 · InfiniteSenseLab"
+      data-title-en="Config Studio · V4-2026 / V4-2027 · InfiniteSenseLab">
 
   <a class="sr-only" href="#main">Skip to content</a>
 
@@ -77,24 +77,27 @@
     </nav>
   </header>
 
+
   <main id="main">
     <!-- ======================= Hero ======================= -->
     <section class="studio-hero">
       <div class="container">
         <div class="studio-hero__inner">
-          <span class="eyebrow">P-01 · SimpleSensorSync · Studio</span>
+          <span class="eyebrow">P-01 &middot; SimpleSensorSync &middot; Studio</span>
           <h1>
             <span class="i18n-zh">在浏览器里配置同步板，不装任何软件</span>
-            <span class="i18n-en">Configure the sync board in your browser — nothing to install</span>
+            <span class="i18n-en">Configure the sync board in your browser &mdash; nothing to install</span>
           </h1>
           <p class="studio-hero__lede i18n-zh">
-            用 Web Serial 直连 Type-C 串口，读取设备当前的 IP、触发频率、脉宽、串口波特率与功能开关，
-            改完一键写回。配置也可以导出成 JSON 存档，或直接粘贴一段 JSON 发送——所有参数都对应固件里那套同步语义。
+            用 Web Serial 直连 Type-C 串口，读取设备当前的 IP、触发频率与占空比、串口波特率、功能开关，
+            改完一键写回。两版固件的配置键完全不同，页面顶部的版本开关会整套替换表单与说明——
+            选错版本时，设备只会忽略不认识的键并保留原值，不会写坏配置。
           </p>
           <p class="studio-hero__lede i18n-en">
-            Connect the Type-C serial port over Web Serial, read back the board's IP, trigger rates, pulse widths,
-            UART baud rates and feature switches, then write the whole set back in one click. Configs can be exported
-            as JSON for archiving, or sent directly by pasting a JSON payload.
+            Connect the Type-C serial port over Web Serial, read back the board's IP, trigger rates and duties,
+            UART baud rates and feature switches, then write the whole set back in one click. The two firmware
+            builds use different config keys, so the version switch at the top of the page replaces the entire form
+            and its documentation; a key the firmware does not know is ignored and the previous value is kept.
           </p>
           <div class="studio-hero__chips">
             <span class="chip chip--accent i18n-zh">Chrome / Edge 桌面版</span>
@@ -123,32 +126,422 @@
       </div>
     </section>
 
+    <!-- ======================= 固件版本切换 ======================= -->
+    <section class="studio-wrap studio-wrap--switch">
+      <div class="container">
+        <div class="version-bar">
+          <span class="version-bar__label">
+            <span class="i18n-zh">固件版本</span><span class="i18n-en">Firmware</span>
+          </span>
+          <div class="version-switch" role="group" aria-label="固件版本 / Firmware version">
+            <button type="button" class="version-switch__btn is-active" data-fw-btn="2026" aria-pressed="true">
+              V4-2026
+              <span class="version-switch__tag i18n-zh">旧键</span>
+              <span class="version-switch__tag i18n-en">legacy keys</span>
+            </button>
+            <button type="button" class="version-switch__btn" data-fw-btn="2027" aria-pressed="false">
+              V4-2027
+              <span class="version-switch__tag i18n-zh">新版</span>
+              <span class="version-switch__tag i18n-en">new</span>
+            </button>
+          </div>
+          <span class="version-bar__hint">
+            <span class="i18n-zh">V4-2026 = SimpleSensorSync 固件（cam1_ms / uart_0_baud_rate / use_gps …）；
+              V4-2027 = new_core_rtk_v1.1（duty_cam_1 / typc / gps_enable / boot_delay …），切换后表单与字段说明整体替换。</span>
+            <span class="i18n-en">V4-2026 = the SimpleSensorSync firmware (cam1_ms / uart_0_baud_rate / use_gps …);
+              V4-2027 = new_core_rtk_v1.1 (duty_cam_1 / typc / gps_enable / boot_delay …). Switching replaces the whole form.</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
     <!-- ======================= 工具本体 ======================= -->
     <section class="studio-wrap">
       <div class="container">
-        <div class="studio" data-studio>
+<!-- 浏览器兼容提示（无 Web Serial 时显示） -->
+<div class="compat" role="status">
+  <span class="i18n-zh">
+    当前浏览器不支持 Web Serial API。请使用桌面版 Chrome 或 Edge（≥ 89）打开本页，并通过
+    <code>https://</code> 或 <code>localhost</code> 访问；Firefox 与 Safari 暂不支持串口。
+  </span>
+  <span class="i18n-en">
+    This browser does not support the Web Serial API. Please open this page in desktop Chrome or Edge
+    (≥ 89) over <code>https://</code> or <code>localhost</code>; Firefox and Safari do not expose serial ports.
+  </span>
+</div>
+        <div class="studio-host" data-studio-host>
+          <!-- 由 studio-shell.js 按 ?fw= 克隆对应 <template> 后挂载 -->
+        </div>
+      </div>
+    </section>
+  </main>
 
-          <!-- 浏览器兼容提示（无 Web Serial 时显示） -->
-          <div class="compat" role="status">
-            <span class="i18n-zh">
-              当前浏览器不支持 Web Serial API。请使用桌面版 Chrome 或 Edge（≥ 89）打开本页，并通过
-              <code>https://</code> 或 <code>localhost</code> 访问；Firefox 与 Safari 暂不支持串口。
-            </span>
-            <span class="i18n-en">
-              This browser does not support the Web Serial API. Please open this page in desktop Chrome or Edge
-              (≥ 89) over <code>https://</code> or <code>localhost</code>; Firefox and Safari do not expose serial ports.
-            </span>
-          </div>
+  <!-- ======================= 面板模板（惰性，不渲染） ======================= -->
+  <template data-panel="2026">
 
-          <!-- 连接工具条 -->
+<!-- 连接工具条 -->
+<div class="toolbar">
+  <div class="title-group">
+    <div class="title">SimpleSensorSync Studio</div>
+    <div class="subtitle">
+      <span class="i18n-zh">多传感器同步板配置控制台</span>
+      <span class="i18n-en">Multi-sensor sync board configuration console</span>
+      ·
+      <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="connection">
+    <select id="baudRate" aria-label="波特率 / Baud rate">
+      <option value="9600">9600</option>
+      <option value="19200">19200</option>
+      <option value="38400">38400</option>
+      <option value="57600">57600</option>
+      <option value="115200">115200</option>
+      <option value="230400">230400</option>
+      <option value="460800">460800</option>
+      <option value="921600" selected>921600</option>
+    </select>
+
+    <div id="status" class="status disconnected" role="status">未连接</div>
+
+    <button class="primary" id="connectBtn" type="button">
+      <span class="i18n-zh">连接串口</span><span class="i18n-en">Connect</span>
+    </button>
+
+    <button class="danger" id="disconnectBtn" type="button" disabled>
+      <span class="i18n-zh">断开</span><span class="i18n-en">Disconnect</span>
+    </button>
+  </div>
+</div>
+
+<!-- 快速发送 JSON -->
+<div class="card">
+  <div class="quick-send-title"><span class="icon">&#9889;</span>
+    <span class="i18n-zh">快速发送 JSON 配置</span>
+    <span class="i18n-en">Quick-send a JSON config</span>
+  </div>
+  <div class="info-box">
+    <span class="i18n-zh"><strong>说明：</strong>把完整 JSON 配置粘贴到输入框，按回车或点「发送」。发送后设备会重启，串口断开属于正常现象——等待约 5 秒后重新点击「连接串口」选择设备即可。</span>
+    <span class="i18n-en"><strong>Note:</strong> paste a complete JSON config, then press Enter or click “Send”. The board reboots after applying it, so the serial port drops — wait ~5 s and click “Connect” again.</span>
+  </div>
+  <div class="quick-input-row">
+    <input type="text" id="quickJsonInput" placeholder='粘贴 JSON 配置，例如: {"f":"cfg","port":8888,...}'>
+    <button class="primary" id="quickSendBtn" type="button">
+      <span class="i18n-zh">发送</span><span class="i18n-en">Send</span>
+    </button>
+  </div>
+</div>
+
+<!-- 主配置网格 -->
+<div class="main-grid">
+
+  <!-- 左：网络 + 触发频率 + 脉宽 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">&#128225;</span>
+      <span class="i18n-zh">网络与触发配置</span>
+      <span class="i18n-en">Network &amp; triggers</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">IP 地址</span><span class="i18n-en">IP address</span>
+      </div>
+      <div class="ip-input-group">
+        <input type="number" id="cfgIp0" value="192" min="0" max="255" aria-label="IP 1">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgIp1" value="168" min="0" max="255" aria-label="IP 2">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgIp2" value="1" min="0" max="255" aria-label="IP 3">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgIp3" value="188" min="0" max="255" aria-label="IP 4">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">子网掩码</span><span class="i18n-en">Subnet mask</span>
+      </div>
+      <div class="ip-input-group">
+        <input type="number" id="cfgSubnet0" value="255" min="0" max="255" aria-label="Mask 1">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgSubnet1" value="255" min="0" max="255" aria-label="Mask 2">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgSubnet2" value="255" min="0" max="255" aria-label="Mask 3">
+        <span class="ip-dot">.</span>
+        <input type="number" id="cfgSubnet3" value="0" min="0" max="255" aria-label="Mask 4">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">网络端口</span><span class="i18n-en">Network port</span>
+      </div>
+      <div class="row">
+        <label>Port <span class="hint"><span class="i18n-zh">UDP 端口号</span><span class="i18n-en">UDP port</span></span></label>
+        <input type="number" id="cfgPort" value="8888" min="1" max="65535">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">触发频率 (Hz)</span><span class="i18n-en">Trigger rate (Hz)</span>
+      </div>
+      <div class="row">
+        <label>CAM1 <span class="hint"><span class="i18n-zh">相机1, 建议≤200</span><span class="i18n-en">Camera 1, ≤200 advised</span></span></label>
+        <input type="number" id="cfgHzCam1" value="20" min="1" max="200">
+      </div>
+      <div class="row">
+        <label>CAM2 <span class="hint"><span class="i18n-zh">相机2, 建议≤200</span><span class="i18n-en">Camera 2, ≤200 advised</span></span></label>
+        <input type="number" id="cfgHzCam2" value="30" min="1" max="200">
+      </div>
+      <div class="row">
+        <label>CAM3 <span class="hint"><span class="i18n-zh">相机3, 建议≤200</span><span class="i18n-en">Camera 3, ≤200 advised</span></span></label>
+        <input type="number" id="cfgHzCam3" value="40" min="1" max="200">
+      </div>
+      <div class="row">
+        <label>CAM4 <span class="hint"><span class="i18n-zh">相机4, 建议≤200</span><span class="i18n-en">Camera 4, ≤200 advised</span></span></label>
+        <input type="number" id="cfgHzCam4" value="50" min="1" max="200">
+      </div>
+      <div class="row">
+        <label>IMU2 <span class="hint"><span class="i18n-zh">外部IMU, 建议≤200</span><span class="i18n-en">External IMU, ≤200 advised</span></span></label>
+        <input type="number" id="cfgHzImu2" value="10" min="1" max="200">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">触发信号高电平持续时间 (ms)</span>
+        <span class="i18n-en">Pulse width, high level (ms)</span>
+      </div>
+      <div class="info-box" style="margin-bottom:10px;">
+        <span class="i18n-zh">触发周期必须大于持续时间。例如 20Hz 的周期为 50ms，持续时间应小于 50ms。</span>
+        <span class="i18n-en">The pulse must be shorter than its period. At 20 Hz the period is 50 ms, so keep the width below 50 ms.</span>
+      </div>
+      <div class="row">
+        <label>CAM1 MS <span class="hint"><span class="i18n-zh">相机1脉宽</span><span class="i18n-en">Camera 1 width</span></span></label>
+        <input type="number" id="cfgCam1Ms" value="50" min="1" step="1">
+      </div>
+      <div class="row">
+        <label>CAM2 MS <span class="hint"><span class="i18n-zh">相机2脉宽</span><span class="i18n-en">Camera 2 width</span></span></label>
+        <input type="number" id="cfgCam2Ms" value="50" min="1" step="1">
+      </div>
+      <div class="row">
+        <label>CAM3 MS <span class="hint"><span class="i18n-zh">相机3脉宽</span><span class="i18n-en">Camera 3 width</span></span></label>
+        <input type="number" id="cfgCam3Ms" value="50" min="1" step="1">
+      </div>
+      <div class="row">
+        <label>CAM4 MS <span class="hint"><span class="i18n-zh">相机4脉宽</span><span class="i18n-en">Camera 4 width</span></span></label>
+        <input type="number" id="cfgCam4Ms" value="50" min="1" step="1">
+      </div>
+      <div class="row">
+        <label>IMU2 MS <span class="hint"><span class="i18n-zh">IMU2脉宽</span><span class="i18n-en">IMU2 width</span></span></label>
+        <input type="number" id="cfgImu2Ms" value="50" min="1" step="1">
+      </div>
+      <div class="row">
+        <label>PPS MS <span class="hint"><span class="i18n-zh">PPS脉宽</span><span class="i18n-en">PPS width</span></span></label>
+        <input type="number" id="cfgPpsMs" value="100" min="1" step="1">
+      </div>
+    </div>
+  </div>
+
+  <!-- 右：串口 + 版本 + 开关 + 状态 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">&#9881;</span>
+      <span class="i18n-zh">串口与系统配置</span>
+      <span class="i18n-en">Serial &amp; system</span>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">串口波特率</span><span class="i18n-en">UART baud rates</span>
+      </div>
+      <div class="row">
+        <label>UART0 <span class="hint"><span class="i18n-zh">Type-C通讯</span><span class="i18n-en">Type-C comms</span></span></label>
+        <select id="cfgUart0Baud">
+          <option value="9600">9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200">115200</option>
+          <option value="230400">230400</option>
+          <option value="460800">460800</option>
+          <option value="921600" selected>921600</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>UART1 <span class="hint">PPS/Lidar</span></label>
+        <select id="cfgUart1Baud">
+          <option value="9600" selected>9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200">115200</option>
+          <option value="230400">230400</option>
+          <option value="460800">460800</option>
+          <option value="921600">921600</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>UART2 <span class="hint">GPS/RTK</span></label>
+        <select id="cfgUart2Baud">
+          <option value="9600">9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200" selected>115200</option>
+          <option value="230400">230400</option>
+          <option value="460800">460800</option>
+          <option value="921600">921600</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">硬件版本与晶振</span><span class="i18n-en">Hardware version &amp; crystal</span>
+      </div>
+      <div class="row">
+        <label>Version <span class="hint"><span class="i18n-zh">V3/MINI:300, V4:400</span><span class="i18n-en">V3/MINI:300, V4:400</span></span></label>
+        <select id="cfgVersion">
+          <option value="300">300 — V3/MINI</option>
+          <option value="400" selected>400 — V4</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Xtal Diff <span class="hint"><span class="i18n-zh">晶振偏差修正</span><span class="i18n-en">Crystal trim</span></span></label>
+        <input type="number" id="cfgXtalDiff" value="0" step="1">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">功能开关</span><span class="i18n-en">Feature switches</span>
+      </div>
+
+      <div class="toggle-row">
+        <label>USE GPS <span class="hint"><span class="i18n-zh">启用GPS模块</span><span class="i18n-en">Enable GPS module</span></span></label>
+        <label class="switch">
+          <input type="checkbox" id="cfgUseGps" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <label>USE PPS <span class="hint"><span class="i18n-zh">启用PPS精确时钟同步</span><span class="i18n-en">Enable PPS time sync</span></span></label>
+        <label class="switch">
+          <input type="checkbox" id="cfgUsePps" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <label>IMU <span class="hint"><span class="i18n-zh">发送自带IMU数据(默认开)</span><span class="i18n-en">Stream on-board IMU (default on)</span></span></label>
+        <label class="switch">
+          <input type="checkbox" id="cfgImu" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <label>MID360 <span class="hint"><span class="i18n-zh">与MID360雷达同步(默认开)</span><span class="i18n-en">Sync with MID360 LiDAR (default on)</span></span></label>
+        <label class="switch">
+          <input type="checkbox" id="cfgMid360" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">启动延迟</span><span class="i18n-en">Startup delay</span>
+      </div>
+      <div class="row">
+        <label>Sleep (s) <span class="hint"><span class="i18n-zh">网络启动等待时间</span><span class="i18n-en">Network boot wait</span></span></label>
+        <input type="number" id="cfgSleep" value="5" min="1" max="60" step="1">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span class="i18n-zh">设备状态</span><span class="i18n-en">Device status</span>
+      </div>
+      <div class="status-grid">
+        <div class="status-item">
+          <div class="status-label"><span class="i18n-zh">连接状态</span><span class="i18n-en">Link</span></div>
+          <div class="status-value" id="statusConnVal"><span class="badge badge-red">断开</span></div>
+        </div>
+        <div class="status-item">
+          <div class="status-label"><span class="i18n-zh">设备版本</span><span class="i18n-en">Version</span></div>
+          <div class="status-value" id="statusVersion">—</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label"><span class="i18n-zh">晶振修正</span><span class="i18n-en">Xtal trim</span></div>
+          <div class="status-value" id="statusXtalDiff">—</div>
+        </div>
+        <div class="status-item">
+          <div class="status-label"><span class="i18n-zh">配置时间</span><span class="i18n-en">Last config</span></div>
+          <div class="status-value" id="statusLastCfg" style="font-size:16px;">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 配置操作 -->
+<div class="card">
+  <div class="card-title"><span class="icon">&#128190;</span>
+    <span class="i18n-zh">配置操作</span>
+    <span class="i18n-en">Config actions</span>
+  </div>
+
+  <div class="info-box">
+    <span class="i18n-zh"><strong>操作流程：</strong></span>
+    <span class="i18n-en"><strong>Workflow:</strong></span>
+    <ol>
+      <li><span class="i18n-zh">点击「连接串口」，在浏览器弹窗中选择同步板设备</span><span class="i18n-en">Click “Connect” and pick the board in the browser dialog</span></li>
+      <li><span class="i18n-zh">连接后点击「加载配置」，从设备读取当前参数并填充到界面</span><span class="i18n-en">Click “Load” to read the current parameters from the board into the form</span></li>
+      <li><span class="i18n-zh">修改参数后点击「上传配置」发送到设备，设备将自动重启</span><span class="i18n-en">Edit the values, then “Upload” — the board reboots to apply them</span></li>
+      <li><span class="i18n-zh">发送后串口会断开（正常现象），等待约 5 秒后重新点击「连接串口」</span><span class="i18n-en">The port drops after uploading (expected); wait ~5 s and connect again</span></li>
+      <li><span class="i18n-zh">重新连接后会看到大量反馈数据，说明配置成功</span><span class="i18n-en">After reconnecting you should see live data streaming — the config took effect</span></li>
+    </ol>
+  </div>
+
+  <div class="btn-group">
+    <button class="gray" id="loadConfigBtn" type="button">
+      <span class="i18n-zh">加载配置</span><span class="i18n-en">Load</span>
+    </button>
+    <button class="primary" id="sendConfigBtn" type="button">
+      <span class="i18n-zh">上传配置</span><span class="i18n-en">Upload</span>
+    </button>
+    <button class="gray" id="exportConfigBtn" type="button">
+      <span class="i18n-zh">导出配置 (JSON)</span><span class="i18n-en">Export JSON</span>
+    </button>
+    <button class="gray" id="importConfigBtn" type="button">
+      <span class="i18n-zh">导入配置 (JSON)</span><span class="i18n-en">Import JSON</span>
+    </button>
+    <input type="file" id="importConfigFile" accept=".json" style="display:none">
+  </div>
+</div>
+
+<!-- 日志 -->
+<div class="card">
+  <div class="card-title"><span class="icon">&#128221;</span>
+    <span class="i18n-zh">系统日志</span>
+    <span class="i18n-en">System log</span>
+  </div>
+  <textarea class="log-area" id="logArea" readonly aria-label="系统日志 / System log"></textarea>
+</div>
+  </template>
+
+  <template data-panel="2027">
+          <!-- ===== 工具条：板卡标识 / 波特率 / 状态 / 连接 ===== -->
           <div class="toolbar">
             <div class="title-group">
-              <div class="title">SimpleSensorSync Studio</div>
+              <div class="title">V4-New Studio</div>
               <div class="subtitle">
-                <span class="i18n-zh">多传感器同步板配置控制台</span>
-                <span class="i18n-en">Multi-sensor sync board configuration console</span>
-                ·
-                <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">GitHub</a>
+                <span data-en="Capture / distribution board configuration console">采集 / 分发板配置控制台</span>
+                &middot; <span class="mono">new_core_rtk_v1.1</span>
+                <span data-en="(PIO trigger build)">（PIO 触发版）</span>
               </div>
             </div>
             <div class="connection">
@@ -162,51 +555,39 @@
                 <option value="460800">460800</option>
                 <option value="921600" selected>921600</option>
               </select>
-
-              <div id="status" class="status disconnected" role="status">未连接</div>
-
-              <button class="primary" id="connectBtn" type="button">
-                <span class="i18n-zh">连接串口</span><span class="i18n-en">Connect</span>
-              </button>
-
-              <button class="danger" id="disconnectBtn" type="button" disabled>
-                <span class="i18n-zh">断开</span><span class="i18n-en">Disconnect</span>
-              </button>
+              <div id="status" class="status disconnected" data-en="Disconnected">未连接</div>
+              <button class="primary" id="connectBtn" data-en="Connect">连接串口</button>
+              <button class="danger" id="disconnectBtn" data-en="Disconnect">断开</button>
             </div>
           </div>
 
-          <!-- 快速发送 JSON -->
+          <!-- ===== 快速发送 ===== -->
           <div class="card">
-            <div class="quick-send-title"><span class="icon">&#9889;</span>
-              <span class="i18n-zh">快速发送 JSON 配置</span>
-              <span class="i18n-en">Quick-send a JSON config</span>
-            </div>
+            <div class="quick-send-title"><span class="icon">&#9889;</span> <span data-en="Quick-send JSON">快速发送 JSON</span></div>
             <div class="info-box">
-              <span class="i18n-zh"><strong>说明：</strong>把完整 JSON 配置粘贴到输入框，按回车或点「发送」。发送后设备会重启，串口断开属于正常现象——等待约 5 秒后重新点击「连接串口」选择设备即可。</span>
-              <span class="i18n-en"><strong>Note:</strong> paste a complete JSON config, then press Enter or click “Send”. The board reboots after applying it, so the serial port drops — wait ~5 s and click “Connect” again.</span>
+              <strong data-en="Note:">说明：</strong>
+              <span data-en="Paste a complete JSON message and press Enter (or click “Send”).">把一条完整 JSON 报文粘进输入框，回车或点「发送」。</span><br>
+              <span data-en="Messages starting with" data-en-html="Messages starting with">以</span>
+              <code>{"f":"cfg","action":"load"}</code>
+              <span data-en-html="only read the configuration back (no reboot); any other">开头的报文只读取配置（不重启）；其它</span>
+              <code>{"f":"cfg", …}</code>
+              <span data-en="message is written to EEPROM and reboots the board. The port dropping is normal — reconnect after ~5 s.">报文会写入 EEPROM 并让设备重启，串口断开属于正常现象，等约 5 秒后重新「连接串口」。</span>
             </div>
             <div class="quick-input-row">
-              <input type="text" id="quickJsonInput" placeholder='粘贴 JSON 配置，例如: {"f":"cfg","port":8888,...}'>
-              <button class="primary" id="quickSendBtn" type="button">
-                <span class="i18n-zh">发送</span><span class="i18n-en">Send</span>
-              </button>
+              <input type="text" id="quickJsonInput" placeholder='例如: {"f":"cfg","action":"load"} 或 {"f":"a"}' data-en-ph='e.g. {"f":"cfg","action":"load"} or {"f":"a"}'>
+              <button class="primary" data-act="sendQuickJson" data-en="Send">发送</button>
             </div>
           </div>
 
-          <!-- 主配置网格 -->
+          <!-- ===== 主体配置 ===== -->
           <div class="main-grid">
 
-            <!-- 左：网络 + 触发频率 + 脉宽 -->
+            <!-- 网络 + 触发 -->
             <div class="card">
-              <div class="card-title"><span class="icon">&#128225;</span>
-                <span class="i18n-zh">网络与触发配置</span>
-                <span class="i18n-en">Network &amp; triggers</span>
-              </div>
+              <div class="card-title"><span class="icon">&#128225;</span> <span data-en="Network &amp; trigger configuration">网络与触发配置</span></div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">IP 地址</span><span class="i18n-en">IP address</span>
-                </div>
+                <div class="section-title" data-en="IP address">IP 地址</div>
                 <div class="ip-input-group">
                   <input type="number" id="cfgIp0" value="192" min="0" max="255" aria-label="IP 1">
                   <span class="ip-dot">.</span>
@@ -216,12 +597,14 @@
                   <span class="ip-dot">.</span>
                   <input type="number" id="cfgIp3" value="188" min="0" max="255" aria-label="IP 4">
                 </div>
+                <div class="field-hint">
+                  <span data-en="Gateway is fixed to the first address of the subnet · broadcast =">网关固定为同网段第 1 个地址 &middot; 广播地址 =</span>
+                  <span id="hintBroadcast" class="mono">192.168.1.255</span>
+                </div>
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">子网掩码</span><span class="i18n-en">Subnet mask</span>
-                </div>
+                <div class="section-title" data-en="Subnet mask">子网掩码</div>
                 <div class="ip-input-group">
                   <input type="number" id="cfgSubnet0" value="255" min="0" max="255" aria-label="Mask 1">
                   <span class="ip-dot">.</span>
@@ -231,94 +614,103 @@
                   <span class="ip-dot">.</span>
                   <input type="number" id="cfgSubnet3" value="0" min="0" max="255" aria-label="Mask 4">
                 </div>
+                <div class="field-hint" data-en="Must be a contiguous, non-zero mask (e.g. 255.255.255.0). Invalid values are ignored by the board and the previous value is kept.">
+                  必须是“连续且不为 0”的掩码（如 255.255.255.0），非法值会被设备忽略并保留原值。
+                </div>
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">网络端口</span><span class="i18n-en">Network port</span>
-                </div>
+                <div class="section-title" data-en="Network port">网络端口</div>
                 <div class="row">
-                  <label>Port <span class="hint"><span class="i18n-zh">UDP 端口号</span><span class="i18n-en">UDP port</span></span></label>
+                  <label>Port <span class="hint" data-en="UDP listen / report port">UDP 监听 / 上报端口</span></label>
                   <input type="number" id="cfgPort" value="8888" min="1" max="65535">
                 </div>
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">触发频率 (Hz)</span><span class="i18n-en">Trigger rate (Hz)</span>
-                </div>
-                <div class="row">
-                  <label>CAM1 <span class="hint"><span class="i18n-zh">相机1, 建议≤200</span><span class="i18n-en">Camera 1, ≤200 advised</span></span></label>
-                  <input type="number" id="cfgHzCam1" value="20" min="1" max="200">
-                </div>
-                <div class="row">
-                  <label>CAM2 <span class="hint"><span class="i18n-zh">相机2, 建议≤200</span><span class="i18n-en">Camera 2, ≤200 advised</span></span></label>
-                  <input type="number" id="cfgHzCam2" value="30" min="1" max="200">
-                </div>
-                <div class="row">
-                  <label>CAM3 <span class="hint"><span class="i18n-zh">相机3, 建议≤200</span><span class="i18n-en">Camera 3, ≤200 advised</span></span></label>
-                  <input type="number" id="cfgHzCam3" value="40" min="1" max="200">
-                </div>
-                <div class="row">
-                  <label>CAM4 <span class="hint"><span class="i18n-zh">相机4, 建议≤200</span><span class="i18n-en">Camera 4, ≤200 advised</span></span></label>
-                  <input type="number" id="cfgHzCam4" value="50" min="1" max="200">
-                </div>
-                <div class="row">
-                  <label>IMU2 <span class="hint"><span class="i18n-zh">外部IMU, 建议≤200</span><span class="i18n-en">External IMU, ≤200 advised</span></span></label>
-                  <input type="number" id="cfgHzImu2" value="10" min="1" max="200">
-                </div>
-              </div>
-
-              <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">触发信号高电平持续时间 (ms)</span>
-                  <span class="i18n-en">Pulse width, high level (ms)</span>
-                </div>
+                <div class="section-title" data-en="Trigger channels (frequency + duty)">触发通道（频率 + 占空比）</div>
                 <div class="info-box" style="margin-bottom:10px;">
-                  <span class="i18n-zh">触发周期必须大于持续时间。例如 20Hz 的周期为 50ms，持续时间应小于 50ms。</span>
-                  <span class="i18n-en">The pulse must be shorter than its period. At 20 Hz the period is 50 ms, so keep the width below 50 ms.</span>
+                  <strong data-en="Frequency">频率</strong><span data-en-html=": integer Hz, 0~500; <code>0</code> turns the channel off.">：整数 Hz，范围 0~500，填 <code>0</code> 关闭该路。</span><br>
+                  <strong data-en="Duty">占空比</strong><span data-en-html=": percentage with 0.1 resolution; <code>0</code> turns the channel off. PIO duty resolution is one SM cycle (40 ns).">：百分比（0.1 精度），填 <code>0</code> 关闭该路。PIO 占空比精度 1 个 SM 周期（40ns）。</span>
                 </div>
-                <div class="row">
-                  <label>CAM1 MS <span class="hint"><span class="i18n-zh">相机1脉宽</span><span class="i18n-en">Camera 1 width</span></span></label>
-                  <input type="number" id="cfgCam1Ms" value="50" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name">CAM1</span>
+                    <span class="trigger-hint" id="pwCam1">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" id="cfgHzCam1" value="10" min="0" max="500" step="1"> Hz</label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyCam1" value="50" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
-                <div class="row">
-                  <label>CAM2 MS <span class="hint"><span class="i18n-zh">相机2脉宽</span><span class="i18n-en">Camera 2 width</span></span></label>
-                  <input type="number" id="cfgCam2Ms" value="50" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name">CAM2</span>
+                    <span class="trigger-hint" id="pwCam2">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" id="cfgHzCam2" value="10" min="0" max="500" step="1"> Hz</label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyCam2" value="50" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
-                <div class="row">
-                  <label>CAM3 MS <span class="hint"><span class="i18n-zh">相机3脉宽</span><span class="i18n-en">Camera 3 width</span></span></label>
-                  <input type="number" id="cfgCam3Ms" value="50" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name">CAM3</span>
+                    <span class="trigger-hint" id="pwCam3">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" id="cfgHzCam3" value="10" min="0" max="500" step="1"> Hz</label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyCam3" value="50" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
-                <div class="row">
-                  <label>CAM4 MS <span class="hint"><span class="i18n-zh">相机4脉宽</span><span class="i18n-en">Camera 4 width</span></span></label>
-                  <input type="number" id="cfgCam4Ms" value="50" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name">CAM4</span>
+                    <span class="trigger-hint" id="pwCam4">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" id="cfgHzCam4" value="10" min="0" max="500" step="1"> Hz</label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyCam4" value="50" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
-                <div class="row">
-                  <label>IMU2 MS <span class="hint"><span class="i18n-zh">IMU2脉宽</span><span class="i18n-en">IMU2 width</span></span></label>
-                  <input type="number" id="cfgImu2Ms" value="50" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name">IMU2</span>
+                    <span class="trigger-hint" id="pwImu2">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" id="cfgHzImu2" value="10" min="0" max="500" step="1"> Hz</label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyImu2" value="50" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
-                <div class="row">
-                  <label>PPS MS <span class="hint"><span class="i18n-zh">PPS脉宽</span><span class="i18n-en">PPS width</span></span></label>
-                  <input type="number" id="cfgPpsMs" value="100" min="1" step="1">
+
+                <div class="trigger-item">
+                  <div class="trigger-head">
+                    <span class="trigger-name" data-en="PPS output">PPS 输出</span>
+                    <span class="trigger-hint" id="pwPps">—</span>
+                  </div>
+                  <div class="trigger-inputs">
+                    <label><span data-en="Frequency">频率</span> <input type="number" value="1" disabled> <span data-en="Hz (fixed)">Hz（固定）</span></label>
+                    <label><span data-en="Duty">占空比</span> <input type="number" id="cfgDutyPps" value="10" min="0" max="100" step="0.1"> %</label>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- 右：串口 + 版本 + 开关 + 状态 -->
+            <!-- 串口 + 开关 + 对时 + 状态 -->
             <div class="card">
-              <div class="card-title"><span class="icon">&#9881;</span>
-                <span class="i18n-zh">串口与系统配置</span>
-                <span class="i18n-en">Serial &amp; system</span>
-              </div>
+              <div class="card-title"><span class="icon">&#9881;</span> <span data-en="Serial ports, system &amp; time sync">串口、系统与对时</span></div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">串口波特率</span><span class="i18n-en">UART baud rates</span>
-                </div>
+                <div class="section-title" data-en="UART baud rates (named after what they connect to)">串口波特率（按“接的是什么”命名）</div>
                 <div class="row">
-                  <label>UART0 <span class="hint"><span class="i18n-zh">Type-C通讯</span><span class="i18n-en">Type-C comms</span></span></label>
-                  <select id="cfgUart0Baud">
+                  <label>typc <span class="hint" data-en="USB Type-C debug port → Serial">USB Type-C 调试口 → Serial</span></label>
+                  <select id="cfgTypc">
                     <option value="9600">9600</option>
                     <option value="19200">19200</option>
                     <option value="38400">38400</option>
@@ -330,8 +722,8 @@
                   </select>
                 </div>
                 <div class="row">
-                  <label>UART1 <span class="hint">PPS/Lidar</span></label>
-                  <select id="cfgUart1Baud">
+                  <label>lidar <span class="hint" data-en="LiDAR → Serial1 (hardware uart0)">雷达 → Serial1（硬件 uart0）</span></label>
+                  <select id="cfgLidar">
                     <option value="9600" selected>9600</option>
                     <option value="19200">19200</option>
                     <option value="38400">38400</option>
@@ -343,8 +735,8 @@
                   </select>
                 </div>
                 <div class="row">
-                  <label>UART2 <span class="hint">GPS/RTK</span></label>
-                  <select id="cfgUart2Baud">
+                  <label>gps <span class="hint" data-en="GPS/RTK → Serial2 (hardware uart1)">GPS/RTK → Serial2（硬件 uart1）</span></label>
+                  <select id="cfgGps">
                     <option value="9600">9600</option>
                     <option value="19200">19200</option>
                     <option value="38400">38400</option>
@@ -358,53 +750,34 @@
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">硬件版本与晶振</span><span class="i18n-en">Hardware version &amp; crystal</span>
-                </div>
-                <div class="row">
-                  <label>Version <span class="hint"><span class="i18n-zh">V3/MINI:300, V4:400</span><span class="i18n-en">V3/MINI:300, V4:400</span></span></label>
-                  <select id="cfgVersion">
-                    <option value="300">300 — V3/MINI</option>
-                    <option value="400" selected>400 — V4</option>
-                  </select>
-                </div>
-                <div class="row">
-                  <label>Xtal Diff <span class="hint"><span class="i18n-zh">晶振偏差修正</span><span class="i18n-en">Crystal trim</span></span></label>
-                  <input type="number" id="cfgXtalDiff" value="0" step="1">
-                </div>
-              </div>
-
-              <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">功能开关</span><span class="i18n-en">Feature switches</span>
-                </div>
+                <div class="section-title" data-en="Feature switches">功能开关</div>
 
                 <div class="toggle-row">
-                  <label>USE GPS <span class="hint"><span class="i18n-zh">启用GPS模块</span><span class="i18n-en">Enable GPS module</span></span></label>
+                  <label>gps_enable <span class="hint" data-en="Read GGA / RMC from the GPS/RTK and report them">读取 GPS/RTK 的 GGA / RMC 并上报</span></label>
                   <label class="switch">
-                    <input type="checkbox" id="cfgUseGps" checked>
+                    <input type="checkbox" id="cfgGpsEnable" checked>
                     <span class="slider"></span>
                   </label>
                 </div>
 
                 <div class="toggle-row">
-                  <label>USE PPS <span class="hint"><span class="i18n-zh">启用PPS精确时钟同步</span><span class="i18n-en">Enable PPS time sync</span></span></label>
+                  <label>pps_enable <span class="hint" data-en="On the RTK PPS, send a GPRMC timing message to the LiDAR port">收到 RTK PPS 后向雷达口发 GPRMC 授时报文</span></label>
                   <label class="switch">
-                    <input type="checkbox" id="cfgUsePps" checked>
+                    <input type="checkbox" id="cfgPpsEnable" checked>
                     <span class="slider"></span>
                   </label>
                 </div>
 
                 <div class="toggle-row">
-                  <label>IMU <span class="hint"><span class="i18n-zh">发送自带IMU数据(默认开)</span><span class="i18n-en">Stream on-board IMU (default on)</span></span></label>
+                  <label>imu_enable <span class="hint" data-en="On-board IMU sampling and attitude fusion reporting">板载 IMU 采样与姿态融合上报</span></label>
                   <label class="switch">
-                    <input type="checkbox" id="cfgImu" checked>
+                    <input type="checkbox" id="cfgImuEnable" checked>
                     <span class="slider"></span>
                   </label>
                 </div>
 
                 <div class="toggle-row">
-                  <label>MID360 <span class="hint"><span class="i18n-zh">与MID360雷达同步(默认开)</span><span class="i18n-en">Sync with MID360 LiDAR (default on)</span></span></label>
+                  <label>pps_mid360 <span class="hint" data-en="Timing GPRMC uses the MID360 field layout">授时 GPRMC 按 MID360 字段格式输出</span></label>
                   <label class="switch">
                     <input type="checkbox" id="cfgMid360" checked>
                     <span class="slider"></span>
@@ -413,90 +786,223 @@
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">启动延迟</span><span class="i18n-en">Startup delay</span>
-                </div>
+                <div class="section-title" data-en="Boot delay">启动延时</div>
                 <div class="row">
-                  <label>Sleep (s) <span class="hint"><span class="i18n-zh">网络启动等待时间</span><span class="i18n-en">Network boot wait</span></span></label>
-                  <input type="number" id="cfgSleep" value="5" min="1" max="60" step="1">
+                  <label>boot_delay <span class="hint" data-en="seconds; work starts once the peripherals have settled">秒，外设上电稳定后再开始工作</span></label>
+                  <input type="number" id="cfgBootDelay" value="5" min="0" max="120" step="1">
                 </div>
               </div>
 
               <div class="section">
-                <div class="section-title">
-                  <span class="i18n-zh">设备状态</span><span class="i18n-en">Device status</span>
+                <div class="section-title" data-en="PTP coarse sync (single round trip)">PTP 粗对时（单帧往返）</div>
+                <div class="info-box" style="margin-bottom:10px;">
+                  <span data-en-html="“Sync” sends <code>{&quot;f&quot;:&quot;a&quot;}</code>; the board answers with two timestamps. The page computes the offset and link delay and sends back <code>{&quot;f&quot;:&quot;b&quot;,&quot;b&quot;:offset,&quot;a&quot;:delay}</code> in µs, after which the reported <code>t</code> is aligned with the host clock. The correction lives in RAM only and is lost on reboot.">点「对时」会发送 <code>{"f":"a"}</code>，设备回两帧时间戳；页面算出偏移与链路延时后回送
+                  <code>{"f":"b","b":偏移,"a":延时}</code>（单位 µs），设备此后上报的 <code>t</code> 就与主机时钟对齐。
+                  对时值只存在于内存，重启即失效。</span>
+                </div>
+                <div class="btn-group" style="margin-bottom:12px;">
+                  <button class="success" data-act="ptpSync" data-en="Sync">对时</button>
+                  <button class="gray" data-act="ptpClear" data-en="Clear offset (offset = 0)">清除偏移（offset = 0）</button>
                 </div>
                 <div class="status-grid">
                   <div class="status-item">
-                    <div class="status-label"><span class="i18n-zh">连接状态</span><span class="i18n-en">Link</span></div>
-                    <div class="status-value" id="statusConnVal"><span class="badge badge-red">断开</span></div>
+                    <div class="status-label" data-en="Round-trip time RTT">往返时延 RTT</div>
+                    <div class="status-value small" id="ptpRtt">—</div>
                   </div>
                   <div class="status-item">
-                    <div class="status-label"><span class="i18n-zh">设备版本</span><span class="i18n-en">Version</span></div>
-                    <div class="status-value" id="statusVersion">—</div>
+                    <div class="status-label" data-en="Offset">偏移 offset</div>
+                    <div class="status-value small" id="ptpOffset">—</div>
                   </div>
                   <div class="status-item">
-                    <div class="status-label"><span class="i18n-zh">晶振修正</span><span class="i18n-en">Xtal trim</span></div>
-                    <div class="status-value" id="statusXtalDiff">—</div>
+                    <div class="status-label" data-en="Link delay">链路延时 delay</div>
+                    <div class="status-value small" id="ptpDelay">—</div>
                   </div>
                   <div class="status-item">
-                    <div class="status-label"><span class="i18n-zh">配置时间</span><span class="i18n-en">Last config</span></div>
-                    <div class="status-value" id="statusLastCfg" style="font-size:16px;">—</div>
+                    <div class="status-label" data-en="Sync state">对时状态</div>
+                    <div class="status-value small" id="ptpState"><span class="badge badge-gray" data-en="Not synced">未对时</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section" style="margin-bottom:0;">
+                <div class="section-title" data-en="Device status">设备状态</div>
+                <div class="status-grid">
+                  <div class="status-item">
+                    <div class="status-label" data-en="Connection">连接状态</div>
+                    <div class="status-value" id="statusConnVal"><span class="badge badge-red" data-en="Disconnected">断开</span></div>
+                  </div>
+                  <div class="status-item">
+                    <div class="status-label" data-en="Frames received">已接收帧数</div>
+                    <div class="status-value" id="statusFrames" style="font-size:20px;">0</div>
+                  </div>
+                  <div class="status-item">
+                    <div class="status-label" data-en="Last config time">最近配置时间</div>
+                    <div class="status-value small" id="statusLastCfg">—</div>
+                  </div>
+                  <div class="status-item">
+                    <div class="status-label" data-en="Config source">配置来源</div>
+                    <div class="status-value small" id="statusCfgSource">—</div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 配置操作 -->
+          <!-- ===== 配置操作 ===== -->
           <div class="card">
-            <div class="card-title"><span class="icon">&#128190;</span>
-              <span class="i18n-zh">配置操作</span>
-              <span class="i18n-en">Config actions</span>
-            </div>
+            <div class="card-title"><span class="icon">&#128190;</span> <span data-en="Config actions">配置操作</span></div>
 
             <div class="info-box">
-              <span class="i18n-zh"><strong>操作流程：</strong></span>
-              <span class="i18n-en"><strong>Workflow:</strong></span>
-              <ol>
-                <li><span class="i18n-zh">点击「连接串口」，在浏览器弹窗中选择同步板设备</span><span class="i18n-en">Click “Connect” and pick the board in the browser dialog</span></li>
-                <li><span class="i18n-zh">连接后点击「加载配置」，从设备读取当前参数并填充到界面</span><span class="i18n-en">Click “Load” to read the current parameters from the board into the form</span></li>
-                <li><span class="i18n-zh">修改参数后点击「上传配置」发送到设备，设备将自动重启</span><span class="i18n-en">Edit the values, then “Upload” — the board reboots to apply them</span></li>
-                <li><span class="i18n-zh">发送后串口会断开（正常现象），等待约 5 秒后重新点击「连接串口」</span><span class="i18n-en">The port drops after uploading (expected); wait ~5 s and connect again</span></li>
-                <li><span class="i18n-zh">重新连接后会看到大量反馈数据，说明配置成功</span><span class="i18n-en">After reconnecting you should see live data streaming — the config took effect</span></li>
+              <strong data-en="Workflow:">操作流程：</strong>
+              <ol data-en-html="<li>Pick the baud rate (factory <code>typc = 921600</code>) and click “Connect” to choose the device; the configuration is requested automatically once connected.</li><li>“Load config” reads the current parameters from the board's EEPROM into the form (read-only, no reboot).</li><li>After editing, click “Upload config”: the message is written to EEPROM and the board reboots.</li><li>The reboot drops the port (expected); reconnect after ~5 s to see the boot log and live data.</li>">
+                <li>选择波特率（出厂 <code>typc = 921600</code>），点「连接串口」选择设备；连接后会自动请求一次配置。</li>
+                <li>点「加载配置」从设备读取 EEPROM 中的当前参数并填进界面（只读，不重启）。</li>
+                <li>改参数后点「上传配置」，报文写入 EEPROM，设备随即重启。</li>
+                <li>重启会让串口断开（正常），等约 5 秒再点「连接串口」，会看到启动日志与实时数据。</li>
               </ol>
             </div>
 
             <div class="btn-group">
-              <button class="gray" id="loadConfigBtn" type="button">
-                <span class="i18n-zh">加载配置</span><span class="i18n-en">Load</span>
-              </button>
-              <button class="primary" id="sendConfigBtn" type="button">
-                <span class="i18n-zh">上传配置</span><span class="i18n-en">Upload</span>
-              </button>
-              <button class="gray" id="exportConfigBtn" type="button">
-                <span class="i18n-zh">导出配置 (JSON)</span><span class="i18n-en">Export JSON</span>
-              </button>
-              <button class="gray" id="importConfigBtn" type="button">
-                <span class="i18n-zh">导入配置 (JSON)</span><span class="i18n-en">Import JSON</span>
-              </button>
+              <button class="gray" data-act="loadConfig" data-en="Load config">加载配置</button>
+              <button class="primary" data-act="sendConfig" data-en="Upload config">上传配置</button>
+              <button class="gray" data-act="exportConfig" data-en="Export (JSON)">导出配置 (JSON)</button>
+              <button class="gray" data-act="importFile" data-en="Import (JSON)">导入配置 (JSON)</button>
               <input type="file" id="importConfigFile" accept=".json" style="display:none">
             </div>
+
+            <details class="proto">
+              <summary data-en="Config message fields (new_core_rtk_v1.1)">配置报文字段对照（new_core_rtk_v1.1）</summary>
+              <table class="pin-table">
+                <tr><th data-en="Key">报文键</th><th data-en="Meaning">含义</th><th data-en="Value">取值</th></tr>
+                <tr>
+                  <td class="gpio">f</td>
+                  <td data-en="Message type">报文类型</td>
+                  <td data-en-html="<code>cfg</code> config / <code>a</code>, <code>b</code> time sync / <code>log</code> logs / <code>t</code> tick / <code>imu</code> / <code>GNGGA</code> …"><code>cfg</code> 配置 / <code>a</code>、<code>b</code> 对时 / <code>log</code> 日志 / <code>t</code> 节拍 / <code>imu</code> / <code>GNGGA</code> 等</td>
+                </tr>
+                <tr>
+                  <td class="gpio">action</td>
+                  <td data-en-html="only <code>load</code> is valid">仅 <code>load</code> 有效</td>
+                  <td data-en="reads the current config back; nothing is saved, no reboot">只读回当前配置，不保存不重启</td>
+                </tr>
+                <tr>
+                  <td class="gpio">port / ip / subnet</td>
+                  <td data-en="Network">网络</td>
+                  <td data-en="1~65535 / four octets 0~255 / contiguous non-zero mask">1~65535 / 4 段 0~255 / 连续非 0 掩码</td>
+                </tr>
+                <tr>
+                  <td class="gpio">hz_cam_1..4, hz_imu_2</td>
+                  <td data-en="Trigger frequency">触发频率</td>
+                  <td data-en="integer Hz, 0 = off, &gt;500 is clamped to 500">整数 Hz，0 = 关闭，&gt;500 夹到 500</td>
+                </tr>
+                <tr>
+                  <td class="gpio">duty_cam_1..4, duty_imu_2, duty_pps</td>
+                  <td data-en="Trigger duty">触发占空比</td>
+                  <td data-en="%, 0.1 resolution, 0 = off, range 0.1~100">%，0.1 精度，0 = 关闭，范围 0.1~100</td>
+                </tr>
+                <tr>
+                  <td class="gpio">typc / lidar / gps</td>
+                  <td data-en="UART baud rates">三路串口波特率</td>
+                  <td data-en="&gt; 0; a missing key keeps the previous value">&gt; 0，缺键保留原值</td>
+                </tr>
+                <tr>
+                  <td class="gpio">gps_enable / pps_enable / imu_enable / pps_mid360</td>
+                  <td data-en="Feature switches">功能开关</td>
+                  <td data-en="boolean">布尔</td>
+                </tr>
+                <tr>
+                  <td class="gpio">boot_delay</td>
+                  <td data-en="Boot delay">启动延时</td>
+                  <td data-en="integer seconds, ≥ 0">整数秒，≥ 0</td>
+                </tr>
+              </table>
+              <div class="field-hint" data-en="A missing key always keeps the previous value — it is never treated as 0 / false. The old keys (cam1_ms, uart_*_baud_rate, use_gps, imu, sleep, version …) have been removed from the firmware.">
+                缺键一律“保留原值”，不会被当成 0 / false；旧键（cam1_ms、uart_*_baud_rate、use_gps、imu、sleep、version 等）已被固件删除。
+              </div>
+            </details>
           </div>
 
-          <!-- 日志 -->
+          <!-- ===== 实时数据 ===== -->
           <div class="card">
-            <div class="card-title"><span class="icon">&#128221;</span>
-              <span class="i18n-zh">系统日志</span>
-              <span class="i18n-en">System log</span>
+            <div class="card-title">
+              <span class="icon">&#128202;</span> <span data-en="Live data">实时数据</span>
+              <span class="card-title__note" data-en="the panel repaints at 10 Hz; high-rate frames are not drawn one by one">面板按 10Hz 合并刷新，高频帧不逐帧重绘</span>
+              <button class="gray btn-inline" id="liveFreezeBtn" data-act="toggleLiveFreeze" data-en="Freeze">冻结显示</button>
             </div>
-            <textarea class="log-area" id="logArea" readonly aria-label="系统日志 / System log"></textarea>
+
+            <div class="section">
+              <div class="section-title" data-en="Report rate">上报帧率</div>
+              <div class="data-grid">
+                <div class="data-cell">
+                  <div class="k" data-en="Tick frames t">节拍帧 t</div>
+                  <div class="v" id="liveRateTick">0 /s</div>
+                </div>
+                <div class="data-cell">
+                  <div class="k" data-en="IMU frames">IMU 帧</div>
+                  <div class="v" id="liveRateImu">0 /s</div>
+                </div>
+                <div class="data-cell">
+                  <div class="k" data-en="GNSS frames">GNSS 帧</div>
+                  <div class="v" id="liveRateGnss">0 /s</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title"><span data-en="Trigger status byte">触发状态字节</span> <span class="mono" id="liveStatusRaw">—</span></div>
+              <div class="bits" id="liveBits"></div>
+              <div class="data-grid" style="margin-top:12px;">
+                <div class="data-cell">
+                  <div class="k" data-en="Timestamp t (µs)">时间戳 t (µs)</div>
+                  <div class="v mono" id="liveTickT">—</div>
+                </div>
+                <div class="data-cell">
+                  <div class="k" data-en="Tick counter c">节拍计数 c</div>
+                  <div class="v mono" id="liveTickC">—</div>
+                </div>
+                <div class="data-cell">
+                  <div class="k" data-en="Status value s">状态值 s</div>
+                  <div class="v mono" id="liveTickS">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-title" data-en="IMU (accel g / gyro dps / temperature °C)">IMU（加速度 g / 角速度 dps / 温度 °C）</div>
+              <div class="data-grid">
+                <div class="data-cell"><div class="k">ax</div><div class="v mono" id="imuAx">—</div></div>
+                <div class="data-cell"><div class="k">ay</div><div class="v mono" id="imuAy">—</div></div>
+                <div class="data-cell"><div class="k">az</div><div class="v mono" id="imuAz">—</div></div>
+                <div class="data-cell"><div class="k">gx</div><div class="v mono" id="imuGx">—</div></div>
+                <div class="data-cell"><div class="k">gy</div><div class="v mono" id="imuGy">—</div></div>
+                <div class="data-cell"><div class="k">gz</div><div class="v mono" id="imuGz">—</div></div>
+                <div class="data-cell"><div class="k" data-en="Temp">温度</div><div class="v mono" id="imuTemp">—</div></div>
+                <div class="data-cell"><div class="k" data-en="Quaternion q">四元数 q</div><div class="v mono" id="imuQuat">—</div></div>
+                <div class="data-cell"><div class="k" data-en="Attitude R/P/Y (°)">姿态 R/P/Y (°)</div><div class="v mono" id="imuEuler">—</div></div>
+              </div>
+            </div>
+
+            <div class="section" style="margin-bottom:0;">
+              <div class="section-title" data-en="Latest GNSS / timing message">最新 GNSS / 授时报文</div>
+              <div class="nmea"><div id="liveGnssHead" data-en="(waiting for $GNGGA / $GPRMC / PTNTA …)">（等待设备上报 $GNGGA / $GPRMC / PTNTA …）</div><div id="liveGnssBody"></div></div>
+            </div>
           </div>
 
-        </div>
-      </div>
-    </section>
-  </main>
+          <!-- ===== 日志 ===== -->
+          <div class="card">
+            <div class="card-title">
+              <span class="icon">&#128221;</span> <span data-en="System log">系统日志</span>
+              <button class="gray btn-inline" data-act="clearLog" data-en="Clear">清空</button>
+            </div>
+            <div class="toggle-row" style="margin-bottom:12px;">
+              <label><span data-en="Show live data frames (t / imu / GNSS)">显示实时数据帧（t / imu / GNSS）</span> <span class="hint" data-en="off by default to avoid flooding; at most 50 lines per second">默认关闭，避免刷屏（开启后每秒最多 50 条）</span></label>
+              <label class="switch">
+                <input type="checkbox" id="cfgDebugFrames">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <textarea class="log-area" id="logArea" readonly></textarea>
+          </div>
+  </template>
 
   <!-- ======================= Footer（复用站点结构） ======================= -->
   <footer class="site-footer">
@@ -536,495 +1042,9 @@
     </div>
   </footer>
 
-  <script src="../../assets/js/site.js?v=20261210h"></script>
-  <script>
-    /* ==========================================================================
-       SimpleSensorSync Studio — 串口配置逻辑（Web Serial）
-       协议：每行一条 JSON。{"f":"cfg",...} 为配置帧，{"f":"log","l":"INFO","msg":"…"} 为设备日志。
-       ========================================================================== */
-    (function () {
-      "use strict";
-
-      var $ = function (id) { return document.getElementById(id); };
-      var studioEl = document.querySelector("[data-studio]");
-
-      /* ---------- 语言 ---------- */
-      function L(zh, en) {
-        return document.documentElement.dataset.lang === "en" ? en : zh;
-      }
-
-      /* ---------- 状态 ---------- */
-      var port = null;
-      var reader = null;
-      var reading = false;
-      var receiveBuffer = "";
-      var writeQueue = [];
-      var isWriting = false;
-      var pendingLogs = [];
-      var logUpdateScheduled = false;
-      var connected = false;
-      var supported = "serial" in navigator;
-
-      /* ---------- UI ---------- */
-      function setConnectedUI(isConnected) {
-        connected = isConnected;
-        var statusEl = $("status");
-        var connBadge = $("statusConnVal");
-        if (isConnected) {
-          statusEl.className = "status connected";
-          statusEl.textContent = L("已连接", "Connected");
-          connBadge.innerHTML =
-            '<span class="badge badge-green">' + L("已连接", "Connected") + "</span>";
-          $("connectBtn").disabled = true;
-          $("disconnectBtn").disabled = false;
-        } else {
-          statusEl.className = "status disconnected";
-          statusEl.textContent = L("未连接", "Disconnected");
-          connBadge.innerHTML =
-            '<span class="badge badge-red">' + L("断开", "Offline") + "</span>";
-          // 浏览器不支持 Web Serial 时保持禁用
-          $("connectBtn").disabled = !supported;
-          $("disconnectBtn").disabled = true;
-        }
-      }
-
-      function applyLangTexts() {
-        $("quickJsonInput").placeholder = L(
-          '粘贴 JSON 配置，例如: {"f":"cfg","port":8888,...}',
-          'Paste a JSON config, e.g. {"f":"cfg","port":8888,...}'
-        );
-        setConnectedUI(connected);
-      }
-
-      document.addEventListener("isl:lang", applyLangTexts);
-
-      /* ---------- 串口 ---------- */
-      function connectSerial() {
-        if (!("serial" in navigator)) {
-          log(L("当前浏览器不支持 Web Serial，请使用桌面版 Chrome 或 Edge。",
-                "Web Serial is unavailable — please use desktop Chrome or Edge."));
-          return;
-        }
-
-        navigator.serial.requestPort().then(function (p) {
-          port = p;
-          log(L("串口已选择，正在打开…", "Port selected, opening…"));
-          var baudRate = parseInt($("baudRate").value, 10);
-          return port.open({ baudRate: baudRate }).then(function () {
-            log(L("串口已打开 (波特率: " + baudRate + ")",
-                  "Port open (baud rate: " + baudRate + ")"));
-            setConnectedUI(true);
-            startReading().catch(function (e) {
-              log(L("读取循环结束: " + e, "Read loop ended: " + e));
-            });
-            playBeep();
-            // 连接后自动读取设备当前参数（只读，不保存不重启）
-            setTimeout(function () {
-              if (port) {
-                log(L("自动获取设备当前参数…", "Reading current parameters…"));
-                loadConfig();
-              }
-            }, 500);
-          });
-        }).catch(function (e) {
-          log(L("连接失败: " + e, "Connect failed: " + e));
-          port = null;
-        });
-      }
-
-      function disconnectSerial() {
-        reading = false;
-
-        var r = reader;
-        reader = null;
-        if (r) {
-          try { r.cancel(); } catch (e) {}
-        }
-
-        var p = port;
-        port = null;
-
-        var chain = r ? r.closed.catch(function () {}) : Promise.resolve();
-
-        chain
-          .then(function () {
-            if (p) return p.close().catch(function () {});
-          })
-          .catch(function () {})
-          .then(function () {
-            receiveBuffer = "";
-            writeQueue = [];
-            isWriting = false;
-            setConnectedUI(false);
-            log(L("串口已断开", "Port closed"));
-          });
-      }
-
-      // 设备意外断开（拔出 / 重启）
-      function setupDisconnectListener() {
-        if (!port) return;
-        port.addEventListener("disconnect", function () {
-          reading = false;
-          reader = null;
-          port = null;
-          receiveBuffer = "";
-          writeQueue = [];
-          isWriting = false;
-          setConnectedUI(false);
-          log(L("设备已断开（可能正在重启），请等待约 5 秒后重新连接",
-                "Device disconnected (it may be rebooting) — reconnect in ~5 s"));
-        });
-      }
-
-      async function startReading() {
-        reading = true;
-        setupDisconnectListener();
-
-        var decoder = new TextDecoder();
-
-        while (reading && port && port.readable) {
-          var r = null;
-          try {
-            r = port.readable.getReader();
-            reader = r;
-            var chunk = await r.read();
-
-            if (chunk.value) {
-              handleReceive(decoder.decode(chunk.value, { stream: true }));
-            }
-            // 每次读取成功后释放锁，下一轮重新获取，保证随时能 cancel
-            try { r.releaseLock(); } catch (e) {}
-            if (reader === r) reader = null;
-            if (chunk.done) break;
-          } catch (e) {
-            try { if (r) r.releaseLock(); } catch (ex) {}
-            if (reader === r) reader = null;
-            // 用户主动断开（disconnectSerial 调用 reader.cancel）
-            if (e && e.name === "AbortError") break;
-            // 设备已拔出 / 重启
-            if (!port || !port.readable) break;
-            if (reading) {
-              log(L("读取错误: " + (e && e.message), "Read error: " + (e && e.message)));
-              await new Promise(function (res) { setTimeout(res, 100); });
-            }
-          }
-        }
-
-        if (reading && (!port || !port.readable)) {
-          reading = false;
-          port = null;
-          setConnectedUI(false);
-          log(L("设备已断开，请等待约 5 秒后重新连接",
-                "Device disconnected — reconnect in ~5 s"));
-        }
-      }
-
-      /* ---------- 接收 ---------- */
-      function handleReceive(text) {
-        receiveBuffer += text;
-
-        var lines = receiveBuffer.split("\n");
-        receiveBuffer = lines.pop() || "";
-
-        for (var i = 0; i < lines.length; i++) {
-          var line = lines[i].trim();
-          if (!line) continue;
-          try {
-            handleData(JSON.parse(line));
-          } catch (e) {
-            // 双核并发输出可能交叉，解析失败静默丢弃
-          }
-        }
-      }
-
-      function handleData(data) {
-        if (!data) return;
-        if (data.f === "cfg") {
-          applyConfigToUI(data);
-          log(L("配置加载完成（来自设备）", "Configuration loaded from device"));
-        } else if (data.f === "log") {
-          log("[设备 " + (data.l || "INFO") + "] " + (data.msg || ""));
-        }
-        // IMU / t / GPS 等实时数据不写入日志
-      }
-
-      /* ---------- 构建配置 ---------- */
-      function num(id, def) { return parseInt($(id).value, 10) || def; }
-
-      function buildConfigCmd() {
-        return {
-          f: "cfg",
-          port: num("cfgPort", 8888),
-          ip: [num("cfgIp0", 0), num("cfgIp1", 0), num("cfgIp2", 0), num("cfgIp3", 0)],
-          subnet: [
-            num("cfgSubnet0", 0), num("cfgSubnet1", 0),
-            num("cfgSubnet2", 0), num("cfgSubnet3", 0)
-          ],
-          hz_cam_1: num("cfgHzCam1", 20),
-          hz_cam_2: num("cfgHzCam2", 30),
-          hz_cam_3: num("cfgHzCam3", 40),
-          hz_cam_4: num("cfgHzCam4", 50),
-          hz_imu_2: num("cfgHzImu2", 10),
-          xtal_diff: num("cfgXtalDiff", 0),
-          uart_0_baud_rate: num("cfgUart0Baud", 921600),
-          uart_1_baud_rate: num("cfgUart1Baud", 9600),
-          uart_2_baud_rate: num("cfgUart2Baud", 115200),
-          use_gps: $("cfgUseGps").checked,
-          use_pps: $("cfgUsePps").checked,
-          cam1_ms: num("cfgCam1Ms", 50),
-          cam2_ms: num("cfgCam2Ms", 50),
-          cam3_ms: num("cfgCam3Ms", 50),
-          cam4_ms: num("cfgCam4Ms", 50),
-          imu2_ms: num("cfgImu2Ms", 50),
-          pps_ms: num("cfgPpsMs", 100),
-          version: num("cfgVersion", 400),
-          imu: $("cfgImu").checked,
-          mid360: $("cfgMid360").checked,
-          sleep: num("cfgSleep", 5)
-        };
-      }
-
-      /* ---------- 回填界面 ---------- */
-      function applyConfigToUI(data) {
-        var i;
-        if (Array.isArray(data.ip) && data.ip.length === 4) {
-          for (i = 0; i < 4; i++) $("cfgIp" + i).value = data.ip[i];
-        }
-        if (Array.isArray(data.subnet) && data.subnet.length === 4) {
-          for (i = 0; i < 4; i++) $("cfgSubnet" + i).value = data.subnet[i];
-        }
-        if (data.port !== undefined) $("cfgPort").value = data.port;
-
-        if (data.hz_cam_1 !== undefined) $("cfgHzCam1").value = data.hz_cam_1;
-        if (data.hz_cam_2 !== undefined) $("cfgHzCam2").value = data.hz_cam_2;
-        if (data.hz_cam_3 !== undefined) $("cfgHzCam3").value = data.hz_cam_3;
-        if (data.hz_cam_4 !== undefined) $("cfgHzCam4").value = data.hz_cam_4;
-        if (data.hz_imu_2 !== undefined) $("cfgHzImu2").value = data.hz_imu_2;
-
-        if (data.uart_0_baud_rate !== undefined) setSelectValue("cfgUart0Baud", data.uart_0_baud_rate);
-        if (data.uart_1_baud_rate !== undefined) setSelectValue("cfgUart1Baud", data.uart_1_baud_rate);
-        if (data.uart_2_baud_rate !== undefined) setSelectValue("cfgUart2Baud", data.uart_2_baud_rate);
-
-        if (data.version !== undefined) {
-          setSelectValue("cfgVersion", data.version);
-          $("statusVersion").textContent = data.version;
-        }
-        if (data.xtal_diff !== undefined) {
-          $("cfgXtalDiff").value = data.xtal_diff;
-          $("statusXtalDiff").textContent = data.xtal_diff;
-        }
-
-        if (data.use_gps !== undefined) $("cfgUseGps").checked = !!data.use_gps;
-        if (data.use_pps !== undefined) $("cfgUsePps").checked = !!data.use_pps;
-        if (data.imu !== undefined) $("cfgImu").checked = !!data.imu;
-        if (data.mid360 !== undefined) $("cfgMid360").checked = !!data.mid360;
-
-        if (data.cam1_ms !== undefined) $("cfgCam1Ms").value = data.cam1_ms;
-        if (data.cam2_ms !== undefined) $("cfgCam2Ms").value = data.cam2_ms;
-        if (data.cam3_ms !== undefined) $("cfgCam3Ms").value = data.cam3_ms;
-        if (data.cam4_ms !== undefined) $("cfgCam4Ms").value = data.cam4_ms;
-        if (data.imu2_ms !== undefined) $("cfgImu2Ms").value = data.imu2_ms;
-        if (data.pps_ms !== undefined) $("cfgPpsMs").value = data.pps_ms;
-
-        if (data.sleep !== undefined) $("cfgSleep").value = data.sleep;
-
-        $("statusLastCfg").textContent = new Date().toLocaleTimeString();
-      }
-
-      function setSelectValue(selectId, value) {
-        var sel = $(selectId);
-        for (var i = 0; i < sel.options.length; i++) {
-          if (parseInt(sel.options[i].value, 10) === parseInt(value, 10)) {
-            sel.selectedIndex = i;
-            return true;
-          }
-        }
-        log(L("下拉选项未找到值: " + value + " (" + selectId + ")",
-              "Value not found in dropdown: " + value + " (" + selectId + ")"));
-        return false;
-      }
-
-      /* ---------- 操作 ---------- */
-      function loadConfig() {
-        send({ f: "cfg", action: "load" });
-        log(L("请求加载配置…", "Requesting configuration…"));
-      }
-
-      function sendConfig() {
-        send(buildConfigCmd());
-        log(L("配置已上传，设备即将重启…", "Configuration uploaded, the board is rebooting…"));
-        log(L("串口即将断开，请等待约 5 秒后重新连接",
-              "The port will drop — reconnect in about 5 s"));
-      }
-
-      function exportConfig() {
-        var cmd = buildConfigCmd();
-        var blob = new Blob([JSON.stringify(cmd, null, 2)], { type: "application/json" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "syncboard_config.json";
-        a.click();
-        URL.revokeObjectURL(url);
-        log(L("配置已导出为 JSON 文件", "Configuration exported as JSON"));
-      }
-
-      function importConfig(event) {
-        var file = event.target.files[0];
-        if (!file) return;
-        var rd = new FileReader();
-        rd.onload = function (e) {
-          try {
-            var data = JSON.parse(e.target.result);
-            if (data.f === "cfg") {
-              applyConfigToUI(data);
-              log(L('配置已导入到界面（尚未上传，请点击「上传配置」生效）',
-                    "Configuration imported into the form — click “Upload” to apply it"));
-            } else {
-              log(L('导入失败: 无效的配置文件 (缺少 f:"cfg" 标识)',
-                    'Import failed: not a config file (missing f:"cfg")'));
-            }
-          } catch (err) {
-            log(L("导入失败: " + err, "Import failed: " + err));
-          }
-        };
-        rd.readAsText(file);
-        event.target.value = "";
-      }
-
-      function sendQuickJson() {
-        var input = $("quickJsonInput");
-        var text = input.value.trim();
-        if (!text) {
-          log(L("请输入 JSON 配置", "Please paste a JSON config first"));
-          return;
-        }
-        try {
-          send(JSON.parse(text));
-          log(L("快速发送: ", "Quick-send: ") + text.substring(0, 80) +
-              (text.length > 80 ? "…" : ""));
-          input.value = "";
-        } catch (e) {
-          log(L("JSON 解析失败: " + e, "JSON parse error: " + e));
-        }
-      }
-
-      /* ---------- 发送队列 ---------- */
-      function send(data) {
-        log("[TX] " + JSON.stringify(data));
-        if (!port || !port.writable) {
-          log(L("串口未连接，请先连接串口", "Port not connected — connect first"));
-          return;
-        }
-        writeQueue.push(data);
-        processWriteQueue();
-      }
-
-      function processWriteQueue() {
-        if (isWriting || writeQueue.length === 0 || !port) return;
-        isWriting = true;
-
-        var encoder = new TextEncoder();
-        var p = port;
-        var writer;
-
-        Promise.resolve()
-          .then(function () {
-            writer = p.writable.getWriter();
-            return (function next() {
-              if (writeQueue.length === 0 || !p || !p.writable) return Promise.resolve();
-              var data = writeQueue.shift();
-              return writer.write(encoder.encode(JSON.stringify(data) + "\n")).then(next);
-            })();
-          })
-          .then(function () {
-            try { writer.releaseLock(); } catch (e) {}
-          })
-          .catch(function (e) {
-            log(L("发送失败: " + (e && e.message), "Send failed: " + (e && e.message)));
-            try { writer && writer.releaseLock(); } catch (ex) {}
-          })
-          .then(function () {
-            isWriting = false;
-            if (writeQueue.length) processWriteQueue();
-          });
-      }
-
-      /* ---------- 日志 ---------- */
-      function log(msg) {
-        pendingLogs.push("[" + new Date().toLocaleTimeString() + "] " + msg);
-        if (!logUpdateScheduled) {
-          logUpdateScheduled = true;
-          requestAnimationFrame(flushLogs);
-        }
-      }
-
-      function flushLogs() {
-        var area = $("logArea");
-        if (pendingLogs.length) {
-          area.value += pendingLogs.join("\n") + "\n";
-          area.scrollTop = area.scrollHeight;
-          pendingLogs = [];
-        }
-        logUpdateScheduled = false;
-      }
-
-      /* ---------- 提示音 ---------- */
-      function playBeep() {
-        try {
-          var Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          var ctx = new Ctx();
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.frequency.value = 880;
-          osc.type = "sine";
-          gain.gain.value = 0.15;
-          osc.start();
-          osc.stop(ctx.currentTime + 0.12);
-        } catch (e) {}
-      }
-
-      /* ---------- 初始化 ---------- */
-      studioEl.dataset.serial = supported ? "supported" : "unsupported";
-
-      $("connectBtn").addEventListener("click", connectSerial);
-      $("disconnectBtn").addEventListener("click", disconnectSerial);
-      $("loadConfigBtn").addEventListener("click", loadConfig);
-      $("sendConfigBtn").addEventListener("click", sendConfig);
-      $("exportConfigBtn").addEventListener("click", exportConfig);
-      $("importConfigBtn").addEventListener("click", function () {
-        $("importConfigFile").click();
-      });
-      $("importConfigFile").addEventListener("change", importConfig);
-      $("quickSendBtn").addEventListener("click", sendQuickJson);
-      $("quickJsonInput").addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sendQuickJson();
-        }
-      });
-
-      applyLangTexts();
-      setConnectedUI(false);
-
-      log("SimpleSensorSync Studio Ready");
-      log(L("操作说明：", "How to use:"));
-      log(L("1. 选择波特率，点击「连接串口」选择设备",
-            "1. Pick a baud rate and click “Connect” to choose the board"));
-      log(L("2. 连接后点击「加载配置」读取设备当前参数",
-            "2. Click “Load” to read the current parameters"));
-      log(L("3. 修改参数后点击「上传配置」，设备将重启",
-            "3. Edit the values and click “Upload” — the board reboots"));
-      log(L("4. 重启后串口断开，等待约 5 秒后重新点击「连接串口」",
-            "4. The port drops after reboot; reconnect after ~5 s"));
-      if (!supported) {
-        log(L("⚠ 当前浏览器不支持 Web Serial，串口功能不可用。请使用桌面版 Chrome / Edge。",
-              "⚠ Web Serial is unavailable in this browser. Please use desktop Chrome or Edge."));
-      }
-    })();
-  </script>
+  <script src="../../assets/js/studio-v4-2026.js?v=20261210i"></script>
+  <script src="../../assets/js/studio-v4-2027.js?v=20261210i"></script>
+  <script src="../../assets/js/studio-shell.js?v=20261210i"></script>
+  <script src="../../assets/js/site.js?v=20261210i"></script>
 </body>
 </html>

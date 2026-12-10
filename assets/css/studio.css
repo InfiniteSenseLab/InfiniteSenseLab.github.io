@@ -681,3 +681,346 @@ html[data-theme="light"] .studio .log-area {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   固件版本切换（V4-2026 / V4-2027）
+   studio.html 只有一套外壳，面板按 data-fw 从 <template> 克隆进来，
+   同一时刻 DOM 里只存在一个版本，避免 id 冲突。
+   ========================================================================== */
+.version-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px);
+}
+
+.version-bar__label {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.version-switch {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.version-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.version-switch__btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.version-switch__btn[aria-pressed="true"] {
+  color: #04130f;
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.version-switch__tag {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(47, 214, 165, 0.22);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.version-switch__btn[aria-pressed="true"] .version-switch__tag {
+  background: rgba(4, 19, 15, 0.18);
+  color: #04130f;
+}
+
+.version-bar__hint {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--faint);
+}
+
+.version-bar__hint code {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+/* ---------- 触发通道（频率 + 占空比） ---------- */
+.studio .trigger-item {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.studio .trigger-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.studio .trigger-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.studio .trigger-hint {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent);
+}
+
+.studio .trigger-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.studio .trigger-inputs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.studio .trigger-inputs input {
+  flex: 0 0 auto;
+  width: 84px;
+}
+
+/* ---------- 实时数据网格 ---------- */
+.studio .data-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.studio .data-cell {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.studio .data-cell .k {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.studio .data-cell .v {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.studio .status-value.small,
+.studio .status-value .mono {
+  font-size: 14px;
+}
+
+/* ---------- 状态位 ---------- */
+.studio .bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studio .bit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.studio .bit .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.studio .bit.on {
+  color: var(--text);
+  border-color: rgba(47, 214, 165, 0.45);
+}
+
+.studio .bit.on .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 214, 165, 0.16);
+}
+
+/* ---------- NMEA / 授时报文 ---------- */
+.studio .nmea {
+  padding: 12px;
+  background: #0b1017;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7dd3fc;
+  word-break: break-all;
+}
+
+.studio .nmea__head {
+  margin-bottom: 4px;
+  color: var(--faint);
+}
+
+/* ---------- 报文对照表 ---------- */
+.studio details.proto {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.studio details.proto summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.studio .pin-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.studio .pin-table th,
+.studio .pin-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.studio .pin-table th {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.studio .pin-table td.gpio {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.studio .pin-table code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text);
+}
+
+.studio .footer-note {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.studio .badge-gray {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.38);
+  color: #b6c2d1;
+}
+
+@media (max-width: 900px) {
+  .studio .data-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .studio .data-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .version-bar {
+    padding: 12px 14px;
+  }
+
+  .version-switch__btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- 版本条所在的 section 与工具本体贴合 ---------- */
+.studio-wrap--switch {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* ---------- 面板工具条与内联说明（两版面板共用） ---------- */
+.studio .panel-toolbar {
+  margin-bottom: 20px;
+}
+
+.studio .panel-toolbar .row {
+  margin-bottom: 0;
+}
+
+.studio .field-hint {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.studio .card-title__note {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.studio .btn-inline {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 12px;
+}

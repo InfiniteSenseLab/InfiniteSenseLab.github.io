@@ -103,15 +103,19 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 中文排版约定：正文行宽按语种分开定（中文 `--docs-content-w: 728px` @17px ≈ 35 字/行；英文 686px @16.5px ≈ 70 字符/行）；`body` 上开 `text-autospace: normal`（中英/中数自动留 1/8 em 间隙，代码块内用 `no-autospace` 保持对齐）；正文用 `overflow-wrap: break-word` 而不是 `anywhere`（后者会让「，」「。」被挤到行首），长 URL 由 `.doc-body a` 单独放开；段末孤字行用 `text-wrap: pretty` 抑制。wiki 源里连写的「！！！」属于源数据问题，由 `build_docs.py` 的 `normalize_prose()` 在生成时收干净（代码块内不动）。源里还有三类「该换行没换」的写法，也由生成器兜住：表格紧贴上一段（`preprocess_markdown()` 补空行，否则整张表退化成竖线文字）；引导句与配图写在同一段（`restructure_paragraphs()` 拆成文字段 + `doc-figure`，图独占一行）；`<p>` 套 `<p>`（同函数解嵌套）。正文里的裸 URL 由 `autolink_bare_urls()` 补成链接。表格外壳类名是 `.doc-table`，`docs.css` 里与早期的 `.table-wrap` 共用同一套外观。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
 - 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
-- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210h`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
+- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210i`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
 
 ## 配置工具（SimpleSensorSync Studio）
 
-`products/simplesensorsync/studio.html` 是整合进站点的网页配置工具，通过浏览器 Web Serial API 读写同步板参数：
+`products/simplesensorsync/studio.html` 是整合进站点的网页配置工具，通过浏览器 Web Serial API 读写同步板参数。**两版固件的配置键完全不同，页面顶部用版本开关切换，一套 DOM 只挂载当前版本**：
 
 - 需要桌面版 Chrome / Edge（≥ 89）且页面跑在 `https://` 或 `localhost` 下；无 Web Serial 时页面顶部会给出提示并禁用连接按钮。
 - 协议：每行一条 JSON。`{"f":"cfg",...}` 为配置帧（`action:"load"` 读、无 `action` 写），`{"f":"log","l":"INFO","msg":"…"}` 为设备日志。
-- 页内提供连接 / 加载 / 上传 / 导入 / 导出配置、快速发送 JSON、系统日志；英文界面随站点语言切换。
+- V4-2026（SimpleSensorSync 固件）：键为 `hz_cam_1..4` / `cam1_ms..cam4_ms` / `imu2_ms` / `pps_ms`、`uart_0|1|2_baud_rate`、`use_gps|use_pps|imu|mid360`、`version`、`xtal_diff`、`sleep`。
+- V4-2027（`new_core_rtk_v1.1` PIO 触发版）：键改为 `hz_cam_1..4` + `duty_cam_1..4` / `duty_imu_2` / `duty_pps`、`typc / lidar / gps`、`gps_enable / pps_enable / imu_enable / pps_mid360`、`boot_delay`；另带 PTP 粗对时、实时数据面板（节拍 / IMU / GNSS 帧率、触发状态字节）与报文字段对照表。缺键一律「保留原值」，旧键已被固件删除。
+- 结构：`studio.html` 只有外壳（hero + `.version-bar` + `<div data-studio-host>`），两套面板各放在 `<template data-panel="2026|2027">` 里——两版的 DOM id 完全同名，所以**任何时刻只允许存在一个面板**。`assets/js/studio-shell.js` 解析 `?fw=`（缺省 2026），切换时先 `unmount()` 旧模块、清空宿主、克隆模板、再 `mount(root)`，并用 `history.replaceState` 把 `?fw=` 写回地址；面板模块约定为 `window.StudiOS["2026"|"2027"] = { mount(root), unmount() }`，实现在 `studio-v4-2026.js` / `studio-v4-2027.js`。
+- 面板内的按钮不用内联 `onclick`：模板里标 `data-act="loadConfig"` 之类，由模块 `mount()` 统一绑定；文案用 `data-en` / `data-en-html` / `data-en-ph` 标注英文，由 shell 的 `applyI18n()` 在挂载与 `isl:lang` 时整体替换（2026 面板沿用站点原有的 `.i18n-zh/.i18n-en` 双 span 方案）。
+- 编辑面板时改模板，不要再往 `studio.html` 里写内联脚本；模块内部的运行态（串口、日志、帧率）都在 `mount()` 里复位，切换版本等于一次干净的重新初始化。
 - 早期版本把工具托管在 `imaginative-fenglisu-9fcdf0.netlify.app`，该地址已下线；站内所有入口与文档（`firmware` 篇）都指向 `studio.html`，`build_docs.py` 里的 `_TOOL_PAGE_HOSTS` 会把 wiki 源中的旧域名自动改写成站内地址。
 
 ## 部署
