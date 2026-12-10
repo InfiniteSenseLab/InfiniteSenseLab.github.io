@@ -96,6 +96,8 @@
     if (FIRMWARES.indexOf(fw) < 0) fw = DEFAULT_FW;
     syncBar(fw);
     mountFw(fw);
+    // 标签页标题跟着固件版本走，收藏/多开时能分清是哪个版本
+    document.title = "SimpleSensorSync Studio " + fw + " · InfiniteSenseLab";
     try {
       window.history.replaceState({ fw: fw }, "", window.location.pathname + "?fw=" + fw + (window.location.hash || ""));
     } catch (e) { /* file:// 下 replaceState 可能被拒，忽略 */ }
