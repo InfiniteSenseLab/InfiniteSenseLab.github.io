@@ -943,7 +943,10 @@ html[data-lang="en"] .doc-body {
 }
 
 /* ---------- 表格 ---------- */
-.table-wrap {
+/* 生成器输出的是 .doc-table（见 tools/build_docs.py f 步），.table-wrap 是早期
+   手写页面的类名，两者共用同一套外观；缺了这层外壳，表格在窄屏会顶破正文。 */
+.table-wrap,
+.doc-table {
   margin: 1.6em 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -962,9 +965,9 @@ html[data-lang="en"] .doc-body {
   text-align: left;
   padding: 11px 15px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
   background: var(--surface-2);

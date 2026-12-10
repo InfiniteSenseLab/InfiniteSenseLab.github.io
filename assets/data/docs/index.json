@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T23:17:28+08:00",
+  "generated": "2026-12-10T09:04:31+08:00",
   "product": "simplesensorsync",
   "groups": [
     {
@@ -111,7 +111,7 @@
         "en": true
       },
       "minutes": {
-        "zh": 6,
+        "zh": 5,
         "en": 6
       },
       "updated": "2026-06-29"

@@ -66,6 +66,11 @@ e. 代码块：统一在 HTML 阶段把 `<pre><code>` 包成
    `<div class="doc-code" data-lang="x"><button class="doc-code__copy">复制</button><pre>...</pre></div>`；
    多词 info string（```` ```json lines ````）只取第一个词作为 data-lang。
 f. 表格：`<table>` 外包 `<div class="doc-table">`；`<blockquote>` 原样保留。
+f2. 段落结构（`restructure_paragraphs()`）：把「引导句 + 配图」同段拆成文字段与
+    `<p class="doc-figure">`，图片独占一行；`<p><p …>…</p></p>` 这类非法嵌套
+    把内层提成同级段落；纯图片段落保持原状，避免无谓 diff。
+f3. 裸 URL（`autolink_bare_urls()`）：正文里没被 `<a>` 包住的 http(s) 地址补成链接，
+    行尾的句读符号留在链接外。
 g. 清洗：删除空 `<p></p>`、折叠 3 行以上空行、保留 `<br>`；不做其它强清洗（源可信）。
 h. toc：只保留 level 2/3（children 嵌套），`text` 为去标签、解实体的纯文本；
    若某篇只有 h1（如日志/MVS 指南），退化为 h1 列表，避免空目录。
@@ -310,10 +315,13 @@ def preprocess_markdown(text: str) -> str:
        （`> 请直接复制粘贴` 紧跟 ```` ```json ```` 就是这么坏的）。
     3. `sane_lists` 不允许列表紧贴段落，但 wiki 源大量写作「引导句 + 列表」，
        这里在列表起始前补空行，保证 `1. …` / `- …` 都渲染成真正的列表。
+    4. 表格紧贴上一段时（引导句 + `| 参数 | …` 表头，中间无空行），`tables`
+       扩展认不出表头，整张表会退化成一段竖线文字 —— 表格前后各补一个空行。
     """
     src_lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     out: list[str] = []
     in_fence = False
+    in_table = False
     for line in src_lines:
         fence = _FENCE_RE.match(line)
         if fence:
@@ -327,6 +335,18 @@ def preprocess_markdown(text: str) -> str:
         if in_fence:
             out.append(line)
             continue
+        # 4. 表格紧贴上一段（`PPS信号和GPRMC信号的时序输出` 下一行直接是 `| 参数 | …`）
+        #    时，tables 扩展认不出表头，整张表会退化成一段竖线文字
+        is_table_line = bool(_TABLE_LINE_RE.match(line))
+        if is_table_line and not in_table:
+            if out and out[-1].strip() and not _TABLE_LINE_RE.match(out[-1]):
+                out.append("")
+            in_table = True
+        elif in_table and not is_table_line:
+            in_table = False
+            if line.strip():
+                out.append("")
+
         if out:
             prev = out[-1]
             prev_stripped = prev.strip()
@@ -1031,6 +1051,141 @@ _EXCLAIM_RULES = (
 )
 
 
+# ---------------------------------------------------------------------------
+# 段落结构修正（wiki 源里「文字 + 图片」挤在同一段 / <p> 套 <p>）
+# ---------------------------------------------------------------------------
+_IMG_ONLY_RE = re.compile(r"<img\b[^>]*>", re.I)
+_P_OPEN_RE = re.compile(r"<p(?=[\s>])[^>]*>", re.I)
+_P_TAG_RE = re.compile(r"<p(?=[\s>])[^>]*>|</p\s*>", re.I)
+_P_TOKEN_RE = re.compile(r"(<p(?=[\s>])[^>]*>(?:(?!<p[\s>]).)*?</p>|<img\b[^>]*>)", re.S | re.I)
+_TAG_SPLIT_RE = re.compile(r"(<[^>]+>)")
+_TRAILING = ".,;:!?)]}，。、；：！？）】》”’…"
+
+
+def _p_spans(chunk: str) -> list[tuple[int, int, int, int]]:
+    """扫出最外层 `<p …>…</p>` 的 (start, inner_start, inner_end, end)，按深度配对。"""
+    spans: list[tuple[int, int, int, int]] = []
+    pos = 0
+    while True:
+        open_m = _P_OPEN_RE.search(chunk, pos)
+        if not open_m:
+            return spans
+        depth = 1
+        for tag in _P_TAG_RE.finditer(chunk, open_m.end()):
+            if tag.group(0).lower().startswith("</p"):
+                depth -= 1
+                if depth == 0:
+                    spans.append((open_m.start(), open_m.end(), tag.start(), tag.end()))
+                    pos = tag.end()
+                    break
+            else:
+                depth += 1
+        else:  # 没有闭合标签，放弃这一层
+            return spans
+
+
+def restructure_paragraphs(html_text: str) -> str:
+    """拆开「文字 + 图片」同段与 `<p>` 套 `<p>`，让图独占一行、段落边界正确。
+
+    wiki 源常见两种写法：
+    1. 引导句与配图写在同一段（`类似下图：<img …>`），图片被当行内元素插进句子
+       中间，中文没有词间空格，图会紧贴文字；拆成「文字段 + doc-figure」。
+    2. `<p><p class="doc-figure-missing">…</p></p>`：`<p>` 不能嵌套，浏览器会
+       提前闭合外层，留下空段落并吞掉后续兄弟节点；把内层提成同级段落。
+    纯图片段落不动（`<p><img></p>`、`<p class="doc-figure">…</p>` 保持原状），
+    避免无谓的 diff。
+    """
+
+    def _rebuild(attrs: str, inner: str) -> str:
+        inner = _process(inner)
+        has_img = "<img" in inner.lower()
+        has_nested = bool(_P_OPEN_RE.search(inner))
+        if not has_img and not has_nested:
+            return f"<p{attrs}>{inner}</p>"
+        if has_img and not has_nested and not strip_tags(inner).strip():
+            return f"<p{attrs}>{inner}</p>"  # 纯图片段落：原样保留
+        parts: list[str] = []
+        buf: list[str] = []
+        imgs: list[str] = []
+
+        def _flush_text() -> None:
+            text = "".join(buf).strip()
+            buf.clear()
+            if text:
+                parts.append(f"<p>{text}</p>")
+
+        def _flush_imgs() -> None:
+            if imgs:
+                parts.append('<p class="doc-figure">\n' + "\n".join(imgs) + "\n</p>")
+                imgs.clear()
+
+        for token in _P_TOKEN_RE.split(inner):
+            if not token:
+                continue
+            if _IMG_ONLY_RE.fullmatch(token):
+                _flush_text()
+                imgs.append(token)
+            elif token.lower().startswith("<p"):
+                _flush_text()
+                _flush_imgs()
+                parts.append(token)
+            else:
+                _flush_imgs()
+                buf.append(token)
+        _flush_text()
+        _flush_imgs()
+        return "\n".join(parts) if parts else f"<p{attrs}>{inner}</p>"
+
+    def _process(chunk: str) -> str:
+        spans = _p_spans(chunk)
+        if not spans:
+            return chunk
+        out: list[str] = []
+        prev = 0
+        for start, inner_start, inner_end, end in spans:
+            out.append(chunk[prev:start])
+            attrs = chunk[start + len("<p") : inner_start - 1]
+            out.append(_rebuild(attrs, chunk[inner_start:inner_end]))
+            prev = end
+        out.append(chunk[prev:])
+        return "".join(out)
+
+    return map_outside_pre(html_text, _process)
+
+
+def autolink_bare_urls(html_text: str) -> str:
+    """正文里的裸 URL（没被 `<a>` 包住的）补成链接，避免长链接把整行撑开。"""
+
+    def _fix(chunk: str) -> str:
+        out: list[str] = []
+        in_anchor = 0
+
+        def _sub(m: re.Match) -> str:
+            url, tail = m.group(0), ""
+            while url and url[-1] in _TRAILING:
+                tail = url[-1] + tail
+                url = url[:-1]
+            if len(url) <= len("https://") or " " in url:
+                return m.group(0)
+            return f'<a href="{url}">{url}</a>{tail}'
+
+        for token in _TAG_SPLIT_RE.split(chunk):
+            if not token:
+                continue
+            if token.startswith("<"):
+                low = token.lower()
+                if low.startswith("<a ") or low.startswith("<a>"):
+                    in_anchor += 1
+                elif low.startswith("</a"):
+                    in_anchor = max(0, in_anchor - 1)
+                out.append(token)
+                continue
+            out.append(token if in_anchor else re.sub(r"https?://[^\s<>\"']+", _sub, token))
+        return "".join(out)
+
+    return map_outside_pre(html_text, _fix)
+
+
 def normalize_prose(html_text: str) -> str:
     """规整正文里的标点病（连写感叹号等）。代码块内保持原文不动。"""
 
@@ -1060,6 +1215,9 @@ def finalize_document(conv: dict, renderer: Renderer):
     body = body.replace("</table>", "</table></div>")
     body = re.sub(r"<p\s+align\s*=\s*[\"']center[\"']\s*>", '<p class="doc-figure">', body, flags=re.I)
     body = re.sub(r"<p\s+align\s*=\s*[\"']center[\"']\s*/>", '<p class="doc-figure"></p>', body, flags=re.I)
+    # f2. 段落结构：图解混排拆段、<p> 套 <p> 解嵌套、裸 URL 转链接
+    body = restructure_paragraphs(body)
+    body = autolink_bare_urls(body)
     # g. 清洗（空格行/换行折叠只作用于代码块之外，保住代码里的空行）
     body = re.sub(r"<p>\s*</p>\s*", "", body)
     body = re.sub(r"<div class=\"doc-table\">\s*</div>", "", body)
