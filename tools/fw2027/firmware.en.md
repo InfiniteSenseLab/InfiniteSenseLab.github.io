@@ -1,113 +1,174 @@
 # Firmware Setup (V4-2027)
 
-This page covers the **V4-2027 firmware** (`new_core_rtk_v1.1`, PIO trigger build). Its configuration keys are **completely different** from V4-2026: a V4-2026 payload sent to a V4-2027 board is silently ineffective, because the old key names have been removed entirely. The matching tool is the [web config studio (V4-2027)](studio.html?fw=2027).
+This page is the complete setup guide for **V4-2027 firmware**: how to flash it, how to connect, how to send parameters, and how to confirm they took effect.
 
-> To find out which firmware a board runs, send `{"f":"cfg","action":"load"}` and read the returned frame: `duty_cam_1` / `typc` / `boot_delay` means V4-2027; `cam1_ms` / `uart_0_baud_rate` / `use_gps` means V4-2026 (see [Firmware Flashing & Setup](?doc=firmware)).
+> **The hardware is unchanged.** V4-2027 and V4-2026 run on the same Sync Board: same connector layout, same wiring, same LEDs, same power and network requirements. Only the firmware inside the board differs. Flashing works exactly as with V4-2026 (hold BOOT, drag the UF2 onto the disk). What changed is the **parameter names and units** — a V4-2026 payload sent to a V4-2027 board is rejected as a whole, so use the key names on this page.
 
-## 1. What changed since V4-2026
+## 1. Check which version the board runs
 
-| Change | V4-2026 | V4-2027 |
-| --- | --- | --- |
-| Trigger pulse | `cam1_ms` / `cam2_ms` … give the high time in milliseconds | `duty_cam_1..4` / `duty_imu_2` / `duty_pps` give a **duty cycle percentage**, converted per frequency |
-| Serial keys | `uart_0_baud_rate` / `uart_1_baud_rate` / `uart_2_baud_rate` (by UART number) | `typc` / `lidar` / `gps` (by **what is plugged in**) |
-| Feature flags | `use_gps` / `use_pps` / `imu` / `mid360` | `gps_enable` / `pps_enable` / `imu_enable` / `pps_mid360` |
-| Added | — | `boot_delay` (seconds), PTP coarse time sync frames |
-| Removed | `version` / `sleep` / `xtal_diff` / `cam*_us` | No longer supported (the clock disciplines itself from PPS) |
-
-## 2. Configuration keys
-
-Frequency keys are **integer Hz**; `0` disables that channel; a fractional value such as `7.5` is rejected and the previous value kept; anything above `500Hz` is clamped.
-
-| Key | Value | Default | Notes |
-| --- | --- | --- | --- |
-| `ip` | `[a,b,c,d]`, each 0–255 | `[192,168,1,188]` | Static IP; the whole array is rejected if any octet is out of range |
-| `subnet` | `[a,b,c,d]`, contiguous and non-zero | `[255,255,255,0]` | Real `Ethernet.begin()` argument; the broadcast address is `ip \| ~mask` |
-| `port` | 1–65535 | `8888` | UDP listen/report port |
-| `hz_cam_1` … `hz_cam_4` | integer Hz, 0–500 | `10` | Trigger rate of the four camera channels |
-| `hz_imu_2` | integer Hz, 0–500 | `10` | Trigger rate of the external IMU |
-| `duty_cam_1` … `duty_cam_4` | 0.1–100.0 (%), one decimal | `50.0` | Camera trigger duty cycle; `0` disables the channel |
-| `duty_imu_2` | 0.1–100.0 (%) | `50.0` | External IMU trigger duty cycle |
-| `duty_pps` | 0.1–100.0 (%) | `10.0` | PPS output duty cycle; 10% @1Hz = 100ms pulse |
-| `typc` | positive integer | `921600` | USB Type-C debug port (`Serial`) baud rate |
-| `lidar` | positive integer | `9600` | LiDAR port (`Serial1` / hardware uart0) baud rate |
-| `gps` | positive integer | `115200` | GPS/RTK port (`Serial2` / hardware uart1) baud rate |
-| `gps_enable` | `true` / `false` | `true` | Parse and report GGA/RMC from the GPS/RTK |
-| `pps_enable` | `true` / `false` | `true` | After an RTK PPS arrives, emit the GPRMC timing sentence on uart0 (independent of the `duty_pps` pin) |
-| `imu_enable` | `true` / `false` | `true` | Report IMU sample frames (auto-cleared at runtime if init fails, never written back) |
-| `pps_mid360` | `true` / `false` | `true` | Format the GPRMC timing sentence for MID360; `false` uses the generic format |
-| `boot_delay` | integer seconds, ≥ 0 | `5` | Wait after power-up before starting |
-
-## 3. Writing and reading back
-
-Configuration frames are **one JSON object per line**, over UDP or USB serial:
-
-- **Read**: `{"f":"cfg","action":"load"}` returns the stored configuration without saving or rebooting.
-- **Write**: any `"f":"cfg"` frame **without** `"action":"load"` is written to EEPROM, read back for confirmation, then the board **reboots immediately**.
-
-Three rules matter when debugging:
-
-1. **Missing keys keep their current value** — you can send only the fields you want to change.
-2. **Invalid values are rejected** and the previous value is kept; a `WARNING` `log` frame explains why.
-3. **Out-of-range duty cycles are clamped**, not rejected (`0` still means "off").
-
-## 4. Example payloads
+Send a read-back request over serial (or Ethernet):
 
 ```json
-{"f":"cfg","action":"save","port":8888,"ip":[192,168,1,100],"subnet":[255,255,255,0],
- "hz_cam_1":20,"hz_cam_2":20,"hz_cam_3":20,"hz_cam_4":20,"hz_imu_2":100,
- "duty_cam_1":10,"duty_cam_2":10,"duty_cam_3":10,"duty_cam_4":10,"duty_imu_2":50,
- "duty_pps":10,"typc":921600,"lidar":921600,"gps":115200,
- "gps_enable":true,"pps_enable":true,"imu_enable":true,"pps_mid360":true,
- "boot_delay":5}
+{"f":"cfg","action":"load"}
 ```
 
-Changing only the camera rates, everything else untouched:
+- Keys such as `duty_cam_1` / `typc` / `boot_delay` in the reply → **V4-2027**, i.e. this page
+- Keys such as `cam1_ms` / `uart_0_baud_rate` / `use_gps` → V4-2026, see [Firmware Flashing & Setup](?doc=firmware)
+
+## 2. Flash the firmware
+
+### 2.1 Enter download mode
+
+**Hold the BOOT button, connect the board to the PC with a Type-C cable, then release BOOT.**
+
+On success:
+
+1. All LEDs stay lit;
+2. A new USB drive named **RP1-RP2** appears, containing INDEX.HTM and INFO_UF2.TXT.
+
+<p align="center">
+  <img alt="Entering firmware download mode" src="https://github.com/user-attachments/assets/88b6af8f-83a1-474c-a41a-c7a85335bd2e" width="45%">
+</p>
+
+### 2.2 Copy the firmware
+
+Copy the V4-2027 `.uf2` file onto the RP1-RP2 drive. The drive ejects itself when the copy finishes, which means the firmware has been written.
+
+About 5 seconds later the LEDs start working: the camera trigger indicators blink at the configured rate and the LiDAR PPS indicator blinks at a fixed 1 Hz.
+
+<p align="center">
+  <img alt="Copying the UF2 onto RP1-RP2" src="https://github.com/user-attachments/assets/98140d50-2e58-44b3-bf3d-c66eb214d51e" width="45%">
+</p>
+
+> **Configure the board again after flashing.** The stored configuration still uses the V4-2026 key names. V4-2027 does not recognise those keys and does not overwrite them — on boot it simply falls back to the compiled defaults. After upgrading from V4-2026, send the configuration again as described in section 3.
+
+## 3. Configure the board
+
+### 3.1 Web config studio (recommended)
+
+Open the [V4-2027 web config studio](studio.html?fw=2027), make sure **V4-2027** is selected at the top, then:
+
+1. Click "Connect" and pick the `/dev/ttyACM*` port (a COM port on Windows) in the browser dialog;
+2. Click "Read" to load the current configuration into the page;
+3. Edit trigger rates, duty cycles, baud rates and network parameters as needed;
+4. Click "Write". The board stores the configuration, reboots, and runs with the new parameters.
+
+Chrome or Edge is recommended; other browsers may not open the serial port. The studio can also import and export the configuration as JSON, which makes it easy to keep several parameter sets around.
+
+### 3.2 Configure with a serial terminal
+
+Any serial terminal works. The example below uses cutecom on Ubuntu:
+
+```bash
+sudo apt-get install cutecom # install the serial terminal
+sudo cutecom                 # start it
+```
+
+1. Select the port `/dev/ttyACM*` (usually `/dev/ttyACM0` or `/dev/ttyACM1`);
+2. Click OPEN and leave the other settings at their defaults;
+3. With only USB connected and no Ethernet cable, feedback data keeps appearing in the lower pane.
+
+<p align="center">
+  <img alt="Serial terminal feedback" src="https://github.com/user-attachments/assets/2b1bf9a7-0619-4b1f-b863-94b7d4e542c4" width="45%">
+</p>
+
+### 3.3 Send the configuration
+
+Copy the line below as a whole, paste it into the send box and press Enter (**one JSON object per line, terminated by a newline**):
+
+> Copy and paste as is — this line contains every parameter, set to its default value
+
+```json
+{"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
+```
+
+What happens next:
+
+1. Feedback stops, the LEDs dim and the serial port disconnects (the board reboots, and the port may change from `/dev/ttyACM0` to `/dev/ttyACM1`);
+2. After about 5 seconds the LEDs resume, and reopening the port shows feedback data again — the configuration has been stored and is active;
+3. To change a single item, send only that item — for example, setting all four camera channels to 20 Hz:
 
 ```json
 {"f":"cfg","hz_cam_1":20,"hz_cam_2":20,"hz_cam_3":20,"hz_cam_4":20}
 ```
 
-> The board reboots after a write, so the serial and network links drop and come back — that is expected.
+**Keys that are absent are left untouched**, so partial updates are safe — and a mistyped key cannot reset the other parameters.
 
-## 5. Common rejection messages
+You can then check the board itself: change `hz_cam_1` and the matching trigger LED blinks at the new rate, which confirms the write.
 
-| Message in the `log` frame | Cause |
-| --- | --- |
-| `Cam1 hz must be an integer (got 7.5), keep 10` | Fractional frequency |
-| `Cam1 hz 800 > 500Hz, clamped` | Above `TRIGGER_MAX_HZ` (500Hz) |
-| `Invalid subnet mask … (must be contiguous, non-zero), keep …` | Non-contiguous or zero mask |
-| `Invalid IP array (octet out of 0..255), keep …` | An octet is out of range |
-| `port invalid (0 not in 1..65535), keep 8888` | Port out of range |
-| `Cam1 duty 120.0% out of range [0.1,100.0], clamped to 100.0%` | Duty clamped to the boundary |
-| `typc baud rate invalid (0), keep 921600` | Baud rate ≤ 0 |
+### 3.4 Parameter reference
 
-## 6. Serial ports and pins
+Frequencies are **integer Hz**; `0` disables that channel, a fractional value such as `7.5` is rejected and the previous value kept, and anything above `500 Hz` is clamped to the limit.
 
-| Key | Hardware port | Purpose |
+Duty cycles are **percentages** from `0.1` to `100` with one decimal place; `0` disables the channel. Duty cycle = high time ÷ trigger period, so 20 Hz (50 ms period) at 50 % gives a 50 ms pulse.
+
+| Key | Meaning | Default | Range |
+| --- | --- | --- | --- |
+| `ip` | Static IP address | `[192,168,1,188]` | Each octet 0–255; an out-of-range octet rejects the whole array |
+| `subnet` | Subnet mask | `[255,255,255,0]` | Must be contiguous and non-zero |
+| `port` | UDP listen / report port | `8888` | 1–65535 |
+| `hz_cam_1` | Camera 1 trigger rate | `10` | integer 0–500 Hz |
+| `hz_cam_2` | Camera 2 trigger rate | `10` | integer 0–500 Hz |
+| `hz_cam_3` | Camera 3 trigger rate | `10` | integer 0–500 Hz |
+| `hz_cam_4` | Camera 4 trigger rate | `10` | integer 0–500 Hz |
+| `hz_imu_2` | External IMU trigger rate | `10` | integer 0–500 Hz |
+| `duty_cam_1` | Camera 1 trigger high-level duty cycle | `50` | 0.1–100 %, 0 disables |
+| `duty_cam_2` | Camera 2 trigger high-level duty cycle | `50` | 0.1–100 %, 0 disables |
+| `duty_cam_3` | Camera 3 trigger high-level duty cycle | `50` | 0.1–100 %, 0 disables |
+| `duty_cam_4` | Camera 4 trigger high-level duty cycle | `50` | 0.1–100 %, 0 disables |
+| `duty_imu_2` | External IMU trigger duty cycle | `50` | 0.1–100 %, 0 disables |
+| `duty_pps` | PPS output high-level duty cycle | `10` | 0.1–100 %; 10 % @1 Hz = 100 ms pulse |
+| `typc` | Type-C debug port baud rate | `921600` | positive integer |
+| `lidar` | LiDAR port baud rate | `9600` | positive integer |
+| `gps` | GPS / RTK port baud rate | `115200` | positive integer |
+| `gps_enable` | Read and report GPS/RTK position data | `true` | `true` / `false` |
+| `pps_enable` | Forward the GPS timing sentence to the LiDAR | `true` | `true` / `false` |
+| `imu_enable` | Report onboard IMU samples | `true` | `true` / `false` |
+| `pps_mid360` | Emit the timing sentence in MID360 format (`false` = generic) | `true` | `true` / `false` |
+| `boot_delay` | Seconds to wait after power-up before running | `5` | integer ≥ 0 |
+
+How the three serial keys map to physical connectors:
+
+| Key | Connector | Purpose |
 | --- | --- | --- |
-| `typc` | `Serial` (USB Type-C) | Debug and configuration; also the fallback report channel without networking |
-| `lidar` | `Serial1` (hardware uart0) | LiDAR; with `pps_enable` on, the GPRMC timing sentence is emitted here too |
-| `gps` | `Serial2` (hardware uart1) | GPS/RTK, reads GGA/RMC and the PPS input |
+| `typc` | Type-C (virtual serial) | Configuration and debugging; also the reporting path without Ethernet |
+| `lidar` | LiDAR connector | Connects the LiDAR; with `pps_enable` on, the GPRMC timing sentence is emitted here |
+| `gps` | GPS / RTK connector | Reads position data and the PPS input |
 
-## 7. PTP coarse time sync
+### 3.5 Read back to confirm
 
-Two frames align the host clock with the board over the same link:
+To verify what the board actually stored, send the read-back request (it changes nothing and does not reboot):
 
-1. The host sends `{"f":"a", …}`; the board replies `{"f":"b","a":<board time>}` and then immediately `{"f":"a":<same time>}`.
-2. The host echoes that frame back as `{"f":"b","a":<host send time>,"b":<host receive time>}`.
-3. The board stores the offset in `ptp_config`, and from then on **every outgoing timestamp comes from the synced clock**.
+```json
+{"f":"cfg","action":"load"}
+```
 
-The studio's PTP button runs exactly this exchange and shows the round-trip delay and offset.
+The returned JSON is the active configuration. The "Read" button in the web studio does the same thing.
 
-## 8. Migrating from V4-2026
+If a value was rejected, a `WARNING` log frame explains why (for example `Cam1 hz must be an integer (got 7.5), keep 10`). Rejected values never reach the board; the previous value stays in effect.
 
-The old keys are **gone**; there is no backward compatibility. Replace them as follows and convert pulse widths into duty cycles:
+### 3.6 Factory reset
+
+If the board misbehaves because of a bad configuration, restore the defaults:
+
+1. Flash the factory-reset firmware (`SDK2_FIRMWARE_FACTORY_RESET_XX.uf2`) to clear the stored configuration;
+2. Flash the normal V4-2027 firmware again afterwards. The board is then back to defaults.
+
+## 4. Time synchronisation (coarse sync)
+
+V4-2027 adds **coarse time sync (PTP)**: no extra wiring and no extra hardware — the host and the board exchange two frames over the same serial or Ethernet link and align their clocks to within a millisecond. One click on "Time sync" in the web studio runs exactly that exchange and shows the round-trip delay and clock offset.
+
+The board clock is also disciplined by the GPS/RTK second pulse, so long runs do not accumulate drift — which is why the manual crystal-correction parameter from V4-2026 is gone.
+
+## 5. Upgrading from V4-2026
+
+The hardware, wiring and flashing procedure are unchanged; only parameter names and units differ:
 
 | V4-2026 | V4-2027 | Conversion |
 | --- | --- | --- |
-| `cam1_ms` … `cam4_ms`, `cam*_us` | `duty_cam_1..4` | duty% = pulse(ms) × rate(Hz) / 10, e.g. 10Hz + 50ms → 50% |
+| `cam1_ms` … `cam4_ms` | `duty_cam_1` … `duty_cam_4` | duty % = pulse (ms) × rate (Hz) ÷ 10 |
 | `imu2_ms` | `duty_imu_2` | same |
-| `pps_ms` | `duty_pps` | same (1Hz + 100ms → 10%) |
+| `pps_ms` | `duty_pps` | same (1 Hz + 100 ms → 10 %) |
 | `uart_0_baud_rate` | `typc` | same meaning |
 | `uart_1_baud_rate` | `lidar` | same meaning |
 | `uart_2_baud_rate` | `gps` | same meaning |
@@ -115,5 +176,30 @@ The old keys are **gone**; there is no backward compatibility. Replace them as f
 | `use_pps` | `pps_enable` | same meaning |
 | `imu` | `imu_enable` | same meaning |
 | `mid360` | `pps_mid360` | same meaning |
-| `xtal_diff` | — | PPS disciplines the clock automatically |
-| `version` / `sleep` | — | Removed; use `boot_delay` (seconds) instead |
+| `xtal_diff` | — | Not needed; the clock follows the second pulse automatically |
+| `sleep` | `boot_delay` | Similar meaning, both in seconds |
+| `version` | — | Removed |
+
+Common combinations, converted:
+
+| Trigger rate | Previous pulse width | Duty cycle |
+| --- | --- | --- |
+| 10 Hz | 50 ms | 50 % |
+| 20 Hz | 50 ms | 100 % |
+| 20 Hz | 10 ms | 20 % |
+| 30 Hz | 5 ms | 15 % |
+| 1 Hz (PPS) | 100 ms | 10 % |
+
+> If the conversion exceeds 100 %, the old pulse width was longer than the trigger period — that combination was never valid (the period must be longer than the high time). Lower the rate, or keep the duty cycle within 100 %.
+
+## 6. Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Configuration sent but nothing changed | The keys are V4-2026 names (`cam1_ms` / `uart_0_baud_rate` / `use_gps` …). V4-2027 does not know them and ignores the whole frame. Resend using the keys in section 3.4 |
+| Serial shows `WARNING ... keep ...` | That value was rejected and the previous one stays active. The message states the reason (fractional rate, non-contiguous mask, IP out of range, invalid port …) |
+| Duty cycle set to 120 % | It is clamped to 100 % with a warning; the frame is not rejected |
+| Serial reports an error right after writing | The board is rebooting. Reconnect on the other port (`/dev/ttyACM0` ↔ `/dev/ttyACM1`) and wait for the LEDs to resume |
+| Rate set but cameras do not sync | Camera triggers need a **rising edge** and sufficient high time for the camera. Confirm rate and pulse width with a scope or the camera software's trigger counter |
+| No data for a while after power-up | `boot_delay` defaults to 5 s to let peripherals and the network settle; lower it if you need to start sooner |
+| Unsure whether the board is 2027 or 2026 | Send `{"f":"cfg","action":"load"}` and look at the key names |

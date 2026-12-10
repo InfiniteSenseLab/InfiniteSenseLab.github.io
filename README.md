@@ -114,7 +114,7 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 需要桌面版 Chrome / Edge（≥ 89）且页面跑在 `https://` 或 `localhost` 下；无 Web Serial 时页面顶部会给出提示并禁用连接按钮。
 - 协议：每行一条 JSON。`{"f":"cfg",...}` 为配置帧（`action:"load"` 读、无 `action` 写），`{"f":"log","l":"INFO","msg":"…"}` 为设备日志。
 - V4-2026（SimpleSensorSync 固件）：键为 `hz_cam_1..4` / `cam1_ms..cam4_ms` / `imu2_ms` / `pps_ms`、`uart_0|1|2_baud_rate`、`use_gps|use_pps|imu|mid360`、`version`、`xtal_diff`、`sleep`。
-- V4-2027（`new_core_rtk_v1.1` PIO 触发版）：键改为 `hz_cam_1..4` + `duty_cam_1..4` / `duty_imu_2` / `duty_pps`、`typc / lidar / gps`、`gps_enable / pps_enable / imu_enable / pps_mid360`、`boot_delay`；另带 PTP 粗对时、实时数据面板（节拍 / IMU / GNSS 帧率、触发状态字节）与报文字段对照表。缺键一律「保留原值」，旧键已被固件删除。
+- V4-2027（`new_core_rtk_v1.1`，占空比触发）：键改为 `hz_cam_1..4` + `duty_cam_1..4` / `duty_imu_2` / `duty_pps`、`typc / lidar / gps`、`gps_enable / pps_enable / imu_enable / pps_mid360`、`boot_delay`；另带 PTP 粗对时、实时数据面板（节拍 / IMU / GNSS 帧率、触发状态字节）与报文字段对照表。缺键一律「保留原值」，旧键已被固件删除。
 - 结构：`studio.html` 只有外壳（hero + `.version-bar` + `<div data-studio-host>`），两套面板各放在 `<template data-panel="2026|2027">` 里——两版的 DOM id 完全同名，所以**任何时刻只允许存在一个面板**。`assets/js/studio-shell.js` 解析 `?fw=`（缺省 2026），切换时先 `unmount()` 旧模块、清空宿主、克隆模板、再 `mount(root)`，并用 `history.replaceState` 把 `?fw=` 写回地址；面板模块约定为 `window.StudiOS["2026"|"2027"] = { mount(root), unmount() }`，实现在 `studio-v4-2026.js` / `studio-v4-2027.js`。
 - 面板内的按钮不用内联 `onclick`：模板里标 `data-act="loadConfig"` 之类，由模块 `mount()` 统一绑定；文案用 `data-en` / `data-en-html` / `data-en-ph` 标注英文，由 shell 的 `applyI18n()` 在挂载与 `isl:lang` 时整体替换（2026 面板沿用站点原有的 `.i18n-zh/.i18n-en` 双 span 方案）。
 - 编辑面板时改模板，不要再往 `studio.html` 里写内联脚本；模块内部的运行态（串口、日志、帧率）都在 `mount()` 里复位，切换版本等于一次干净的重新初始化。

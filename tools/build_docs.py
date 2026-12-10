@@ -263,8 +263,8 @@ REGISTRY = [
         "title": {"zh": "固件配置（V4-2027）", "en": "Firmware Setup (V4-2027)"},
         "src": {"zh": "firmware.zh.md", "en": "firmware.en.md"},
         "desc": {
-            "zh": "PIO 触发版的配置键表、下发与回读语义、报文示例与从 V4-2026 的迁移对照。",
-            "en": "Key table, write/read-back semantics, example payloads and the migration map from V4-2026.",
+            "zh": "完整配置步骤：烧写固件、连串口、下发参数、回读确认、恢复出厂，附参数表与从 V4-2026 的迁移换算。",
+            "en": "Full setup walkthrough: flash the firmware, connect over serial, send parameters, read back, factory reset — with the parameter table and the V4-2026 migration map.",
         },
     },
     {
@@ -276,8 +276,8 @@ REGISTRY = [
         "title": {"zh": "协议与实现（V4-2027）", "en": "Protocol & Internals (V4-2027)"},
         "src": {"zh": "protocol.zh.md", "en": "protocol.en.md"},
         "desc": {
-            "zh": "帧类型、状态字节、PTP 对时、时间基准与 PIO 触发的实现细节。",
-            "en": "Frame types, status byte, PTP sync, timebase and the PIO trigger implementation.",
+            "zh": "帧类型、状态字节、PTP 粗对时、时间基准与时钟校准、触发输出与网络上报。",
+            "en": "Frame types, status byte, PTP coarse sync, timebase and clock disciplining, trigger outputs and network reporting.",
         },
     },
 ]

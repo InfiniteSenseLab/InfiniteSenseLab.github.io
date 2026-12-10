@@ -1,6 +1,6 @@
 /* ==========================================================================
    V4-2027 Studio — 串口配置逻辑（Web Serial）· 固件 new_core_rtk_v1.1
-   移植自 MultiSensorDataDistributionSystem/tools/V4New.html（PIO 触发版）。
+   移植自 MultiSensorDataDistributionSystem/tools/V4New.html（占空比触发版）。
 
    与 V4-2026 的关键差异：触发通道用「频率 + 占空比」（hz_cam_1..4 + duty_cam_1..4），
    串口按用途命名（typc / lidar / gps），开关改成 gps_enable / pps_enable /
