@@ -924,7 +924,8 @@ html[data-theme="light"] .studio .log-area {
 }
 
 .studio .pin-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   margin-top: 10px;
   border-collapse: collapse;
   font-size: 12.5px;
@@ -936,6 +937,13 @@ html[data-theme="light"] .studio .log-area {
   text-align: left;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
+  white-space: nowrap;
+}
+
+.studio .pin-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 
 .studio .pin-table th {
@@ -943,6 +951,12 @@ html[data-theme="light"] .studio .log-area {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--faint);
+}
+
+.studio .pin-table td:last-child {
+  white-space: normal;
+  min-width: 16em;
+  max-width: 32em;
 }
 
 .studio .pin-table td.gpio {

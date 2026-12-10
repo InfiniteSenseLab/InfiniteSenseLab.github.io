@@ -348,6 +348,34 @@ _LIST_ITEM_RE = re.compile(r"^[ ]{0,3}(?:[-*+]|\d{1,3}[.)])[ \t]+\S")
 _HTML_LINE_RE = re.compile(r"^[ ]{0,3}<")
 _TABLE_LINE_RE = re.compile(r"^[ ]{0,3}\|")
 
+_TABLE_HTML_RE = re.compile(r"<table(\s[^>]*)?>(.*?)</table>", re.S)
+_TABLE_CELL_RE = re.compile(r"<(td|th)((?:\s[^>]*)?)>(.*?)</\1>", re.S)
+_TAG_ONLY_RE = re.compile(r"<[^>]+>")
+# 显示宽度超过这个单位数（一个汉字 ≈ 2 单位）的单元格才允许换行
+_PROSE_CELL_UNITS = 46
+
+
+def _display_units(text: str) -> int:
+    return sum(2 if ord(ch) > 0x2E80 else 1 for ch in text)
+
+
+def _mark_prose_cells(match: re.Match) -> str:
+    open_tag, inner = match.group(1) or "", match.group(2)
+
+    def one(cell: re.Match) -> str:
+        tag, attrs, content = cell.group(1), cell.group(2) or "", cell.group(3)
+        text = _TAG_ONLY_RE.sub("", content).strip()
+        if _display_units(text) <= _PROSE_CELL_UNITS:
+            return f"<{tag}{attrs}>{content}</{tag}>"
+        if 'class="' in attrs:
+            attrs = attrs.replace('class="', 'class="is-prose ', 1)
+        else:
+            attrs = attrs + ' class="is-prose"'
+        return f"<{tag}{attrs}>{content}</{tag}>"
+
+    return f"<table{open_tag}>{_TABLE_CELL_RE.sub(one, inner)}</table>"
+
+
 
 def preprocess_markdown(text: str) -> str:
     """规范化围栏代码块与紧贴段落的列表（两处都是 wiki 源的写法习惯）。
@@ -1299,6 +1327,10 @@ def finalize_document(conv: dict, renderer: Renderer):
         r"<table(\s[^>]*)?>", lambda m: f'<div class="doc-table"><table{m.group(1) or ""}>', body
     )
     body = body.replace("</table>", "</table></div>")
+
+    # 表格单元格默认不折行（见 assets/css/docs.css），只有长文本格才允许换行，
+    # 由这里按「显示宽度」判断后打上 .is-prose：中日韩字符按 2 个单位计。
+    body = _TABLE_HTML_RE.sub(_mark_prose_cells, body)
     body = re.sub(r"<p\s+align\s*=\s*[\"']center[\"']\s*>", '<p class="doc-figure">', body, flags=re.I)
     body = re.sub(r"<p\s+align\s*=\s*[\"']center[\"']\s*/>", '<p class="doc-figure"></p>', body, flags=re.I)
     # f2. 段落结构：图解混排拆段、<p> 套 <p> 解嵌套、裸 URL 转链接

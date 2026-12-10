@@ -642,19 +642,23 @@ html[data-lang="en"] .i18n-zh {
   }
 }
 
-@media (max-width: 760px) {
+/* 平板竖屏（≤900px）时顶部导航会挤破一行：提前收起为汉堡菜单 */
+@media (max-width: 900px) {
   .nav {
     display: none;
   }
+  .brand__product,
+  .brand__divider {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
   /* 小屏拇指目标：语言切换按钮不低于 34px */
   .lang-switch button {
     min-height: 34px;
     padding-left: 12px;
     padding-right: 12px;
-  }
-  .brand__product,
-  .brand__divider {
-    display: none;
   }
   .footer-grid {
     grid-template-columns: 1fr;

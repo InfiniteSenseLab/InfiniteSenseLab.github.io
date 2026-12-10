@@ -952,13 +952,37 @@ html[data-lang="en"] .doc-body {
   border-radius: var(--radius);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.doc-table::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  height: 8px;
+}
+
+.doc-table::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+/* 表格按内容自适应：短表格铺满正文宽度，内容更宽时由外壳横向滚动，
+   单元格默认不折行（生成器给长文本格打上 .is-prose 才会换行）。 */
+/* 桌面端允许宽表借用正文右侧的空白（不撑破窗口），窄屏则在表内横向滚动。 */
+@media (min-width: 1180px) {
+  .doc-body .doc-table {
+    width: max-content;
+    max-width: max(100%, calc(100vw - 380px));
+  }
 }
 
 .doc-body table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 0.94em;
-  min-width: 420px;
+  table-layout: auto;
 }
 
 .doc-body thead th {
@@ -979,6 +1003,16 @@ html[data-lang="en"] .doc-body {
   padding: 10px 15px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   vertical-align: top;
+  white-space: nowrap;
+  hyphens: none;
+}
+
+/* 长描述格的标记由 tools/build_docs.py 打上，只让这类单元格换行 */
+.doc-body tbody td.is-prose {
+  white-space: normal;
+  min-width: 14em;
+  max-width: 30em;
+  text-wrap: pretty;
 }
 
 .doc-body tbody tr:last-child td {
@@ -995,6 +1029,28 @@ html[data-lang="en"] .doc-body {
 
 .doc-body tbody tr:hover {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* 窄屏：收紧内边距与字号，让表格少滚动一些；长描述格不再保底宽度 */
+@media (max-width: 768px) {
+  .doc-body thead th {
+    padding: 9px 11px;
+  }
+
+  .doc-body tbody td {
+    padding: 8px 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .doc-body table {
+    font-size: 0.88em;
+  }
+
+  .doc-body tbody td.is-prose {
+    min-width: 0;
+    max-width: 18em;
+  }
 }
 
 /* ---------- 图片 ---------- */

@@ -685,6 +685,8 @@
     /* 表格：横向滚动容器 */
     Array.prototype.forEach.call(body.querySelectorAll("table"), function (tbl) {
       if (tbl.parentElement && tbl.parentElement.classList.contains("table-wrap")) return;
+      /* 生成器已把表格包进 .doc-table（那是滚动容器），再套一层会让滚动落在外层空壳上 */
+      if (typeof tbl.closest === "function" && tbl.closest(".doc-table")) return;
       var wrap = document.createElement("div");
       wrap.className = "table-wrap";
       tbl.parentNode.insertBefore(wrap, tbl);
