@@ -125,7 +125,9 @@
 
   function fetchJSON(url) {
     if (jsonCache[url]) return jsonCache[url];
-    var p = fetch(url, { credentials: "same-origin" }).then(function (res) {
+    // cache: "no-cache" —— GitHub Pages 给 JSON 带 max-age，改了文档内容刷新看不到更新，
+    // 这里每次走协商缓存（304 很便宜），保证正文/搜索结果始终是最新数据。
+    var p = fetch(url, { credentials: "same-origin", cache: "no-cache" }).then(function (res) {
       if (!res.ok) {
         var err = new Error("HTTP " + res.status + " · " + url);
         err.status = res.status;
