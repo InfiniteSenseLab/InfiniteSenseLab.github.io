@@ -196,6 +196,18 @@
   height: 32px;
 }
 
+/* 桌面端折叠按钮（抽屉模式下由关闭按钮承担同样的职责） */
+.docs-sidebar__collapse {
+  display: none;
+  width: 32px;
+  height: 32px;
+  color: var(--faint);
+}
+
+.docs-sidebar__collapse:hover {
+  color: var(--text);
+}
+
 .docs-tree {
   flex: 1;
   min-height: 0;
@@ -481,6 +493,37 @@
 .docs-tool:hover {
   border-color: var(--border-strong);
   color: var(--text);
+}
+
+/* 桌面端收起目录后：正文自己占满，工具条里留一个「目录」按钮重新展开 */
+@media (min-width: 1025px) {
+  .docs-sidebar__collapse {
+    display: inline-grid;
+  }
+
+  /* 目录 display:none 后不再占列，grid 直接减一列，正文自动吃满 */
+  .docs-shell.is-nav-collapsed {
+    grid-template-columns: minmax(0, 1fr) var(--docs-toc-w);
+  }
+
+  .docs-shell.is-nav-collapsed .docs-sidebar {
+    display: none;
+  }
+
+  .docs-shell.is-nav-collapsed .docs-toolbar {
+    display: flex;
+  }
+
+  /* 目录收起后，固件版本切换搬进工具条，不然只剩隐藏的左栏里有开关 */
+  .docs-shell.is-nav-collapsed .docs-fwmini {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .docs-shell.is-nav-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .toc-inline {

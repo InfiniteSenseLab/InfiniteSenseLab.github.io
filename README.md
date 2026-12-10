@@ -75,6 +75,13 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
   旧手写页面的 `.table-wrap` 样式保留。
 - 想整体放宽/收紧折行阈值，只改 `_PROSE_CELL_UNITS`。
 
+## 文档目录的收起/展开
+
+- >1024px：左栏是固定栏，栏头有「收起目录」按钮，收起后正文自己吃满（1440 下 818→1113px），
+  工具条里出现「目录」按钮可再展开；状态存在 `localStorage: isl:docs-nav-collapsed`。
+- ≤1024px：左栏变抽屉，工具条「目录」按钮开、遮罩/关闭按钮关，与收起状态互不影响。
+- 相关选择器：`[data-sidebar-collapse]`、`[data-sidebar-toggle]`、`.docs-shell.is-nav-collapsed`。
+
 ## 站点体检
 
 ```bash

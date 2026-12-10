@@ -38,6 +38,8 @@
   var elTocInlineList = document.querySelector("[data-toc-inline-list]");
   var elProgress = document.querySelector("[data-progress-bar]");
   var elSidebar = document.querySelector("[data-sidebar]") || document.querySelector(".docs-sidebar");
+  var elShell = document.querySelector(".docs-shell");
+  var NAV_KEY = "isl:docs-nav-collapsed";
   var elScrim = document.querySelector("[data-scrim]");
   var elHeader = document.querySelector(".site-header");
 
@@ -1273,17 +1275,57 @@
   }
 
   /* ---------------------------------------------------------------- 抽屉 */
+  /* 桌面端（>1024px）目录是固定栏，用收起/展开代替抽屉；小屏仍走抽屉 */
+  function isWideNav() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1025px)").matches;
+  }
+
+  function setNavCollapsed(collapsed, opts) {
+    if (!elShell) return;
+    elShell.classList.toggle("is-nav-collapsed", !!collapsed);
+    var toggle = document.querySelector("[data-sidebar-toggle]");
+    var collapseBtn = document.querySelector("[data-sidebar-collapse]");
+    if (toggle) toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    if (collapseBtn) collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    try {
+      window.localStorage.setItem(NAV_KEY, collapsed ? "1" : "0");
+    } catch (err) {
+      /* 隐私模式下写不进去，忽略即可 */
+    }
+    if (collapsed && opts && opts.focusToggle && toggle) toggle.focus({ preventScroll: true });
+    if (!collapsed && opts && opts.focusCollapse && collapseBtn) collapseBtn.focus({ preventScroll: true });
+  }
+
+  function restoreNavCollapsed() {
+    try {
+      if (window.localStorage.getItem(NAV_KEY) === "1") setNavCollapsed(true);
+    } catch (err) {
+      /* 同上 */
+    }
+  }
+
   function bindDrawer() {
     var toggle = document.querySelector("[data-sidebar-toggle]");
     var closeBtn = document.querySelector("[data-sidebar-close]");
+    var collapseBtn = document.querySelector("[data-sidebar-collapse]");
     if (toggle) {
       toggle.addEventListener("click", function () {
+        if (isWideNav()) {
+          setNavCollapsed(!elShell.classList.contains("is-nav-collapsed"));
+          return;
+        }
         if (state.drawerOpen) closeDrawer();
         else openDrawer();
       });
     }
+    if (collapseBtn) {
+      collapseBtn.addEventListener("click", function () {
+        setNavCollapsed(true, { focusToggle: true });
+      });
+    }
     if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
     if (elScrim) elScrim.addEventListener("click", closeDrawer);
+    restoreNavCollapsed();
   }
 
   function openDrawer() {
