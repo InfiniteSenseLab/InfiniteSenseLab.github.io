@@ -496,8 +496,9 @@ _TOOL_PAGE_RE = re.compile(
 # toc 与 search.json 会同步少掉这些条目（slug -> {语言: 标题 id 集合}）。
 _DROP_SECTIONS = {
     "architecture": {
-        "zh": {"主控规格"},
-        "en": {"main-controller-specifications"},
+        # 对外文档不列具体芯片型号：主控规格整节去掉，网口只讲接口能力不讲 W5500
+        "zh": {"主控规格", "网口芯片"},
+        "en": {"main-controller-specifications", "ethernet-chip"},
     },
 }
 
@@ -1106,11 +1107,10 @@ def convert_document(doc: dict, lang: str, wiki_dir: Path, src_dir: Path | None 
 
 
 def drop_sections(html_text: str, ids) -> str:
-    """按标题 id 删掉整个小节：标题行 + 紧随其后的首个列表/表格/段落块。"""
+    """按标题 id 删掉整个小节：从标题行起，到下一个 h2–h4 标题之前（含小节内的全部块）。"""
     for sid in ids:
         pattern = re.compile(
-            r'<h[2-4] id="%s"[^>]*>.*?</h[2-4]>\s*'
-            r'(?:<ul>.*?</ul>|<ol>.*?</ol>|<div class="doc-table">.*?</div>|<p\b.*?</p>)\s*' % re.escape(sid),
+            r'<h[2-4] id="%s"[^>]*>.*?(?=<h[2-4][\s>]|\Z)' % re.escape(sid),
             re.S,
         )
         html_text = pattern.sub("", html_text, count=1)
