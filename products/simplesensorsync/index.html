@@ -7,8 +7,8 @@
   <meta name="description" content="SimpleSensorSync：5 路同源 PWM 触发、2 路 PPS 授时输出、1 路 GPS PPS 输入的多传感器时间同步板，配套 C++ / Python SDK、网页配置工具与完整日志体系。" />
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
-  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210t" />
-  <link rel="stylesheet" href="../../assets/css/product.css?v=20261210t" />
+  <link rel="stylesheet" href="../../assets/css/base.css?v=20261210u" />
+  <link rel="stylesheet" href="../../assets/css/product.css?v=20261210u" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -619,8 +619,8 @@
         <figure class="sync-anim card reveal" data-sync-anim>
           <div class="sync-anim__head">
             <span class="chip chip--accent sync-anim__tag"><span class="dot"></span><span class="i18n-zh">同步时序</span><span class="i18n-en">Sync timing</span></span>
-            <p class="sync-anim__lead i18n-zh">GNSS 的 1PPS 进板后，同一颗时钟把五路触发与两路 PPS 一起扇出——所有设备收到的是同一条时间基准，不是各自的本机时间。</p>
-            <p class="sync-anim__lead i18n-en">One 1PPS from the GNSS reaches the board, and a single clock fans it out as five triggers plus two PPS outputs — every device shares one time base instead of its own local clock.</p>
+            <p class="sync-anim__lead i18n-zh">GNSS 送来两样东西：1PPS 定住「一秒从哪开始」，NMEA 里的 UTC 说明「这是哪一秒」——板卡据此维护自己的系统时间。同一颗时钟把五路触发与两路 PPS 扇出给各设备，再用 PTP 粗对时（<code>a</code>/<code>b</code> 两帧往返）把这个系统时间对齐到上位机；每台设备因此拿到的既是同一条触发沿，也是同一个绝对时间戳，而不是各自的本机时间。</p>
+            <p class="sync-anim__lead i18n-en">The GNSS delivers two things: the 1PPS fixes <em>where</em> a second begins, and the UTC in NMEA says <em>which</em> second it is — together they set the board’s own system time. One clock then fans that out as five triggers plus two PPS outputs, and a PTP round-trip (frames <code>a</code>/<code>b</code>) aligns the system time to the host, so each device receives the same edge <em>and</em> the same absolute timestamp, not its own local clock.</p>
           </div>
           <svg class="sync-anim__svg sync-anim__svg--wide" viewBox="0 0 960 322" role="img" aria-labelledby="syncAnimT syncAnimD">
             <title id="syncAnimT">同步扇出时序 / Sync fan-out</title>
@@ -646,16 +646,27 @@
             <g class="sp-node">
               <rect class="sp-box" x="16" y="126" width="168" height="84" rx="12"/>
               <text class="sp-t" x="34" y="158">GNSS / RTK</text>
-              <text class="sp-t sp-t--sm" x="34" y="180">1PPS + GPRMC</text>
+              <text class="sp-t sp-t--sm" x="34" y="180">1PPS + UTC (NMEA)</text>
               <circle class="sp-beat" cx="176" cy="168" r="4.5"/>
             </g>
+            <!-- 上位机：PTP 粗对时把板卡系统时间对齐到主机时间轴 -->
+            <g class="sp-node">
+              <rect class="sp-box" x="16" y="222" width="168" height="64" rx="12"/>
+              <text class="sp-t" x="34" y="248">HOST PC</text>
+              <text class="sp-t sp-t--sm" x="34" y="268">PTP a/b + JSON</text>
+            </g>
+            <line class="sp-ptp" x1="184" y1="252" x2="288" y2="252"/>
+            <path class="sp-ptp__head" d="M282 252l-7 -3.4v6.8z"/>
+            <path class="sp-ptp__head" d="M190 252l7 -3.4v6.8z"/>
+            <text class="sp-t sp-t--sm" x="196" y="243">PTP</text>
+
             <line class="sp-link" x1="184" y1="168" x2="288" y2="168"/>
             <circle class="sp-dot sp-dot--in" cx="184" cy="168" r="4.5"/>
 
             <!-- 分发板 -->
             <g class="sp-node">
               <rect class="sp-box sp-board" x="288" y="36" width="176" height="240" rx="12"/>
-              <text class="sp-t" x="306" y="62">SYNC</text>
+              <text class="sp-t" x="306" y="62">SYNC · UTC</text>
         <text class="sp-t sp-t--sm" x="306" y="80">T0</text>
         <line class="sp-rail" x1="344" y1="76" x2="464" y2="76"/>
         <text class="sp-t sp-t--sm" x="306" y="116">T1</text>
@@ -684,47 +695,62 @@
           <rect class="sp-box" x="648" y="61" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="61" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="80">CAM 1</text>
+          <text class="sp-t sp-t--ts" x="930" y="80" text-anchor="end">12:03:41.000000</text>
         </g>
         <g class="sp-node">
           <rect class="sp-box" x="648" y="97" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="97" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="116">CAM 2</text>
+          <text class="sp-t sp-t--ts" x="930" y="116" text-anchor="end">12:03:41.000000</text>
         </g>
         <g class="sp-node">
           <rect class="sp-box" x="648" y="133" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="133" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="152">CAM 3</text>
+          <text class="sp-t sp-t--ts" x="930" y="152" text-anchor="end">12:03:41.000000</text>
         </g>
         <g class="sp-node">
           <rect class="sp-box" x="648" y="169" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="169" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="188">CAM 4</text>
+          <text class="sp-t sp-t--ts" x="930" y="188" text-anchor="end">12:03:41.000000</text>
         </g>
         <g class="sp-node">
           <rect class="sp-box" x="648" y="205" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="205" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="224">IMU</text>
+          <text class="sp-t sp-t--ts" x="930" y="224" text-anchor="end">12:03:41.000000</text>
         </g>
         <g class="sp-node">
           <rect class="sp-box" x="648" y="241" width="296" height="30" rx="9"/>
         <rect class="sp-glow" x="648" y="241" width="296" height="30" rx="9"/>
           <text class="sp-t" x="666" y="260">LIDAR PPS</text>
+          <text class="sp-t sp-t--ts" x="930" y="260" text-anchor="end">12:03:41.000000</text>
         </g>
           </svg>
           <!-- 窄屏：同一套语义的竖排版本（960 宽的时序图在手机上会缩到看不清） -->
           <svg class="sync-anim__svg sync-anim__svg--tall" viewBox="0 0 360 486" role="img" aria-labelledby="syncAnimT syncAnimD">
             <g class="sp-node">
-              <rect class="sp-box" x="16" y="8" width="328" height="56" rx="10"/>
+              <rect class="sp-box" x="16" y="8" width="160" height="56" rx="10"/>
               <text class="sp-t" x="32" y="32">GNSS / RTK</text>
-              <text class="sp-t sp-t--sm" x="32" y="50">1PPS + GPRMC</text>
-              <circle class="sp-beat" cx="180" cy="64" r="4.5"/>
+              <text class="sp-t sp-t--sm" x="32" y="50">1PPS + UTC</text>
+              <circle class="sp-beat" cx="96" cy="64" r="4.5"/>
             </g>
-            <line class="sp-link" x1="180" y1="64" x2="180" y2="104"/>
-            <circle class="sp-dot sp-dot--in-down" cx="180" cy="64" r="4.5"/>
+            <g class="sp-node">
+              <rect class="sp-box" x="184" y="8" width="160" height="56" rx="10"/>
+              <text class="sp-t" x="200" y="32">HOST PC</text>
+              <text class="sp-t sp-t--sm" x="200" y="50">PTP a/b + JSON</text>
+              <circle class="sp-beat sp-beat--ptp" cx="264" cy="64" r="4.5"/>
+            </g>
+            <line class="sp-link" x1="96" y1="64" x2="96" y2="104"/>
+            <circle class="sp-dot sp-dot--in-down" cx="96" cy="64" r="4.5"/>
+            <line class="sp-ptp sp-ptp--v" x1="264" y1="64" x2="264" y2="104"/>
+            <path class="sp-ptp__head" d="M264 98l-3.4 7h6.8z"/>
+            <path class="sp-ptp__head" d="M264 70l-3.4 -7h6.8z"/>
 
             <g class="sp-node">
               <rect class="sp-box sp-board" x="16" y="104" width="328" height="72" rx="10"/>
-              <text class="sp-t" x="32" y="130">SYNC</text>
+              <text class="sp-t" x="32" y="130">SYNC · UTC</text>
               <text class="sp-t sp-t--sm" x="34" y="152">T1</text>
               <text class="sp-t sp-t--sm" x="86" y="152">T2</text>
               <text class="sp-t sp-t--sm" x="138" y="152">T3</text>
@@ -740,36 +766,42 @@
             <rect class="sp-glow" x="96" y="184" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="184" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="204">CAM 1</text>
+            <text class="sp-t sp-t--ts" x="334" y="204" text-anchor="end">12:03:41.000000</text>
             <line class="sp-rail" x1="40" y1="250" x2="96" y2="250"/>
             <circle class="sp-dot sp-dot--stub" cx="40" cy="250" r="4"/>
             <rect class="sp-glow" x="96" y="234" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="234" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="254">CAM 2</text>
+            <text class="sp-t sp-t--ts" x="334" y="254" text-anchor="end">12:03:41.000000</text>
             <line class="sp-rail" x1="40" y1="300" x2="96" y2="300"/>
             <circle class="sp-dot sp-dot--stub" cx="40" cy="300" r="4"/>
             <rect class="sp-glow" x="96" y="284" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="284" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="304">CAM 3</text>
+            <text class="sp-t sp-t--ts" x="334" y="304" text-anchor="end">12:03:41.000000</text>
             <line class="sp-rail" x1="40" y1="350" x2="96" y2="350"/>
             <circle class="sp-dot sp-dot--stub" cx="40" cy="350" r="4"/>
             <rect class="sp-glow" x="96" y="334" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="334" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="354">CAM 4</text>
+            <text class="sp-t sp-t--ts" x="334" y="354" text-anchor="end">12:03:41.000000</text>
             <line class="sp-rail" x1="40" y1="400" x2="96" y2="400"/>
             <circle class="sp-dot sp-dot--stub" cx="40" cy="400" r="4"/>
             <rect class="sp-glow" x="96" y="384" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="384" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="404">IMU</text>
+            <text class="sp-t sp-t--ts" x="334" y="404" text-anchor="end">12:03:41.000000</text>
             <line class="sp-rail" x1="40" y1="450" x2="96" y2="450"/>
             <circle class="sp-dot sp-dot--stub" cx="40" cy="450" r="4"/>
             <rect class="sp-glow" x="96" y="434" width="248" height="32" rx="9"/>
             <rect class="sp-box" x="96" y="434" width="248" height="32" rx="9"/>
             <text class="sp-t" x="112" y="454">LIDAR PPS</text>
+            <text class="sp-t sp-t--ts" x="334" y="454" text-anchor="end">12:03:41.000000</text>
             <circle class="sp-ring" cx="322" cy="450" r="9"/>
           </svg>
           <figcaption>
-            <span class="i18n-zh">动图示意：1PPS 与五路触发来自同一颗时钟，触发沿之间的偏差在微秒级；相机按触发曝光，雷达用 PPS 校准内部时间，IMU 用触发对齐采样。</span>
-            <span class="i18n-en">Animation: the 1PPS and all five triggers come from one clock, so edges differ by microseconds. Cameras expose on the trigger, LiDARs discipline their internal clock to PPS, the IMU aligns samples to the trigger.</span>
+            <span class="i18n-zh">动图示意：1PPS 与五路触发来自同一颗时钟，触发沿之间只有微秒级偏差；相机按触发曝光、雷达用 PPS 校准内部时钟、IMU 用触发对齐采样。绝对时间由 GNSS 的 UTC + 1PPS 给出（即板卡系统时间），PTP 粗对时（<code>a</code>/<code>b</code> 两帧往返）再把这块时钟对齐到上位机，因此各设备时间戳落在同一条时间轴上。</span>
+            <span class="i18n-en">Animation: the 1PPS and all five triggers come from one clock, so edges differ by microseconds. Cameras expose on the trigger, LiDARs discipline their internal clock to PPS, the IMU aligns samples to the trigger. Absolute time comes from GNSS UTC plus 1PPS (the board’s system time), and a PTP round-trip (frames <code>a</code>/<code>b</code>) aligns that clock to the host, so every timestamp lands on the same time axis.</span>
           </figcaption>
         </figure>
 
@@ -1154,7 +1186,7 @@ python gui_main.py</pre>
     </div>
   </footer>
 
-  <script src="../../assets/js/site.js?v=20261210t"></script>
+  <script src="../../assets/js/site.js?v=20261210u"></script>
   <script>
     /* 数字滚动 + 子导航跟随（≤ 40 行，尊重 prefers-reduced-motion） */
     (function () {

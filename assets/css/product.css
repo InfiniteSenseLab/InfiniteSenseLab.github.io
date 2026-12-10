@@ -1451,6 +1451,11 @@
   font-weight: 500;
 }
 
+/* 每台设备自己打的时间戳：证明它们落在同一时间轴 */
+.sp-t--ts {
+  font-size: 9.5px;
+  fill: var(--muted);
+}
 .sp-t--axis {
   fill: var(--faint);
   font-size: 9.5px;
@@ -1482,6 +1487,9 @@
   opacity: 0;
 }
 
+.sp-beat--ptp {
+  animation-delay: 0.55s;
+}
 .sp-beat {
   fill: var(--accent);
   transform-box: fill-box;
@@ -1509,6 +1517,18 @@
   animation: sp-ring 4.4s var(--ease) infinite;
 }
 
+/* PTP 粗对时：双向虚线，流动方向表示 a/b 往返 */
+.sp-ptp {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+  opacity: 0.5;
+  animation: sp-dash 1.1s linear infinite;
+}
+.sp-ptp__head {
+  fill: var(--accent);
+  opacity: 0.6;
+}
 .sp-glow {
   fill: var(--accent);
   opacity: 0;
@@ -1549,6 +1569,12 @@
   17% { opacity: 1; }
   25% { transform: translateX(178px); opacity: 1; }
   27%, 100% { transform: translateX(178px); opacity: 0; }
+}
+
+@keyframes sp-dash {
+  to {
+    stroke-dashoffset: -7;
+  }
 }
 
 @keyframes sp-glow {
@@ -1747,5 +1773,9 @@
 
   .sp-t--sm {
     font-size: 11.5px;
+  }
+
+  .sp-t--ts {
+    font-size: 11px;
   }
 }
