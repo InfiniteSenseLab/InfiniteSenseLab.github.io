@@ -543,7 +543,7 @@
               <div class="subtitle">
                 <span data-en="Capture / distribution board configuration console">采集 / 分发板配置控制台</span>
                 &middot; <span class="mono">V4-2027</span>
-                <span data-en="(duty-cycle trigger)">（占空比触发）</span>
+                <span data-en="(duty-cycle trigger · PTP / manual sync)">（占空比触发 · PTP / 手动对时）</span>
               </div>
             </div>
             <div class="connection">
@@ -800,7 +800,9 @@
                 <div class="info-box">
                   <span data-en-html="“Sync” sends <code>{&quot;f&quot;:&quot;a&quot;}</code>; the board answers with two timestamps. The page computes the offset and link delay and sends back <code>{&quot;f&quot;:&quot;b&quot;,&quot;b&quot;:offset,&quot;a&quot;:delay}</code> in µs, after which the reported <code>t</code> is aligned with the host clock. The correction lives in RAM only and is lost on reboot.">点「对时」会发送 <code>{"f":"a"}</code>，设备回两帧时间戳；页面算出偏移与链路延时后回送
                   <code>{"f":"b","b":偏移,"a":延时}</code>（单位 µs），设备此后上报的 <code>t</code> 就与主机时钟对齐。
-                  对时值只存在于内存，重启即失效。</span>
+                  对时值只存在于内存，重启即失效。</span><br>
+                  <span data-en="Manual sync takes priority: once the device time source is manual, the firmware discards any offset sent from here and logs a WARNING. To get PTP working again, click “Clear sync” below first.">手动对时优先：一旦设备时间来源是 manual，固件会丢弃这里回送的偏移并打 WARNING，要恢复 PTP 得先点下面「清除对时」。</span><br>
+                  <span data-en-html="The firmware also accepts a full timestamp at any time (<code>{&quot;f&quot;:&quot;time&quot;,&quot;t&quot;/&quot;utc&quot;:…}</code>), which overrides the current source — see the manual sync section below.">固件还随时接收完整时间戳（<code>{"f":"time","t"/"utc":…}</code>），会直接接管当前时间来源，详见下面的「手动对时」。</span>
                 </div>
                 <div class="btn-group">
                   <button class="success" data-act="ptpSync" data-en="Sync">对时</button>
@@ -822,6 +824,47 @@
                   <div class="status-item">
                     <div class="status-label" data-en="Sync state">对时状态</div>
                     <div class="status-value small" id="ptpState"><span class="badge badge-gray" data-en="Not synced">未对时</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-title" data-en='Manual sync ({"f":"time"})'>手动对时（{"f":"time"}）</div>
+                <div class="info-box">
+                  <span data-en-html="Send the absolute time either numerically or as text: <code>{&quot;f&quot;:&quot;time&quot;,&quot;t&quot;:Unixµs}</code> (<code>t</code> below 1e12 is read as seconds, <code>ts</code> is always seconds) or <code>{&quot;f&quot;:&quot;time&quot;,&quot;utc&quot;:&quot;2026-12-10 14:26:40.123456&quot;}</code>.">绝对时间可以发数字也可以发字符串：<code>{"f":"time","t":Unix微秒}</code>（<code>t</code> 小于 1e12 时按秒解释，<code>ts</code> 恒为秒）或 <code>{"f":"time","utc":"2026-12-10 14:26:40.123456"}</code>。</span><br>
+                  <span data-en-html="Once accepted, the source becomes <code>manual</code> and both PTP and GPS sync are ignored until <code>{&quot;f&quot;:&quot;time&quot;,&quot;action&quot;:&quot;clear&quot;}</code> or a reboot. Accepted range: 2000-01-01 … 2099-12-31 UTC.">一旦生效，来源变成 <code>manual</code>，PTP 与 GPS 对时都被忽略，直到 <code>{"f":"time","action":"clear"}</code> 或设备重启。可接受范围：2000-01-01 … 2099-12-31 UTC。</span><br>
+                  <span data-en-html="Reply: <code>{&quot;f&quot;:&quot;time&quot;,&quot;ok&quot;:1,&quot;src&quot;:&quot;none|ptp|gps|manual&quot;,&quot;t&quot;:µs,&quot;utc&quot;:&quot;YYYY-MM-DD hh:mm:ss.ffffff&quot;,&quot;drift_ppb&quot;:n}</code>; a rejection carries <code>ok:0</code> and <code>msg</code>.">设备回：<code>{"f":"time","ok":1,"src":"none|ptp|gps|manual","t":微秒,"utc":"YYYY-MM-DD hh:mm:ss.ffffff","drift_ppb":n}</code>；被拒绝时带 <code>ok:0</code> 与 <code>msg</code>。</span>
+                </div>
+                <div class="row">
+                  <label data-en="Host time (local)">主机当前时间（本地）</label>
+                  <input type="datetime-local" id="manualTimeInput" step="1">
+                  <button class="gray" data-act="fillNowInput" data-en="Now">填入当前</button>
+                </div>
+                <div class="btn-group">
+                  <button class="primary" data-act="sendHostTimeNow" data-en="Send host time">发送主机时间</button>
+                  <button class="primary" data-act="sendManualTimeFromInput" data-en="Send time above">发送上面的时间</button>
+                </div>
+                <div class="row">
+                  <label data-en="Or type UTC directly">或直接输入 UTC</label>
+                  <input type="text" id="manualUtcInput" placeholder="2026-12-10 14:26:40.123456" data-en-ph="2026-12-10 14:26:40.123456">
+                  <button class="gray" data-act="sendUtcString" data-en="Send">发送</button>
+                </div>
+                <div class="btn-group">
+                  <button class="success" data-act="queryDeviceTime" data-en="Query device time">查询设备时间</button>
+                  <button class="danger" data-act="clearDeviceTime" data-en="Clear sync">清除对时</button>
+                </div>
+                <div class="status-grid">
+                  <div class="status-item">
+                    <div class="status-label" data-en="Time source">时间来源</div>
+                    <div class="status-value small" id="timeSrc"><span class="badge badge-gray" data-en="Not synced">未对时</span></div>
+                  </div>
+                  <div class="status-item">
+                    <div class="status-label" data-en="Device time (UTC)">设备当前时间（UTC）</div>
+                    <div class="status-value small mono" id="timeNow">—</div>
+                  </div>
+                  <div class="status-item">
+                    <div class="status-label" data-en="Drift vs host (ppm)">与主机偏差（ppm）</div>
+                    <div class="status-value small" id="timeDrift">—</div>
                   </div>
                 </div>
               </div>
@@ -880,12 +923,12 @@
                 <tr>
                   <td class="gpio">f</td>
                   <td data-en="Message type">报文类型</td>
-                  <td data-en-html="<code>cfg</code> config / <code>a</code>, <code>b</code> time sync / <code>log</code> logs / <code>t</code> tick / <code>imu</code> / <code>GNGGA</code> …"><code>cfg</code> 配置 / <code>a</code>、<code>b</code> 对时 / <code>log</code> 日志 / <code>t</code> 节拍 / <code>imu</code> / <code>GNGGA</code> 等</td>
+                  <td data-en-html="<code>cfg</code> config / <code>time</code> manual sync / <code>a</code>, <code>b</code> PTP / <code>log</code> logs / <code>t</code> tick / <code>imu</code> / <code>GNGGA</code> …"><code>cfg</code> 配置 / <code>time</code> 手动对时 / <code>a</code>、<code>b</code> PTP 对时 / <code>log</code> 日志 / <code>t</code> 节拍 / <code>imu</code> / <code>GNGGA</code> 等</td>
                 </tr>
                 <tr>
                   <td class="gpio">action</td>
-                  <td data-en-html="only <code>load</code> is valid">仅 <code>load</code> 有效</td>
-                  <td data-en="reads the current config back; nothing is saved, no reboot">只读回当前配置，不保存不重启</td>
+                  <td data-en-html="<code>cfg</code>: only <code>load</code>; <code>time</code>: only <code>clear</code>"><code>cfg</code> 仅 <code>load</code>；<code>time</code> 仅 <code>clear</code></td>
+                  <td data-en-html="<code>cfg load</code> reads the current config back (no save, no reboot); <code>time clear</code> zeroes the offset and the source returns to <code>none</code> (time = µs since boot)"><code>cfg load</code> 只读回当前配置（不保存不重启）；<code>time clear</code> 把偏移归零、来源回到 <code>none</code>（时间 = 上电以来的微秒数）</td>
                 </tr>
                 <tr>
                   <td class="gpio">port / ip / subnet</td>
@@ -916,6 +959,36 @@
                   <td class="gpio">boot_delay</td>
                   <td data-en="Boot delay">启动延时</td>
                   <td data-en="integer seconds, ≥ 0">整数秒，≥ 0</td>
+                </tr>
+                <tr>
+                  <td class="gpio">time: t / ts / utc</td>
+                  <td data-en="Manual sync timestamp">手动对时时间戳</td>
+                  <td data-en-html="<code>t</code> = Unix µs (&lt; 1e12 is read as seconds), <code>ts</code> = Unix seconds, <code>utc</code> = <code>&quot;YYYY-MM-DD hh:mm:ss[.ffffff]&quot;</code> in UTC; any of them switches the source to <code>manual</code>"><code>t</code> = Unix 微秒（&lt; 1e12 按秒解释），<code>ts</code> = Unix 秒，<code>utc</code> = UTC 字符串 <code>"YYYY-MM-DD hh:mm:ss[.ffffff]"</code>；三者任一都把手动时间置为来源</td>
+                </tr>
+                <tr>
+                  <td class="gpio">a / b frames</td>
+                  <td data-en="PTP coarse sync">PTP 粗对时</td>
+                  <td data-en-html="<code>a</code> request (empty payload) / <code>b</code> reply carries <code>t</code>; the host sends back <code>{&quot;f&quot;:&quot;b&quot;,&quot;b&quot;:offset,&quot;a&quot;:delay}</code>, both in µs">请求 <code>a</code>（空载荷）/ 回帧 <code>b</code> 带 <code>t</code>；主机回 <code>{"f":"b","b":偏移,"a":延时}</code>，单位 µs</td>
+                </tr>
+                <tr>
+                  <td class="gpio">t frame: s / t / c</td>
+                  <td data-en="Trigger tick">触发节拍</td>
+                  <td data-en="s = trigger status bits, t = µs (UTC if synced), c = per-channel rising-edge counters [cam1..4, imu2]">s = 触发状态位，t = 微秒（已对时则是 UTC），c = 各通道上升沿计数 [cam1..4, imu2]</td>
+                </tr>
+                <tr>
+                  <td class="gpio">imu: t / c / d[7] / q[4]</td>
+                  <td data-en="IMU sample">IMU 采样</td>
+                  <td data-en="d = accel xyz, gyro xyz, temperature; q = quaternion (missing on plain IMU models); c = valid-sample counter">d = 加速度 xyz、角速度 xyz、温度；q = 四元数（普通 IMU 型号可能没有）；c = 有效样本计数</td>
+                </tr>
+                <tr>
+                  <td class="gpio">GNSS: t / d / pps / g</td>
+                  <td data-en="NMEA line + timing">NMEA 行 + 授时</td>
+                  <td data-en="t = µs, d = the original NMEA sentence, pps = main-board second mark (µs), g = timing GNRMC (empty = not yet received)">t = 微秒，d = 原始 NMEA 语句，pps = 主板秒标记（µs），g = 授时 GNRMC（空 = 还没收到）</td>
+                </tr>
+                <tr>
+                  <td class="gpio">status bits</td>
+                  <td data-en="Bit meaning of s">s 的位含义</td>
+                  <td data-en="bit0 PPS (software output) / bit1 5 Hz sync flag / bit2 PPS edge seen / bit3 GPS timing ready / bit4 GPS PPS present / bit5 PPS outside tolerance / bit6 valid UTC / bit7 PTP coarse sync done">bit0 PPS（软件输出）/ bit1 5 Hz 同帧标志 / bit2 见到 PPS 边沿 / bit3 GPS 授时可用 / bit4 GPS PPS 有效 / bit5 PPS 超差 / bit6 UTC 可用 / bit7 PTP 粗对时已生效</td>
                 </tr>
               </table>
               </div>
@@ -967,11 +1040,16 @@
                   <div class="k" data-en="Status value s">状态值 s</div>
                   <div class="v mono" id="liveTickS">—</div>
                 </div>
+                <div class="data-cell">
+                  <div class="k" data-en="Trigger time (UTC or s since boot)">触发时刻（UTC 或上电秒）</div>
+                  <div class="v mono" id="liveTickMode">—</div>
+                </div>
               </div>
             </div>
 
             <div class="section">
               <div class="section-title" data-en="IMU (accel g / gyro dps / temperature °C)">IMU（加速度 g / 角速度 dps / 温度 °C）</div>
+              <div class="field-hint"><span data-en="Sample time t">采样时刻 t</span>: <span class="mono" id="imuStamp">—</span></div>
               <div class="data-grid">
                 <div class="data-cell"><div class="k">ax</div><div class="v mono" id="imuAx">—</div></div>
                 <div class="data-cell"><div class="k">ay</div><div class="v mono" id="imuAy">—</div></div>

@@ -258,6 +258,24 @@
   color: var(--faint);
 }
 
+/* ---------- 手动对时（datetime-local 与文本框同款外观） ---------- */
+.studio input[type="datetime-local"] {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 11px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.studio input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 0.65;
+  cursor: pointer;
+}
+
 /* ---------- IP 输入组 ---------- */
 .studio .ip-input-group {
   display: flex;

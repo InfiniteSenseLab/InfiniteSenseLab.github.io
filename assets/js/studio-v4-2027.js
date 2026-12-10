@@ -97,6 +97,9 @@
     // 「加载配置」的等待计时器
     let loadTimer = null;
 
+    // 最近一次已知的设备时间来源：none / ptp / gps / manual
+    let lastTimeSrc = 'none';
+
     // ================================================================
     // 基础工具
     // ================================================================
@@ -176,14 +179,20 @@
             const periodMs = 1000 / hz;
             const highMs = periodMs * duty / 100;
             el.textContent = L('周期 ', 'period ') + periodMs.toFixed(2) + ' ms · ' + L('高电平 ', 'high ') +
-                (highMs >= 1 ? highMs.toFixed(2) + ' ms' : (highMs * 1000).toFixed(0) + ' µs');
+                (highMs >= 1 ? highMs.toFixed(2) + ' ms' : (highMs * 1000).toFixed(0) + ' µs') +
+                (duty >= 99.9 ? L('（固件留 5 个 PIO 周期低电平，实际略小于 100%）',
+                                  ' (firmware keeps 5 PIO cycles low, so slightly under 100%)') : '');
         });
 
         // PPS：周期固定 1s
         const ppsDuty = floatVal('cfgDutyPps', 0);
         $('pwPps').textContent = ppsDuty > 0
-            ? L('周期 1000 ms · 高电平 ', 'period 1000 ms · high ') + (ppsDuty * 10).toFixed(0) + ' ms'
-            : L('不输出（1Hz 节拍仍运行）', 'not output (the 1 Hz tick still runs)');
+            ? L('周期 1000 ms · 高电平 ', 'period 1000 ms · high ') + (ppsDuty * 10).toFixed(0) + ' ms' +
+              (ppsDuty >= 99.9 ? L('（固件留 5 个 PIO 周期低电平，实际略小于 100%）',
+                                   ' (firmware keeps 5 PIO cycles low, so slightly under 100%)') : '') +
+              L(' · PPS 后 150 ms 发授时 GNRMC', ' · timing GNRMC is sent 150 ms after PPS')
+            : L('引脚不输出（1Hz 节拍照旧运行；授时 GNRMC 需 pps_enable 且已 PTP / GPS / 手动对时）',
+                'pin off (the 1 Hz tick still runs; timing GNRMC needs pps_enable plus PTP / GPS / manual sync)');
 
         updateBroadcastHint();
     }
@@ -216,6 +225,8 @@
                 if (port) {
                     log(L('自动获取设备当前配置…', 'Reading the current config…'));
                     loadConfig();
+                    // 顺便问一次时间来源，页面上的“时间来源”才不会空着
+                    setTimeout(() => { if (port) send({ f: 'time' }); }, 800);
                 }
             }, 500);
         } catch (e) {
@@ -364,6 +375,12 @@
             return;
         }
 
+        // ---- 手动对时 / 时间来源 ----
+        if (f === 'time') {
+            handleTimeFrame(data);
+            return;
+        }
+
         // ---- 节拍帧 ----
         if (f === 't') {
             live.bump.tick++;
@@ -409,6 +426,148 @@
     }
 
     // ================================================================
+    // 时间（绝对时间戳渲染 + 手动对时 {"f":"time"}）
+    // ================================================================
+    const TIME_SRC_TEXT = {
+        none:   ['未对时', 'not synced'],
+        ptp:    ['PTP', 'PTP'],
+        gps:    ['GPS / RTK', 'GPS / RTK'],
+        manual: ['手动', 'manual']
+    };
+
+    function pad(n, w) { return String(n).padStart(w || 2, '0'); }
+
+    // µs（Unix 纪元）→ "YYYY-MM-DD HH:MM:SS.ffffff UTC"
+    function fmtUnixUs(us) {
+        const v = Number(us);
+        if (!Number.isFinite(v) || v <= 0) return '—';
+        const d = new Date(Math.floor(v / 1000));
+        if (isNaN(d.getTime())) return '—';
+        const frac = String(((v % 1000000) + 1000000) % 1000000).padStart(6, '0');
+        return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + ' ' +
+            pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) +
+            '.' + frac + ' UTC';
+    }
+
+    // 设备上报的时间戳：≥1e12 视为 Unix 纪元，否则视为上电后的计数
+    function fmtStamp(us) {
+        const v = Number(us);
+        if (!Number.isFinite(v) || v <= 0) return '—';
+        return v >= 1e12 ? fmtUnixUs(v) : L('上电 ', 'boot ') + (v / 1e6).toFixed(3) + ' s';
+    }
+
+    function setTimeSrcBadge(src) {
+        const el = $('timeSrc');
+        if (!el) return;
+        const key = TIME_SRC_TEXT[src] ? src : 'none';
+        const t = TIME_SRC_TEXT[key];
+        const color = key === 'manual' ? 'badge-orange' : (key === 'ptp' || key === 'gps' ? 'badge-green' : 'badge-gray');
+        el.innerHTML = '<span class="badge ' + color + '">' + L(t[0], t[1]) + '</span>';
+        lastTimeSrc = src;
+    }
+
+    // datetime-local 字符串（本地时区）→ µs
+    function inputToUnixUs(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.(\d{1,3}))?$/.exec(String(str || '').trim());
+        if (!m) return null;
+        const d = new Date(
+            parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10),
+            parseInt(m[4], 10), parseInt(m[5], 10), m[6] ? parseInt(m[6], 10) : 0,
+            m[7] ? parseInt((m[7] + '00').slice(0, 3), 10) : 0
+        );
+        const ms = d.getTime();
+        return Number.isFinite(ms) ? ms * 1000 : null;
+    }
+
+    function fillNowInput() {
+        const d = new Date();
+        $('manualTimeInput').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+            'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+
+    function sendHostTimeNow() {
+        if (!port) { log(L('串口未连接，请先连接串口', 'Port not connected — connect first')); return; }
+        const us = Math.round(Date.now() * 1000);
+        send({ f: 'time', t: us });
+        log(L('手动对时：按主机时间发送 {"f":"time","t":', 'Manual sync: sending {"f":"time","t":') + us +
+            '} → UTC ' + fmtUnixUs(us));
+        fillNowInput();
+    }
+
+    function sendManualTimeFromInput() {
+        if (!port) { log(L('串口未连接，请先连接串口', 'Port not connected — connect first')); return; }
+        const us = inputToUnixUs($('manualTimeInput').value);
+        if (us === null) {
+            log(L('请先填写目标时间', 'Fill in the target time first'));
+            return;
+        }
+        send({ f: 'time', t: us });
+        log(L('手动对时：发送 {"f":"time","t":', 'Manual sync: sending {"f":"time","t":') + us +
+            '} → UTC ' + fmtUnixUs(us));
+    }
+
+    function sendUtcString() {
+        if (!port) { log(L('串口未连接，请先连接串口', 'Port not connected — connect first')); return; }
+        const raw = String($('manualUtcInput').value || '').trim();
+        if (!/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}[ T_]\d{1,2}:\d{1,2}(:\d{1,2}([.,]\d{1,9})?)?[Zz]?$/.test(raw)) {
+            log(L('UTC 字符串格式应为 YYYY-MM-DD hh:mm:ss[.ffffff]，例如 2026-12-10 14:26:40.123456',
+                  'UTC string must look like YYYY-MM-DD hh:mm:ss[.ffffff], e.g. 2026-12-10 14:26:40.123456'));
+            return;
+        }
+        send({ f: 'time', utc: raw });
+        log(L('手动对时：发送 {"f":"time","utc":"', 'Manual sync: sending {"f":"time","utc":"') + raw + '"}');
+    }
+
+    function queryDeviceTime() {
+        if (!port) { log(L('串口未连接，请先连接串口', 'Port not connected — connect first')); return; }
+        send({ f: 'time' });
+        log(L('查询设备时间…', 'Querying device time…'));
+    }
+
+    function clearDeviceTime() {
+        if (!port) { log(L('串口未连接，请先连接串口', 'Port not connected — connect first')); return; }
+        send({ f: 'time', action: 'clear' });
+        log(L('已请求清除对时', 'Clear-sync request sent'));
+    }
+
+    // 设备回帧：{"f":"time","ok":1,"src":"ptp|gps|manual","t":ms,"utc":µs,"drift_ppb":n}
+    function handleTimeFrame(data) {
+        const src = String(data.src || 'none');
+        setTimeSrcBadge(src);
+
+        if (data.utc) {
+            setText('timeNow', String(data.utc) + ' UTC');
+        } else if (data.t !== undefined && data.t !== null) {
+            setText('timeNow', fmtUnixUs(data.t));
+        }
+
+        if (data.drift_ppb !== undefined && data.drift_ppb !== null) {
+            const ppm = Number(data.drift_ppb) / 1000;
+            setText('timeDrift', Number.isFinite(ppm) ? ppm.toFixed(3) + ' ppm' : '—');
+        }
+
+        // 时间来源变了，PTP 面板的说法也要跟着变
+        const st = $('ptpState');
+        if (st) {
+            if (src === 'manual') {
+                st.innerHTML = '<span class="badge badge-orange">' + L('被手动对时覆盖', 'overridden by manual sync') + '</span>';
+            } else if (src === 'gps') {
+                st.innerHTML = '<span class="badge badge-green">' + L('已对时（GPS / RTK 接管）', 'synced (GPS / RTK)') + '</span>';
+            } else if (src === 'ptp') {
+                st.innerHTML = '<span class="badge badge-green">' + L('已对时（PTP 生效）', 'synced (PTP)') + '</span>';
+            } else if (st.textContent.indexOf('—') < 0) {
+                st.innerHTML = '<span class="badge badge-gray">' + L('未对时', 'not synced') + '</span>';
+            }
+        }
+
+        const okFlag = (data.ok === 0 || data.ok === false) ? false : true;
+        log(L('设备时间：', 'Device time: ') + (data.utc ? String(data.utc) : '?') + ' UTC' +
+            L('（来源 ', ' (source ') + (TIME_SRC_TEXT[src] ? L(TIME_SRC_TEXT[src][0], TIME_SRC_TEXT[src][1]) : src) +
+            (okFlag ? '' : L('，失败：', ', failed: ') + (data.msg || '')) +
+            (okFlag && data.msg ? L('，', ', ') + data.msg : '') + '）');
+    }
+
+    // ================================================================
     // PTP
     // ================================================================
     function ptpSync() {
@@ -417,6 +576,11 @@
         $('ptpState').innerHTML = '<span class="badge badge-orange">' + L('进行中', 'running') + '</span>';
         log(L('PTP: 发送 {"f":"a"} …', 'PTP: sending {"f":"a"} …'));
         send({ f: 'a' });
+
+        if (lastTimeSrc === 'manual') {
+            log(L('注意：设备时间来源是「手动」，固件会忽略本次回送的偏移并打 WARNING；要恢复 PTP 请先点「清除对时」',
+                  'Note: the device time source is manual, so the firmware ignores this offset and logs a WARNING — click “Clear sync” first to get PTP back'));
+        }
 
         ptp.timer = setTimeout(() => {
             if (ptp && !ptp.gotA) {
@@ -457,8 +621,11 @@
 
             // 回送偏移（固件：SetPtpTimeOffset(doc["b"], doc["a"])）
             send({ f: 'b', b: offset, a: delay });
-            $('ptpState').innerHTML = '<span class="badge badge-green">' + L('已对时', 'synced') + '</span>';
+            $('ptpState').innerHTML = '<span class="badge badge-blue">' + L('已回送，待确认', 'sent, awaiting') + '</span>';
             log(L('PTP: 已回送 ', 'PTP: applied ') + '{"f":"b","b":' + offset + ',"a":' + delay + '}');
+
+            // 回送后问一次时间来源，用来确认固件是否真的接受了这次对时
+            setTimeout(() => { if (port) send({ f: 'time' }); }, 150);
             ptp = null;
             return;
         }
@@ -476,6 +643,8 @@
         $('ptpDelay').textContent = '0.000 ms';
         $('ptpState').innerHTML = '<span class="badge badge-gray">' + L('已清除', 'cleared') + '</span>';
         log(L('PTP: 已发送清除偏移 ', 'PTP: offset cleared ') + '{"f":"b","b":0,"a":0}');
+        // 清除后问一次来源：若仍显示 manual，说明要用「清除对时」才彻底放掉手动时间
+        setTimeout(() => { if (port) send({ f: 'time' }); }, 150);
     }
 
     // ================================================================
@@ -561,6 +730,7 @@
             setText('liveTickT', live.tickT === null ? '—' : String(live.tickT));
             setText('liveTickC', live.tickC === null ? '—' : String(live.tickC));
             setText('liveTickS', live.tickS === null ? '—' : String(live.tickS));
+            setText('liveTickMode', fmtStamp(live.tickT));
         }
 
         // IMU
@@ -582,6 +752,7 @@
                 const e = quatToEuler(im.q[0], im.q[1], im.q[2], im.q[3]);
                 setText('imuEuler', e.map(v => v.toFixed(1)).join(' / '));
             }
+            setText('imuStamp', fmtStamp(im.t) + (im.c === undefined ? '' : ' · c=' + im.c));
         }
 
         // GNSS（用 textContent，不拼 innerHTML）
@@ -589,9 +760,9 @@
         if (live.dirty.gnss && g) {
             live.dirty.gnss = false;
             const parts = [String(g.f)];
-            if (g.t !== undefined) parts.push('t=' + g.t);
-            if (g.pps !== undefined) parts.push('pps=' + g.pps);
-            if (g.g !== undefined) parts.push('g=' + g.g);
+            if (g.t !== undefined) parts.push('t=' + fmtStamp(g.t));
+            if (g.pps !== undefined) parts.push('pps=' + fmtStamp(g.pps));
+            if (g.g !== undefined) parts.push('g=' + g.g + (g.g ? L('（已收到授时 GNRMC）', ' (timing GNRMC received)') : L('（未收到 PPS / 授时 GNRMC）', ' (no PPS / timing GNRMC yet)')));
             setText('liveGnssHead', parts.join(' · '));
             setText('liveGnssBody', String(g.d || ''));
         }
@@ -691,6 +862,11 @@
         if (!contiguous) problems.push(L('子网掩码必须是连续且非 0（如 255.255.255.0）', 'subnet mask must be contiguous and non-zero (e.g. 255.255.255.0)'));
 
         CHANNELS.forEach(ch => {
+            const raw = String($('cfgHz' + ch.key).value || '').trim();
+            if (raw !== '' && !/^\d+$/.test(raw)) {
+                problems.push(ch.name + L(' 频率必须是整数 Hz（填空/小数会被固件忽略）',
+                                          ' rate must be an integer Hz (blank or fractional values are ignored by the firmware)'));
+            }
             const hzVal = cmd[ch.hzKey];
             if (!(hzVal >= 0 && hzVal <= 500)) problems.push(ch.name + L(' 频率必须在 0~500 Hz', ' rate must be 0~500 Hz'));
             const dutyVal = cmd[ch.dutyKey];
@@ -932,6 +1108,12 @@
     if (paintTimer) { clearTimeout(paintTimer); paintTimer = null; }
     if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
 
+    // 时间来源相关显示复位
+    lastTimeSrc = 'none';
+    setText('timeNow', '—');
+    setText('timeDrift', '—');
+    setTimeSrcBadge('none');
+
       $('connectBtn').addEventListener('click', connectSerial);
       $('disconnectBtn').addEventListener('click', disconnectSerial);
       $('disconnectBtn').disabled = true;
@@ -940,6 +1122,14 @@
           if (e.key === 'Enter') {
               e.preventDefault();
               sendQuickJson();
+          }
+      });
+
+      // 手动对时：UTC 输入框回车即发送
+      $('manualUtcInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+              e.preventDefault();
+              sendUtcString();
           }
       });
 
@@ -974,6 +1164,10 @@
       log(L('3. 修改参数后点「上传配置」，设备写入 EEPROM 并重启', '3. Edit the values, then “Upload” — the board writes EEPROM and reboots'));
       log(L('4. 重启后串口断开，等约 5 秒再重新连接', '4. The port drops after the reboot; reconnect after ~5 s'));
       log(L('5. 需要时间对齐时点「PTP 对时」', '5. Click “Sync” for PTP offset alignment'));
+      log(L('6. 只查设备时间点「查询设备时间」；要强制以主机时间为准，用「手动对时」',
+            '6. “Query device time” just reads it; use “Manual sync” to force the host time'));
+      log(L('7. 手动对时会覆盖 PTP / GPS 来源，恢复前先点「清除对时」',
+            '7. Manual sync overrides PTP / GPS — click “Clear sync” before going back'));
 
     document.addEventListener('isl:lang', onLang);
 
@@ -989,6 +1183,7 @@
   function onLang() {
     updateDutyHints();
     setConnectedUI(!!(port && port.writable));
+    setTimeSrcBadge(lastTimeSrc);
   }
 
   function unmount() {
@@ -1019,6 +1214,12 @@
     sendQuickJson: sendQuickJson,
     ptpSync: ptpSync,
     ptpClear: ptpClear,
+    fillNowInput: fillNowInput,
+    sendHostTimeNow: sendHostTimeNow,
+    sendManualTimeFromInput: sendManualTimeFromInput,
+    sendUtcString: sendUtcString,
+    queryDeviceTime: queryDeviceTime,
+    clearDeviceTime: clearDeviceTime,
     toggleLiveFreeze: toggleLiveFreeze,
     clearLog: function () { $('logArea').value = ''; }
   };
