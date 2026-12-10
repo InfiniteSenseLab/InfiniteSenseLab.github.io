@@ -1096,19 +1096,6 @@ img.doc-img.is-broken {
   opacity: 0.8;
 }
 
-.doc-foot__edit {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--text-soft);
-  transition: color 0.2s;
-}
-
-.doc-foot__edit:hover {
-  color: var(--accent);
-}
-
 /* ---------- 上一篇 / 下一篇 ---------- */
 .doc-pager {
   display: grid;

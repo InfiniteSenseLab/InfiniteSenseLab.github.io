@@ -12,8 +12,6 @@
   /* ------------------------------------------------------------------ 常量 */
   var DATA_BASE = "../../assets/data/docs/";
   var DEFAULT_SLUG = "overview";
-  var WIKI_HOME = "https://github.com/InfiniteSenseLab/SimpleSensorSync/wiki";
-  var WIKI_PAGE_BASE = WIKI_HOME + "/";
 
   /* index.json 之外的旧链接/别名（首页里出现过的写法） */
   var SLUG_ALIASES = {
@@ -22,20 +20,6 @@
     "logs": "logging",
     "home": "overview",
     "intro": "overview"
-  };
-
-  /* slug → GitHub wiki 页面名（契约第 5 节的英文源文件名） */
-  var WIKI_PAGES = {
-    overview: "Home",
-    firmware: "Firmware-Flashing-and-Configuration",
-    wiring: "Sensor-Wiring-Guide",
-    architecture: "Hardware-System-Architecture",
-    mvs: "MVS-User-Guide",
-    "sdk-usage": "SDK-Operation-and-Synchronization",
-    "sdk-examples": "SDK-Examples",
-    "python-sdk": "PythonSDK",
-    logging: "Log-Usage-Guide",
-    internals: "System-Analysis"
   };
 
   var MAX_RESULTS = 40;
@@ -497,20 +481,6 @@
     if (minutes) {
       foot.appendChild(footItem(t("预计阅读 " + minutes + " 分钟", minutes + " min read"), "M6 4h12v16l-6-4-6 4z"));
     }
-
-    var page = WIKI_PAGES[state.slug];
-    var a = document.createElement("a");
-    a.className = "doc-foot__edit";
-    a.href = page ? WIKI_PAGE_BASE + page : WIKI_HOME;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg>';
-    var span = document.createElement("span");
-    span.textContent = t("在 GitHub 上编辑此页", "Edit this page on GitHub");
-    a.appendChild(span);
-    foot.appendChild(a);
 
     return foot;
   }

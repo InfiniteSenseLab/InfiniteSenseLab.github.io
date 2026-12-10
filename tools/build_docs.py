@@ -52,7 +52,8 @@ c. 链接：`href="..."` 正则改写。
    * `https://github.com/InfiniteSenseLab/SimpleSensorSync/wiki/<page>#<anchor>`
      （含百分号编码，先 unquote）→ `?doc=<slug>[#<anchor>]`；page 按 slug / 中英源文件名匹配。
    * 同篇相对链接 `(固件烧录与配置)`、`(SDK示例#锚点)` → 同上。
-   * 未注册的 wiki 页面 → 还原为 GitHub wiki 绝对地址（外链，避免站内 404）。
+   * 未注册的 wiki 页面 → 先还原成 GitHub wiki 绝对地址，再统一拆成纯文字
+     （站点不链出 Wiki，`_WIKI_ANCHOR_RE` 保留可见文字、去掉 <a>）。
    * 锚点校验：目标片段里不存在该 id 时，按「编号前缀 + SequenceMatcher」保守修复
      （源里 `#32-mid360和多个usb免驱相机同步` 就是改标题后遗留的过期锚点）；
      修不了才保留原样并打印 `[broken]` 告警。
@@ -385,6 +386,11 @@ _WIKI_URL_RE = re.compile(
     re.I,
 )
 _SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.\-]*:")
+# 站点不再链出 GitHub Wiki：指向 wiki 页面的 <a> 一律拆成纯文字（保留可见文字）。
+_WIKI_ANCHOR_RE = re.compile(
+    r'<a\b[^>]*\bhref="https?://github\.com/InfiniteSenseLab/SimpleSensorSync/wiki(?:/[^"]*)?"[^>]*>(.*?)</a>',
+    re.S | re.I,
+)
 
 # 早期把配置工具托管在 Netlify；现在工具已整合进站内（products/simplesensorsync/studio.html）。
 # wiki 源里的旧域名统一改写成站内相对地址，避免重新生成文档时又把外链带回来。
@@ -509,6 +515,7 @@ class Renderer:
         self.rewritten_links = 0
         self.rewritten_tool_links = 0  # 旧 Netlify 配置工具 → 站内 studio.html
         self.rewritten_tool_texts = 0  # 旧 Netlify 域名作为链接文字被改写的次数
+        self.unwrapped_wiki_links = 0  # 指向 GitHub Wiki 的 <a> 被拆成纯文字的次数
         # 跨篇锚点校验（阶段一先注册所有片段的 id，阶段二改写链接时用）
         self.anchor_ids: dict[str, set[str]] = {}
         self.anchor_repairs: list[tuple[str, str, str]] = []  # (slug, 旧锚点, 新锚点)
@@ -624,6 +631,14 @@ class Renderer:
             return f'href="{htmllib.escape(new, quote=True)}"'
 
         html_text = _HREF_RE.sub(repl, html_text)
+
+        # 站内不留 GitHub Wiki 外链：未收录页面已在上一步还原成 wiki 绝对地址，
+        # 这里统一把这类 <a> 拆成纯文字（文字保留，链接去掉）。
+        def unwrap(m: re.Match) -> str:
+            self.unwrapped_wiki_links += 1
+            return m.group(1)
+
+        html_text = _WIKI_ANCHOR_RE.sub(unwrap, html_text)
 
         # 旧 Netlify 域名若作为正文/链接文字出现（wiki 原文就是裸 URL），
         # 换成可读的站内工具名，按当前语言取文案。
@@ -1440,6 +1455,8 @@ def main(argv=None) -> int:
     if renderer.unresolved_links:
         for url in sorted(set(renderer.unresolved_links)):
             print(f"  [offline-doc] {url}")
+    if renderer.unwrapped_wiki_links:
+        print(f"去掉的 wiki 外链    : {renderer.unwrapped_wiki_links} 条（文字保留）")
     print(f"移除的重复首 h1    : {removed_h1_total} 个")
     print(f"index.json docs    : {len(index_docs)} 篇（注册表 {len(REGISTRY)} 篇）")
 
