@@ -74,9 +74,7 @@ sudo cutecom                 # start it
 
 ### 3.3 Send the configuration
 
-Copy the line below as a whole, paste it into the send box and press Enter (**one JSON object per line, terminated by a newline**):
-
-> Copy and paste as is — this line contains every parameter, set to its default value
+Copy the line below as a whole, paste it into the send box and press Enter (**one JSON object per line, terminated by a newline**). It already contains every parameter, set to its default value:
 
 ```json
 {"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
@@ -85,8 +83,9 @@ Copy the line below as a whole, paste it into the send box and press Enter (**on
 What happens next:
 
 1. Feedback stops, the LEDs dim and the serial port disconnects (the board reboots, and the port may change from `/dev/ttyACM0` to `/dev/ttyACM1`);
-2. After about 5 seconds the LEDs resume, and reopening the port shows feedback data again — the configuration has been stored and is active;
-3. To change a single item, send only that item — for example, setting all four camera channels to 20 Hz:
+2. After about 5 seconds the LEDs resume, and reopening the port shows feedback data again — the configuration has been stored and is active.
+
+To change a single item you do not need to resend everything — for example, setting all four camera channels to 20 Hz:
 
 ```json
 {"f":"cfg","hz_cam_1":20,"hz_cam_2":20,"hz_cam_3":20,"hz_cam_4":20}

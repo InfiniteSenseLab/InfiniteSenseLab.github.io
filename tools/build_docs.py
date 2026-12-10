@@ -393,17 +393,29 @@ def preprocess_markdown(text: str) -> str:
     out: list[str] = []
     in_fence = False
     in_table = False
+    fence_body_start = 0  # 围栏内容的起点（用来剔掉代码块首尾的空行）
     for line in src_lines:
         fence = _FENCE_RE.match(line)
         if fence:
             # ```` ```json lines ```` → 只取第一个词，否则 fenced_code 的正则匹不上
             info = (fence.group("info") or "").strip().split(" ")[0] if fence.group("info").strip() else ""
-            if out and out[-1].strip():
+            # 只在「开围栏」前补空行；收围栏前补空行会往代码块里塞一个空行
+            # （页面上表现为代码框底部多一行空白，复制时也带出来）
+            if not in_fence and out and out[-1].strip():
                 out.append("")
+            if in_fence:
+                # 收围栏：先剔掉代码块尾部的空行（源码里常在收围栏前留一个空行，
+                # 渲染出来就是代码框底部多一行空白）
+                while len(out) > fence_body_start and not out[-1].strip():
+                    out.pop()
             out.append(f"{fence.group('indent')}{fence.group('fence')}{info}")
             in_fence = not in_fence
+            fence_body_start = len(out)
             continue
         if in_fence:
+            # 代码块开头的空行同样没有意义（会在代码框顶部留一行空白）
+            if not line.strip() and len(out) == fence_body_start:
+                continue
             out.append(line)
             continue
         # 4. 表格紧贴上一段（`PPS信号和GPRMC信号的时序输出` 下一行直接是 `| 参数 | …`）
@@ -436,10 +448,19 @@ def preprocess_markdown(text: str) -> str:
             elif prev_stripped == "" or prev_stripped.startswith(("#", ">", "<")):
                 pass
         out.append(line)
-    text = "\n".join(out)
-    # 结尾围栏后紧跟正文：在纯围栏行后补空行
-    text = re.sub(r"(?m)^([ ]{0,3})(`{3,}|~{3,})[ ]*$\n(?!\n|$)", r"\1\2\n\n", text)
-    return text
+    # 收围栏后紧跟正文时补一个空行（否则 fenced_code 会把正文并进代码块或者吞掉）；
+    # 只为「收围栏」补，开围栏后补等于往代码块顶上塞一行空白。
+    lines = "\n".join(out).split("\n")
+    fixed: list[str] = []
+    in_fence = False
+    for i, line in enumerate(lines):
+        fixed.append(line)
+        if _FENCE_RE.match(line):
+            in_fence = not in_fence
+            nxt = lines[i + 1] if i + 1 < len(lines) else None
+            if not in_fence and nxt is not None and nxt.strip():
+                fixed.append("")
+    return "\n".join(fixed)
 
 
 # ---------------------------------------------------------------------------
