@@ -99,9 +99,10 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 动效尊重 `prefers-reduced-motion`。
 - 文档内容以 wiki 为源，**站点侧要删/改的地方写进 `tools/build_docs.py`**，不要只手改 JSON（下次生成会被覆盖）：删小节用 `_DROP_SECTIONS`（按标题 id，连标题带紧随的列表/表格一起删，toc 与 `search.json` 同步少掉），旧域名改写用 `_TOOL_PAGE_HOSTS` / `_TOOL_LINK_TEXT`。
 - 文档图片全部本地化到 `assets/img/wiki/`（含 `width`/`height`，避免布局抖动）；文档正文允许长 URL 折行，窄屏不横向溢出。
+- 中文排版约定：正文行宽按语种分开定（中文 `--docs-content-w: 728px` @17px ≈ 35 字/行；英文 686px @16.5px ≈ 70 字符/行）；`body` 上开 `text-autospace: normal`（中英/中数自动留 1/8 em 间隙，代码块内用 `no-autospace` 保持对齐）；正文用 `overflow-wrap: break-word` 而不是 `anywhere`（后者会让「，」「。」被挤到行首），长 URL 由 `.doc-body a` 单独放开；段末孤字行用 `text-wrap: pretty` 抑制。wiki 源里连写的「！！！」属于源数据问题，由 `build_docs.py` 的 `normalize_prose()` 在生成时收干净（代码块内不动）。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
 - 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
-- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210e`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
+- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210f`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
 
 ## 配置工具（SimpleSensorSync Studio）
 

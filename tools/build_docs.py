@@ -1012,6 +1012,29 @@ def prune_toc(toc, ids):
     return out
 
 
+_EXCLAIM_RULES = (
+    # 「注意 ！！！！：…」→「注意：…」
+    (re.compile(r"注意\s*！{2,}\s*[：:]\s*"), "注意："),
+    # 「！！！ 部分设备…」→「注意：部分设备…」（连写感叹号会落到行首，违反中文避头尾）
+    (re.compile(r"！{2,}\s+"), "注意："),
+    # 句末叠用的「！！」收成句号
+    (re.compile(r"！{2,}"), "。"),
+    (re.compile(r"IMPORTANT\s*!{2,}\s*:\s*"), "IMPORTANT: "),
+    (re.compile(r"!{3,}"), "!"),
+)
+
+
+def normalize_prose(html_text: str) -> str:
+    """规整正文里的标点病（连写感叹号等）。代码块内保持原文不动。"""
+
+    def _fix(chunk: str) -> str:
+        for pattern, repl in _EXCLAIM_RULES:
+            chunk = pattern.sub(repl, chunk)
+        return chunk
+
+    return map_outside_pre(html_text, _fix)
+
+
 def finalize_document(conv: dict, renderer: Renderer):
     """阶段二：链接/图片/代码块/表格/清洗 → (fragment, stats)。"""
     doc = conv["doc"]
@@ -1031,6 +1054,9 @@ def finalize_document(conv: dict, renderer: Renderer):
     # g. 清洗（空格行/换行折叠只作用于代码块之外，保住代码里的空行）
     body = re.sub(r"<p>\s*</p>\s*", "", body)
     body = re.sub(r"<div class=\"doc-table\">\s*</div>", "", body)
+
+    # g1. 标点规整（wiki 源不动，站点侧统一收干净）
+    body = normalize_prose(body)
 
     # g2. 站点侧删除的小节（wiki 源保留，站点不展示）
     drop_ids = _DROP_SECTIONS.get(doc["slug"], {}).get(conv["effective_lang"], set())

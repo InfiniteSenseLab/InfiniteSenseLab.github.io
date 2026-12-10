@@ -7,7 +7,8 @@
 :root {
   --docs-sidebar-w: 258px;
   --docs-toc-w: 226px;
-  --docs-content-w: 760px;
+  /* 中文正文字号 17px 时，728px 约 42 字/行（中文舒适区 30–45 字） */
+  --docs-content-w: 728px;
   --docs-gap: clamp(24px, 2.6vw, 52px);
 
   /* 代码块始终深色（与主题无关，保持“终端感”） */
@@ -627,11 +628,32 @@
 }
 
 /* ---------- 正文块 ---------- */
-.doc-body {
+/* ---------- 英文正文：拉丁字母 70–80 字符/行更易读，故单独收窄 -------- */
+html[data-lang="en"] {
+  --docs-content-w: 686px;
+}
+
+html[data-lang="en"] .doc-body {
   font-size: 16.5px;
-  line-height: 1.75;
-  /* 长 URL、长哈希、无空格中文串在窄屏下必须能折行，否则整页横向溢出 */
-  overflow-wrap: anywhere;
+  line-height: 1.72;
+}
+
+.doc-body {
+  font-size: 17px;
+  /* 中文方块字需要更大行距；1.8em ≈ 30.6px */
+  line-height: 1.8;
+  /* 只在整词放不下时才断行：overflow-wrap:anywhere 会让中文标点被挤到行首
+     （「，网页工具更…」这种），所以正文用 break-word，长 URL 由 a 单独处理。 */
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-break: normal;
+}
+
+.doc-body p,
+.doc-body li,
+.doc-body dd {
+  /* 段落最后一行不留一两个字（孤字行） */
+  text-wrap: pretty;
 }
 
 .doc-body p,
@@ -643,10 +665,12 @@
 .doc-body h2,
 .doc-body h3,
 .doc-body h4 {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .doc-body a {
+  /* 链接里常有超长 URL、参数串，这类确实没有断行机会，允许硬折 */
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 

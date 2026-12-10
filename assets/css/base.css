@@ -93,6 +93,21 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+
+  /* ---- 中文排版 ---- */
+  /* 中英、中数自动留 1/4 em 间隙：「同步板V4」不再贴字（已有空格时浏览器不会叠加） */
+  text-autospace: normal;
+  /* 全角标点若落在行首，收掉其左侧空白，行宽更均匀 */
+  text-spacing-trim: trim-start;
+}
+
+/* 代码块内保留字符原宽，自动间隙会打乱对齐 */
+pre,
+code,
+kbd,
+samp {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
 }
 
 img,

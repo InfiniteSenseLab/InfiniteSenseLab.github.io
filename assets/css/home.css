@@ -286,6 +286,9 @@
 .stat__label {
   font-size: 13px;
   color: var(--muted);
+  /* 「（IMU/CAM/LASER/GPS）」这类无断点的长串在窄屏会顶出卡片 */
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 /* --- 产品卡片 --- */
