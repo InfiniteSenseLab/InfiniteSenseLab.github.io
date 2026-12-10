@@ -1012,6 +1012,13 @@ def prune_toc(toc, ids):
     return out
 
 
+# wiki 源里的硬错字：生成时纠正（键值都脱离代码块生效）
+_TEXT_FIXES = (
+    # RS-483 不是标准电平，实为 RS-485（wiki 源 硬件系统架构 / Hardware-System-Architecture 笔误）
+    ("483或232", "485或232"),
+    ("RS-483", "RS-485"),
+)
+
 _EXCLAIM_RULES = (
     # 「注意 ！！！！：…」→「注意：…」
     (re.compile(r"注意\s*！{2,}\s*[：:]\s*"), "注意："),
@@ -1028,6 +1035,8 @@ def normalize_prose(html_text: str) -> str:
     """规整正文里的标点病（连写感叹号等）。代码块内保持原文不动。"""
 
     def _fix(chunk: str) -> str:
+        for wrong, right in _TEXT_FIXES:
+            chunk = chunk.replace(wrong, right)
         for pattern, repl in _EXCLAIM_RULES:
             chunk = pattern.sub(repl, chunk)
         return chunk
