@@ -263,8 +263,8 @@ REGISTRY = [
         "title": {"zh": "固件配置（V4-2027）", "en": "Firmware Setup (V4-2027)"},
         "src": {"zh": "firmware.zh.md", "en": "firmware.en.md"},
         "desc": {
-            "zh": "完整配置步骤：烧写固件、连串口、下发参数、回读确认、恢复出厂，附参数表与常见问题。",
-            "en": "Full setup walkthrough: flash the firmware, connect over serial, send parameters, read back, factory reset — with the parameter table and troubleshooting.",
+            "zh": "完整配置步骤：烧写固件、连串口、下发参数、回读确认、恢复出厂，附参数表与字段说明。",
+            "en": "Full setup walkthrough: flash the firmware, connect over serial, send parameters, read back, factory reset — with the full parameter table.",
         },
     },
     {

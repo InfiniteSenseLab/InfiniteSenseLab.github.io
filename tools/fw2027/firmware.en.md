@@ -158,16 +158,4 @@ If the board misbehaves because of a bad configuration, restore the defaults:
 
 V4-2027 adds **coarse time sync (PTP)**: no extra wiring and no extra hardware — the host and the board exchange two frames over the same serial or Ethernet link and align their clocks to within a millisecond. One click on "Time sync" in the web studio runs exactly that exchange and shows the round-trip delay and clock offset.
 
-The board clock is also disciplined by the GPS/RTK second pulse, so long runs do not accumulate drift — which is why the manual crystal-correction parameter from V4-2026 is gone.
-
-## 5. Troubleshooting
-
-| Symptom | Cause and fix |
-| --- | --- |
-| Configuration sent but nothing changed | The keys are V4-2026 names (`cam1_ms` / `uart_0_baud_rate` / `use_gps` …). V4-2027 does not know them and ignores the whole frame. Resend using the keys in section 3.4 |
-| Serial shows `WARNING ... keep ...` | That value was rejected and the previous one stays active. The message states the reason (fractional rate, non-contiguous mask, IP out of range, invalid port …) |
-| Duty cycle set to 120 % | It is clamped to 100 % with a warning; the frame is not rejected |
-| Serial reports an error right after writing | The board is rebooting. Reconnect on the other port (`/dev/ttyACM0` ↔ `/dev/ttyACM1`) and wait for the LEDs to resume |
-| Rate set but cameras do not sync | Camera triggers need a **rising edge** and sufficient high time for the camera. Confirm rate and pulse width with a scope or the camera software's trigger counter |
-| No data for a while after power-up | `boot_delay` defaults to 5 s to let peripherals and the network settle; lower it if you need to start sooner |
-| Unsure whether the board is 2027 or 2026 | Send `{"f":"cfg","action":"load"}` and look at the key names |
+The board clock is also disciplined by the GPS/RTK second pulse, so long runs do not accumulate drift and no manual crystal correction is needed.
