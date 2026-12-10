@@ -65,6 +65,16 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
 
 `build_docs.py` 负责：GitHub 风格标题锚点（保留中文）、内部 wiki 链接改写为站内路由、图片本地化、代码块包裹、目录树、全文检索索引、中英回退标记。
 
+## 文档表格自适应
+
+- `tools/build_docs.py` 按显示宽度（汉字记 2 单位）给单元格分类：超过 `_PROSE_CELL_UNITS`（46）
+  的格子打 `.is-prose`，只有这类格子允许折行；其余单元格 `white-space: nowrap`。
+- CSS 里表格是 `width: max-content; min-width: 100%`：短表铺满正文，宽表按内容排；≥1180px 时
+  `.doc-table` 可放宽到 `100vw - 380px` 借用右侧空白，窄屏在表内横向滚动（细滚动条）。
+- 结构约定：生成器输出 `<div class="doc-table"><table>`，`docs.js` 不再套 `.table-wrap`；
+  旧手写页面的 `.table-wrap` 样式保留。
+- 想整体放宽/收紧折行阈值，只改 `_PROSE_CELL_UNITS`。
+
 ## 站点体检
 
 ```bash
