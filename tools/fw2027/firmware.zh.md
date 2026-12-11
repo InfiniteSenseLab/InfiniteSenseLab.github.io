@@ -77,7 +77,7 @@ sudo cutecom                 # 启动串口工具
 把下面这一行完整复制、粘贴到串口工具的发送框，按回车发送（**一行一条 JSON，末尾要带回车**）。这一行已经包含全部参数，全部是默认值：
 
 ```json
-{"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
+{"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"gps_time_sync":false,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
 ```
 
 发送之后会看到：
@@ -121,6 +121,7 @@ sudo cutecom                 # 启动串口工具
 | `lidar` | 雷达口波特率 | `9600` | 正整数 |
 | `gps` | GPS / RTK 口波特率 | `115200` | 正整数 |
 | `gps_enable` | 是否读取并上报 GPS/RTK 的定位数据 | `true` | `true` / `false` |
+| `gps_time_sync` | 用 GPS/RTK 报文里的 UTC 给系统对时（有 PPS 时 µs 级） | `false` | `true` / `false`；与 `gps_enable` 无关，手动对时期间忽略 |
 | `pps_enable` | 是否把 GPS 的秒脉冲授时报文转发给雷达 | `true` | `true` / `false` |
 | `imu_enable` | 是否上报板载 IMU 采样 | `true` | `true` / `false` |
 | `pps_mid360` | 授时报文用 MID360 格式（`false` 为通用格式） | `true` | `true` / `false` |

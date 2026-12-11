@@ -763,6 +763,14 @@
                 </div>
 
                 <div class="toggle-row">
+                  <label>gps_time_sync <span class="hint" data-en="Sync the system clock from the UTC in GGA / RMC (µs-level with PPS); independent of gps_enable, ignored while a manual timestamp is active">用 GGA / RMC 的 UTC 给系统对时（有 PPS 时 µs 级；与 gps_enable 无关，手动对时期间被忽略）</span></label>
+                  <label class="switch">
+                    <input type="checkbox" id="cfgGpsTimeSync">
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row">
                   <label>pps_enable <span class="hint" data-en="On the RTK PPS, send a GPRMC timing message to the LiDAR port">收到 RTK PPS 后向雷达口发 GPRMC 授时报文</span></label>
                   <label class="switch">
                     <input type="checkbox" id="cfgPpsEnable" checked>
@@ -954,6 +962,11 @@
                   <td class="gpio">gps_enable / pps_enable / imu_enable / pps_mid360</td>
                   <td data-en="Feature switches">功能开关</td>
                   <td data-en="boolean">布尔</td>
+                </tr>
+                <tr>
+                  <td class="gpio">gps_time_sync</td>
+                  <td data-en="Sync from GPS / RTK time">用 GPS / RTK 报文对时</td>
+                  <td data-en-html="boolean, default <code>false</code>; once on, the reported <code>t</code> becomes UTC µs. Independent of <code>gps_enable</code>; ignored while the source is <code>manual</code>">布尔，默认 <code>false</code>；开启后上报的 <code>t</code> 变成 UTC 微秒。<code>gps_enable</code> 关掉也照样能对时；来源是 <code>manual</code> 时被忽略</td>
                 </tr>
                 <tr>
                   <td class="gpio">boot_delay</td>

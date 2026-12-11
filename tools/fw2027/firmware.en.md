@@ -77,7 +77,7 @@ sudo cutecom                 # start it
 Copy the line below as a whole, paste it into the send box and press Enter (**one JSON object per line, terminated by a newline**). It already contains every parameter, set to its default value:
 
 ```json
-{"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
+{"f":"cfg","port":8888,"ip":[192,168,1,188],"subnet":[255,255,255,0],"hz_cam_1":10,"hz_cam_2":10,"hz_cam_3":10,"hz_cam_4":10,"hz_imu_2":10,"duty_cam_1":50,"duty_cam_2":50,"duty_cam_3":50,"duty_cam_4":50,"duty_imu_2":50,"duty_pps":10,"typc":921600,"lidar":9600,"gps":115200,"gps_enable":true,"gps_time_sync":false,"pps_enable":true,"imu_enable":true,"pps_mid360":true,"boot_delay":5}
 ```
 
 What happens next:
@@ -121,6 +121,7 @@ Duty cycles are **percentages** from `0.1` to `100` with one decimal place; `0` 
 | `lidar` | LiDAR port baud rate | `9600` | positive integer |
 | `gps` | GPS / RTK port baud rate | `115200` | positive integer |
 | `gps_enable` | Read and report GPS/RTK position data | `true` | `true` / `false` |
+| `gps_time_sync` | Sync the system clock from the UTC in the GPS/RTK sentences (µs-level with PPS) | `false` | `true` / `false`; independent of `gps_enable`, ignored while a manual timestamp is active |
 | `pps_enable` | Forward the GPS timing sentence to the LiDAR | `true` | `true` / `false` |
 | `imu_enable` | Report onboard IMU samples | `true` | `true` / `false` |
 | `pps_mid360` | Emit the timing sentence in MID360 format (`false` = generic) | `true` | `true` / `false` |

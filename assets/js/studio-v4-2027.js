@@ -837,6 +837,7 @@
             lidar: intVal('cfgLidar', 9600),
             gps: intVal('cfgGps', 115200),
             gps_enable: $('cfgGpsEnable').checked,
+            gps_time_sync: $('cfgGpsTimeSync').checked,
             pps_enable: $('cfgPpsEnable').checked,
             imu_enable: $('cfgImuEnable').checked,
             pps_mid360: $('cfgMid360').checked,
@@ -906,6 +907,7 @@
         if (data.gps !== undefined) setSelectValue('cfgGps', data.gps);
 
         if (data.gps_enable !== undefined) $('cfgGpsEnable').checked = !!data.gps_enable;
+        if (data.gps_time_sync !== undefined) $('cfgGpsTimeSync').checked = !!data.gps_time_sync;
         if (data.pps_enable !== undefined) $('cfgPpsEnable').checked = !!data.pps_enable;
         if (data.imu_enable !== undefined) $('cfgImuEnable').checked = !!data.imu_enable;
         if (data.pps_mid360 !== undefined) $('cfgMid360').checked = !!data.pps_mid360;
@@ -1163,7 +1165,8 @@
       log(L('2. 连接后自动读取设备当前配置，也可手动点「加载配置」', '2. The current config is read automatically after connecting; “Load” re-reads it'));
       log(L('3. 修改参数后点「上传配置」，设备写入 EEPROM 并重启', '3. Edit the values, then “Upload” — the board writes EEPROM and reboots'));
       log(L('4. 重启后串口断开，等约 5 秒再重新连接', '4. The port drops after the reboot; reconnect after ~5 s'));
-      log(L('5. 需要时间对齐时点「PTP 对时」', '5. Click “Sync” for PTP offset alignment'));
+      log(L('5. 需要时间对齐时点「PTP 对时」；要用 GPS/RTK 对时，请打开 gps_time_sync',
+            '5. Click “Sync” for PTP offset alignment; for GPS/RTK timing turn on gps_time_sync'));
       log(L('6. 只查设备时间点「查询设备时间」；要强制以主机时间为准，用「手动对时」',
             '6. “Query device time” just reads it; use “Manual sync” to force the host time'));
       log(L('7. 手动对时会覆盖 PTP / GPS 来源，恢复前先点「清除对时」',
