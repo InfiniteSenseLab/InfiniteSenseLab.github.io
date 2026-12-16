@@ -1,0 +1,184 @@
+/* ==========================================================================
+   InfiniteSenseLab — SimpleSensorSync V5（即将发布）占位页
+   只放 V5 三个页面（products/simplesensorsync-v5/ 下的 index / docs / studio）
+   专用的补充样式：.v5-chips / .v5-teaser / .v5-grid / .v5-card /
+   .v5-link-grid / .v5-link-card / .soon。
+   页面本身沿用 base.css 的设计令牌与 product.css 的 .product-hero / .product-nav，
+   不另起视觉风格。V5 正式发布、拿到真实规格与配图后，可以像 V4 一样
+   直接复用 product.css 的证据块（.spec-* / .dev-* / .sw-*）。
+   ========================================================================== */
+
+/* ---------- Hero 右侧：发布状态卡 ---------- */
+.v5-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.v5-teaser {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 34px);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), var(--surface));
+}
+
+.v5-teaser__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v5-teaser__badge {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+}
+
+.v5-teaser__big {
+  font-size: clamp(28px, 3.4vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.v5-teaser__sub {
+  color: var(--muted);
+  font-size: 14.5px;
+  max-width: 40ch;
+}
+
+.v5-teaser__facts {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.v5-teaser__facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.v5-teaser__facts dt {
+  color: var(--muted);
+}
+
+.v5-teaser__facts dd {
+  color: var(--text-soft);
+}
+
+/* ---------- 定位：三张卡 ---------- */
+.v5-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v5-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px 24px;
+}
+
+.v5-card__idx {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+.v5-card__title {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.v5-card__desc {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 40ch;
+}
+
+.v5-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* ---------- 接下来：两张入口卡 ---------- */
+.v5-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v5-link-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(22px, 3vw, 30px);
+}
+
+.v5-link-card h3 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.v5-link-card p {
+  color: var(--muted);
+  font-size: 14.5px;
+  max-width: 46ch;
+}
+
+/* ---------- 文档 / 配置工具占位页 ---------- */
+.soon {
+  padding: clamp(56px, 9vw, 120px) 0;
+}
+
+.soon__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 760px;
+  padding: clamp(28px, 4vw, 48px);
+}
+
+.soon__title {
+  font-size: clamp(28px, 3.6vw, 40px);
+  letter-spacing: -0.03em;
+}
+
+.soon__desc {
+  color: var(--muted);
+  font-size: clamp(15px, 1.4vw, 17px);
+  max-width: 56ch;
+}
+
+.soon__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.soon__note {
+  color: var(--faint);
+  font-size: 13px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .v5-grid,
+  .v5-link-grid {
+    grid-template-columns: 1fr;
+  }
+}

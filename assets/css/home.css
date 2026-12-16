@@ -322,6 +322,34 @@
   transform: scale(1.045) rotate(-0.6deg);
 }
 
+/* 还没拿到实拍图的产品（V5）：用品牌字标占位，等图到了换成 <img> */
+.product-card__media--soon {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent-2) 20%, var(--surface-3)), var(--surface));
+}
+
+.product-card__media--soon svg {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+}
+
+.v5-mark__text {
+  font-family: var(--font-mono);
+  font-size: 92px;
+  font-weight: 700;
+  fill: var(--text);
+  opacity: 0.9;
+}
+
+.v5-mark__sub {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 6px;
+  fill: var(--muted);
+}
+
 .product-card__body {
   display: flex;
   flex-direction: column;

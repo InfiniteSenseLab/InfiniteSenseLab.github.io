@@ -8,17 +8,22 @@
 .
 ├── index.html                        # 团队首页
 ├── products/
-│   └── simplesensorsync/
-│       ├── index.html                # 产品介绍页
-│       ├── docs.html                 # 产品文档（中英双语，?doc=<slug>#<anchor>）
-│       └── studio.html               # 网页配置工具（Web Serial 串口读写板卡参数）
+│   ├── simplesensorsync/             # SimpleSensorSync（V4，已发布）
+│   │   ├── index.html                # 产品介绍页
+│   │   ├── docs.html                 # 产品文档（中英双语，?doc=<slug>#<anchor>）
+│   │   └── studio.html               # 网页配置工具（Web Serial 串口读写板卡参数）
+│   └── simplesensorsync-v5/          # SimpleSensorSync V5（下一代，敬请期待，占位页）
+│       ├── index.html                # V5 产品页（定位 + 发布状态）
+│       ├── docs.html                 # V5 文档占位
+│       └── studio.html               # V5 配置工具占位
 ├── assets/
 │   ├── css/
 │   │   ├── base.css                  # 设计令牌 + 通用组件（header/footer/按钮/卡片/动效）
 │   │   ├── home.css                  # 首页
 │   │   ├── product.css               # 产品介绍页
 │   │   ├── docs.css                  # 文档页
-│   │   └── studio.css                # 配置工具页（.studio 作用域内覆盖，不污染站点样式）
+│   │   ├── studio.css                # 配置工具页（.studio 作用域内覆盖，不污染站点样式）
+│   │   └── v5.css                    # V5 占位页专用（.v5-* / .soon），其余沿用 base + product
 │   ├── js/
 │   │   ├── site.js                   # 主题 / 语言 / 吸顶 / 滚动动效 / 示波器组件
 │   │   └── docs.js                   # 文档渲染 / 搜索 / 目录 / 灯箱 / 路由
@@ -106,7 +111,8 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 1. 复制 `products/simplesensorsync/` 为新目录，替换文案与数据；
 2. 复用 `base.css` 的令牌与组件，不要另起视觉风格；
 3. 在首页 `index.html` 的产品区新增卡片；
-4. 若新产品也有 wiki 文档，改 `tools/build_docs.py` 顶部的文档注册表（slug / 分组 / 中英标题 / 源文件）后重新生成。
+4. 若新产品也有 wiki 文档，改 `tools/build_docs.py` 顶部的文档注册表（slug / 分组 / 中英标题 / 源文件）后重新生成；
+5. 还没有实拍图与规格、只想先把入口摆出来的产品，照 `products/simplesensorsync-v5/` 的三页占位写（见下一节）。
 
 ## 约定
 
@@ -128,7 +134,7 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 配置工具面板**不写行内 style**：数值状态用 `.status-value`（18px）/ `.small`（14px）/ `.big`（20px），文件选择框用 `.import-file` 隐藏，间距交给组件默认值。两版面板的对应字段字号必须一致（`#statusLastCfg` 都用 `.small`）。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
 - 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
-- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把四个页面里引用处的 `?v=` 值（当前 `20261210v`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
+- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把各 HTML 页面（首页 / V4 三页 / V5 三页）里引用处的 `?v=` 值（当前 `20261216v`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
 
 ## 配置工具（SimpleSensorSync Studio）
 
@@ -143,6 +149,16 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 面板内的按钮不用内联 `onclick`：模板里标 `data-act="loadConfig"` 之类，由模块 `mount()` 统一绑定；文案用 `data-en` / `data-en-html` / `data-en-ph` 标注英文，由 shell 的 `applyI18n()` 在挂载与 `isl:lang` 时整体替换（2026 面板沿用站点原有的 `.i18n-zh/.i18n-en` 双 span 方案）。
 - 编辑面板时改模板，不要再往 `studio.html` 里写内联脚本；模块内部的运行态（串口、日志、帧率）都在 `mount()` 里复位，切换版本等于一次干净的重新初始化。
 - 早期版本把工具托管在 `imaginative-fenglisu-9fcdf0.netlify.app`，该地址已下线；站内所有入口与文档（`firmware` 篇）都指向 `studio.html`，`build_docs.py` 里的 `_TOOL_PAGE_HOSTS` 会把 wiki 源中的旧域名自动改写成站内地址。
+
+## SimpleSensorSync V5（敬请期待）
+
+`products/simplesensorsync-v5/` 是下一代产品 **SimpleSensorSync V5** 的占位目录，三页都是「敬请期待」，没有真实规格：
+
+- **V5 是独立产品，不是 V4 的又一个固件版本**：V4-2026 / V4-2027 是同一块 V4 硬件上的两个软件版本，共用 `products/simplesensorsync/` 的文档与配置工具；V5 是新一代硬件，独立成一条产品线，有自己的 `index.html`（定位 + 发布状态）、`docs.html`（文档占位）、`studio.html`（配置工具占位）。
+- **V5 不进文档页的 `?fw=` 开关**：那个开关是 V4 的两个固件版本；V5 用自己的页面。等 V5 真要多篇文档时，再决定是给 `build_docs.py` 的注册表加 product 维度，还是另起一套数据。
+- 样式只用 `base.css` 的令牌 + `product.css` 的 `.product-hero / .product-nav` + `v5.css` 的 `.v5-* / .soon`；没有实拍图，首页那张卡片右侧的「V5 / COMING SOON」字标是内联 SVG（`home.css` 的 `.product-card__media--soon` + `.v5-mark__*`），拿到图后照 V4 的 `<picture>` 写法换成 webp 多尺寸 `<img>`。
+- 产品编号：V4 = `P-01`，V5 = `P-02`；首页 roadmap 里的在研项顺延为 `P-03`–`P-05`。
+- 上线时要改的地方：三页的「敬请期待」文案与按钮、首页卡片与各页页脚链接、`v5.css`（可并回 `product.css`），以及 `tools/audit.mjs` 的 `pages` 列表里那几条 V5 用例。
 
 ## 部署
 
