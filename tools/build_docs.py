@@ -1372,6 +1372,21 @@ def finalize_document(conv: dict, renderer: Renderer):
     # g3. 页尾「跨语言跳转」链接（站点已有语言切换，不再展示）
     body = drop_language_switcher(body)
 
+    # g4. 站点侧导流：接线图鉴顶部加一条「可交互网页接线图」入口
+    if doc["slug"] == "wiring":
+        if conv["effective_lang"] == "en":
+            banner = (
+                '<blockquote><p><strong>Interactive wiring diagrams:</strong> every hookup on this page also exists '
+                'as a live SVG diagram — switch scenarios, hover to highlight a net, and read the same wiring table '
+                'in dark or light theme. <a href="wiring.html">Open the V4 wiring workbench</a>.</p></blockquote>'
+            )
+        else:
+            banner = (
+                '<blockquote><p><strong>交互式网页接线图：</strong>本页每种接法都有可交互的 SVG 版本——按场景切换、'
+                '悬停高亮同一根网络，还附同源接线表。<a href="wiring.html">打开 V4 接线工作台</a>。</p></blockquote>'
+            )
+        body = banner + "\n" + body
+
     def _tidy(chunk: str) -> str:
         chunk = re.sub(r"\n{3,}", "\n\n", chunk)
         chunk = re.sub(r">\s*\n\s*<", ">\n<", chunk)

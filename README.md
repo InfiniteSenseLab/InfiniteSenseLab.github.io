@@ -11,6 +11,7 @@
 │   ├── simplesensorsync/             # SimpleSensorSync（V4，已发布）
 │   │   ├── index.html                # 产品介绍页
 │   │   ├── docs.html                 # 产品文档（中英双语，?doc=<slug>#<anchor>）
+│   │   ├── wiring.html               # V4 接线指导（可交互 SVG 接线图）
 │   │   └── studio.html               # 网页配置工具（Web Serial 串口读写板卡参数）
 │   └── simplesensorsync-v5/          # SimpleSensorSync V5（下一代，敬请期待，占位页）
 │       ├── index.html                # V5 产品页（定位 + 发布状态）
@@ -22,15 +23,19 @@
 │   │   ├── home.css                  # 首页
 │   │   ├── product.css               # 产品介绍页
 │   │   ├── docs.css                  # 文档页
+│   │   ├── wiring.css                # V4 接线图页（.wiring-* + SVG 线色变量）
 │   │   ├── studio.css                # 配置工具页（.studio 作用域内覆盖，不污染站点样式）
 │   │   └── v5.css                    # V5 占位页专用（.v5-* / .soon），其余沿用 base + product
 │   ├── js/
 │   │   ├── site.js                   # 主题 / 语言 / 吸顶 / 滚动动效 / 示波器组件
-│   │   └── docs.js                   # 文档渲染 / 搜索 / 目录 / 灯箱 / 路由
-│   ├── data/docs/                    # 文档数据（由 tools/build_docs.py 生成）
-│   │   ├── index.json                # 导航（分组 + 文档元信息）
-│   │   ├── <slug>.<lang>.json        # 单篇文档片段（html + toc）
-│   │   └── search.json               # 全文检索索引（按小节）
+│   │   ├── docs.js                   # 文档渲染 / 搜索 / 目录 / 灯箱 / 路由
+│   │   └── wiring.js                 # V4 接线图 SVG 渲染器（悬停高亮 / 场景切换 / 双语）
+│   ├── data/
+│   │   ├── wiring-v4.json            # V4 接线结构化数据（板端接口 / 场景 / 引脚定义 / 须知）
+│   │   └── docs/                     # 文档数据（由 tools/build_docs.py 生成）
+│   │       ├── index.json            # 导航（分组 + 文档元信息）
+│   │       ├── <slug>.<lang>.json    # 单篇文档片段（html + toc）
+│   │       └── search.json           # 全文检索索引（按小节）
 │   └── img/
 │       ├── brand/                    # 品牌与产品实拍（含多尺寸 webp）
 │       └── wiki/                     # 官方 wiki 镜像图（离线可用）
@@ -69,6 +74,32 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
 `build_docs.py` 会把它们替换成一行「示意图已从上游仓库移除」的说明。
 
 `build_docs.py` 负责：GitHub 风格标题锚点（保留中文）、内部 wiki 链接改写为站内路由、图片本地化、代码块包裹、目录树、全文检索索引、中英回退标记。
+
+## V4 接线指导（网页接线图）
+
+`products/simplesensorsync/wiring.html` 用可交互的 SVG 画 V4 接线，替代原来散在 wiki 里的手绘照片：
+
+- 数据在 `assets/data/wiring-v4.json`：`ports`（板端 11 个接口，每个引脚的 `label/kind/desc`）、
+  `scenarios`（10 个设备模板：供电与上位机、3 类相机、4 类雷达、GPS、外接 IMU）、`templates` / `templateGroups`
+  （设备面板：槽位类型 pwm/pps/fixed 与最大数量）、`presets`（视觉惯性 / 激光视觉 / 测绘全配 / 清空）、`pinoutGroups`、`rules`。
+  文案是 `{zh,en}` 成对对象；加设备模板只改 JSON，不改渲染器。
+- 渲染在 `assets/js/wiring.js`：板卡画成 V4 的 PCB 外形（板框、安装孔、丝印，**不画芯片/网络芯片/IMU**）；
+  端子方向贴着板边：顶边 5 路 PWM 横排、向上出线，底边 PPS 输出/输入横排、向下出线，右边 12V / USB-C / 网口竖排、
+  向右出线。用到的端子高亮，引脚名随端子方向旋转（顶边向下读、底边向上读、右边横排）。
+- **多设备同画布**：上方设备面板可连续添加多台相机/雷达/GPS/IMU/电源上位机（按空闲接口自动分配 CAM 1–4、
+  PPS OUT 1/2 等槽位，满了禁用；每个模板可 `−` 移除最后一个），或直接点预设组合。`?p=vision|lidar|survey|empty`
+  可深链；清空后仍可在同一画布重新添加。
+- **设备可拖动 + 最短路**：设备框（双面转换器除外）可拖到板卡四周任意位置，引脚自动朝向板卡；
+  连线用 A* 正交最短路（板框、设备框为障碍，弯折有惩罚，重复线段有惩罚），拖动时实时重排；
+  标签在水平/垂直段上自动选位并避让设备、板框与已有标签；工具条「重置位置」恢复默认摆位。
+  默认摆位按设备接入的板边放置（顶边器件在板上方、底边器件在下方、右侧器件在右边）。
+  线色由 `kind` 映射到 `--kw-*` 变量（`trigger/pps/uart/p12/p5/p33/gnd/data/nc`），深/浅主题自动换色。
+- 交互：悬停或点击线缆/引脚/表格行会高亮同一 `net`（同网络跨多个线段一起亮）；点击可固定高亮。
+  工具条切换流动脉冲（PPS/触发/串口）与线缆标签；`prefers-reduced-motion` 下自动停掉动画。
+- 图下方永远附一份同源接线表（A/B 端点、方向、说明），与 SVG 共用 `links` 数据，方便打印/检索/无障碍。
+- 口径：物理针脚顺序图上不保证，页面和表格都写明「以板面丝印和原理图为准」；接口定义与
+  《硬件系统架构》一致，场景来自《传感器接线图鉴》。两篇文档顶部都会导流到本页。
+- 改 `wiring.js` / `wiring.css` 时记得同时 bump `wiring.html` 里的 `?v=`。
 
 ## 文档表格自适应
 

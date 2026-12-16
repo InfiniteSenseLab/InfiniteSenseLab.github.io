@@ -1,0 +1,2408 @@
+{
+  "schema": 1,
+  "hardware": {
+    "zh": "SimpleSensorSync V4",
+    "en": "SimpleSensorSync V4"
+  },
+  "versionNote": {
+    "zh": "V4-2026 与 V4-2027 用的是同一块 V4 板：接线完全相同，区别只在配置键名。",
+    "en": "V4-2026 and V4-2027 run on the same V4 board: wiring is identical, only the configuration keys differ."
+  },
+  "disclaimer": {
+    "zh": "网页接线图按信号功能排布，不表示接口的物理针脚顺序；实际接线以板面丝印和原理图为准。",
+    "en": "This web wiring diagram is arranged by signal function, not physical pin order; trust the board silkscreen and schematic."
+  },
+  "groups": [
+    {
+      "id": "board",
+      "name": {
+        "zh": "板卡",
+        "en": "Board"
+      }
+    },
+    {
+      "id": "camera",
+      "name": {
+        "zh": "相机",
+        "en": "Cameras"
+      }
+    },
+    {
+      "id": "lidar",
+      "name": {
+        "zh": "雷达",
+        "en": "LiDARs"
+      }
+    },
+    {
+      "id": "gps",
+      "name": {
+        "zh": "GPS",
+        "en": "GPS"
+      }
+    },
+    {
+      "id": "imu",
+      "name": {
+        "zh": "IMU",
+        "en": "IMU"
+      }
+    }
+  ],
+  "ports": [
+    {
+      "id": "cam1",
+      "group": "pwm",
+      "name": {
+        "zh": "CAM 1 触发",
+        "en": "CAM 1 trigger"
+      },
+      "type": "PWM · 4-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "12 V 转发输出，默认悬空；需短接背面电阻后才启用",
+            "en": "12 V passthrough, floating by default; enable by shorting the back-side resistor"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "触发信号的参考地（必接）",
+            "en": "Reference ground for the trigger signal (required)"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3.3V_O",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，仅给小功率外设供电",
+            "en": "3.3 V output, < 0.3 W, low-power devices only"
+          }
+        },
+        {
+          "id": "trig",
+          "label": "CAM_TRIGGER",
+          "kind": "trigger",
+          "desc": {
+            "zh": "触发输出，3.3 V 逻辑，上升沿有效（必接）",
+            "en": "Trigger output, 3.3 V logic, rising-edge active (required)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cam2",
+      "group": "pwm",
+      "name": {
+        "zh": "CAM 2 触发",
+        "en": "CAM 2 trigger"
+      },
+      "type": "PWM · 4-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "12 V 转发输出，默认悬空；需短接背面电阻后才启用",
+            "en": "12 V passthrough, floating by default; enable by shorting the back-side resistor"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "触发信号的参考地（必接）",
+            "en": "Reference ground for the trigger signal (required)"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3.3V_O",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，仅给小功率外设供电",
+            "en": "3.3 V output, < 0.3 W, low-power devices only"
+          }
+        },
+        {
+          "id": "trig",
+          "label": "CAM_TRIGGER",
+          "kind": "trigger",
+          "desc": {
+            "zh": "触发输出，3.3 V 逻辑，上升沿有效（必接）",
+            "en": "Trigger output, 3.3 V logic, rising-edge active (required)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cam3",
+      "group": "pwm",
+      "name": {
+        "zh": "CAM 3 触发",
+        "en": "CAM 3 trigger"
+      },
+      "type": "PWM · 4-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "12 V 转发输出，默认悬空；需短接背面电阻后才启用",
+            "en": "12 V passthrough, floating by default; enable by shorting the back-side resistor"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "触发信号的参考地（必接）",
+            "en": "Reference ground for the trigger signal (required)"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3.3V_O",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，仅给小功率外设供电",
+            "en": "3.3 V output, < 0.3 W, low-power devices only"
+          }
+        },
+        {
+          "id": "trig",
+          "label": "CAM_TRIGGER",
+          "kind": "trigger",
+          "desc": {
+            "zh": "触发输出，3.3 V 逻辑，上升沿有效（必接）",
+            "en": "Trigger output, 3.3 V logic, rising-edge active (required)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cam4",
+      "group": "pwm",
+      "name": {
+        "zh": "CAM 4 触发",
+        "en": "CAM 4 trigger"
+      },
+      "type": "PWM · 4-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "12 V 转发输出，默认悬空；需短接背面电阻后才启用",
+            "en": "12 V passthrough, floating by default; enable by shorting the back-side resistor"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "触发信号的参考地（必接）",
+            "en": "Reference ground for the trigger signal (required)"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3.3V_O",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，仅给小功率外设供电",
+            "en": "3.3 V output, < 0.3 W, low-power devices only"
+          }
+        },
+        {
+          "id": "trig",
+          "label": "CAM_TRIGGER",
+          "kind": "trigger",
+          "desc": {
+            "zh": "触发输出，3.3 V 逻辑，上升沿有效（必接）",
+            "en": "Trigger output, 3.3 V logic, rising-edge active (required)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "imu2",
+      "group": "pwm",
+      "name": {
+        "zh": "IMU 2 触发",
+        "en": "IMU 2 trigger"
+      },
+      "type": "PWM · 4-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "12 V 转发输出，默认悬空；需短接背面电阻后才启用",
+            "en": "12 V passthrough, floating by default; enable by shorting the back-side resistor"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "触发信号的参考地（必接）",
+            "en": "Reference ground for the trigger signal (required)"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3.3V_O",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，仅给小功率外设供电",
+            "en": "3.3 V output, < 0.3 W, low-power devices only"
+          }
+        },
+        {
+          "id": "trig",
+          "label": "TRIGGER",
+          "kind": "trigger",
+          "desc": {
+            "zh": "第 5 路 PWM 触发输出，与相机口同规格（丝印以实物为准）",
+            "en": "5th PWM trigger output, same spec as the camera ports (silkscreen as printed on the board)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ppsout1",
+      "group": "ppsout",
+      "name": {
+        "zh": "PPS 输出 1",
+        "en": "PPS output 1"
+      },
+      "type": "PPS OUT · 4-pin",
+      "pins": [
+        {
+          "id": "pps",
+          "label": "PPS_OUT",
+          "kind": "pps",
+          "desc": {
+            "zh": "1 Hz 秒脉冲输出，上升沿",
+            "en": "1 Hz pulse-per-second output, rising edge"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "所有输出信号的参考地（必接）",
+            "en": "Reference ground for all outputs (required)"
+          }
+        },
+        {
+          "id": "tx",
+          "label": "TX",
+          "kind": "uart",
+          "desc": {
+            "zh": "TTL 串口时间信息（GPRMC），在秒脉冲之后发送",
+            "en": "TTL serial time-of-day (GPRMC), sent after the pulse"
+          }
+        },
+        {
+          "id": "rx",
+          "label": "RX",
+          "kind": "nc",
+          "desc": {
+            "zh": "预留，未使用",
+            "en": "Reserved, unused"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ppsout2",
+      "group": "ppsout",
+      "name": {
+        "zh": "PPS 输出 2",
+        "en": "PPS output 2"
+      },
+      "type": "PPS OUT · 4-pin",
+      "pins": [
+        {
+          "id": "pps",
+          "label": "PPS_OUT",
+          "kind": "pps",
+          "desc": {
+            "zh": "1 Hz 秒脉冲输出，上升沿",
+            "en": "1 Hz pulse-per-second output, rising edge"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "所有输出信号的参考地（必接）",
+            "en": "Reference ground for all outputs (required)"
+          }
+        },
+        {
+          "id": "tx",
+          "label": "TX",
+          "kind": "uart",
+          "desc": {
+            "zh": "TTL 串口时间信息（GPRMC），在秒脉冲之后发送",
+            "en": "TTL serial time-of-day (GPRMC), sent after the pulse"
+          }
+        },
+        {
+          "id": "rx",
+          "label": "RX",
+          "kind": "nc",
+          "desc": {
+            "zh": "预留，未使用",
+            "en": "Reserved, unused"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ppsin",
+      "group": "ppsin",
+      "name": {
+        "zh": "GPS / PPS 输入",
+        "en": "GPS / PPS input"
+      },
+      "type": "PPS IN · 6-pin",
+      "pins": [
+        {
+          "id": "pps_in",
+          "label": "PPS_IN",
+          "kind": "pps",
+          "desc": {
+            "zh": "GPS 1PPS 输入，1 Hz 上升沿",
+            "en": "GPS 1PPS input, 1 Hz rising edge"
+          }
+        },
+        {
+          "id": "rx",
+          "label": "RX",
+          "kind": "uart",
+          "desc": {
+            "zh": "TTL 串口，接收 GPS 原始 NMEA 报文",
+            "en": "TTL serial, receives raw NMEA sentences from GPS"
+          }
+        },
+        {
+          "id": "tx",
+          "label": "TX",
+          "kind": "nc",
+          "desc": {
+            "zh": "预留，未使用",
+            "en": "Reserved, unused"
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，< 0.3 W，可给 GPS 供电",
+            "en": "3.3 V output, < 0.3 W, can power a GPS module"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "电源与信号共用的参考地",
+            "en": "Common reference ground for power and signals"
+          }
+        },
+        {
+          "id": "v5",
+          "label": "5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "5 V 输出，< 1 W，可给 GPS 供电",
+            "en": "5 V output, < 1 W, can power a GPS module"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pwr12",
+      "group": "power",
+      "name": {
+        "zh": "12 V 输入",
+        "en": "12 V input"
+      },
+      "type": {
+        "zh": "电源",
+        "en": "Power"
+      },
+      "pins": [
+        {
+          "id": "p12",
+          "label": "12V+",
+          "kind": "p12",
+          "desc": {
+            "zh": "10–24 V 宽压输入，推荐 12 V",
+            "en": "10–24 V wide input, 12 V recommended"
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "电源地",
+            "en": "Power ground"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typec",
+      "group": "comm",
+      "name": {
+        "zh": "USB Type-C",
+        "en": "USB Type-C"
+      },
+      "type": "USB 2.0",
+      "pins": [
+        {
+          "id": "usb",
+          "label": "USB",
+          "kind": "data",
+          "desc": {
+            "zh": "虚拟串口 + 供电 + 固件下载（按住 BOOT）",
+            "en": "Virtual serial + power + firmware download (hold BOOT)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eth",
+      "group": "comm",
+      "name": {
+        "zh": "以太网",
+        "en": "Ethernet"
+      },
+      "type": "RJ45",
+      "pins": [
+        {
+          "id": "rj45",
+          "label": "RJ45",
+          "kind": "data",
+          "desc": {
+            "zh": "百兆网口，默认 192.168.1.188:8888；接入后需重新上电",
+            "en": "100 Mbps Ethernet, default 192.168.1.188:8888; power-cycle after plugging in"
+          }
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "power",
+      "group": "board",
+      "short": {
+        "zh": "供电与上位机",
+        "en": "Power & host"
+      },
+      "title": {
+        "zh": "供电与上位机连接",
+        "en": "Power and host link"
+      },
+      "lead": {
+        "zh": "板卡由 12 V 宽压输入供电，通过 USB Type-C 或百兆网口与上位机通信；两种通信方式二选一。",
+        "en": "The board takes a 10–24 V supply and talks to the host over USB Type-C or 100 Mbps Ethernet — pick one."
+      },
+      "devices": [
+        {
+          "id": "psu",
+          "type": "power",
+          "stage": 1,
+          "title": {
+            "zh": "12 V 电源",
+            "en": "12 V supply"
+          },
+          "sub": {
+            "zh": "10–24 V 宽压输入",
+            "en": "10–24 V wide input"
+          },
+          "pins": [
+            {
+              "id": "p12",
+              "label": "12V+",
+              "kind": "p12",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        },
+        {
+          "id": "host",
+          "type": "host",
+          "stage": 1,
+          "title": {
+            "zh": "上位机",
+            "en": "Host PC"
+          },
+          "sub": {
+            "zh": "SDK / 配置工具",
+            "en": "SDK / config studio"
+          },
+          "pins": [
+            {
+              "id": "usb",
+              "label": "USB-C",
+              "kind": "data",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "eth",
+              "label": "RJ45",
+              "kind": "data",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "pwr12",
+            "pin": "p12"
+          },
+          "to": {
+            "dev": "psu",
+            "pin": "p12"
+          },
+          "kind": "p12",
+          "net": "p12",
+          "dir": "out",
+          "label": {
+            "zh": "12 V",
+            "en": "12 V"
+          },
+          "note": {
+            "zh": "宽压 10–24 V，推荐 12 V，注意正负极。",
+            "en": "10–24 V wide input, 12 V recommended; mind the polarity."
+          }
+        },
+        {
+          "from": {
+            "port": "pwr12",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "psu",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "电源地。",
+            "en": "Power ground."
+          }
+        },
+        {
+          "from": {
+            "port": "typec",
+            "pin": "usb"
+          },
+          "to": {
+            "dev": "host",
+            "pin": "usb"
+          },
+          "kind": "data",
+          "net": "usb",
+          "dir": "both",
+          "label": {
+            "zh": "USB",
+            "en": "USB"
+          },
+          "note": {
+            "zh": "虚拟串口 + 供电 + 固件下载（按住 BOOT 进 U 盘）。",
+            "en": "Virtual serial + power + firmware download (hold BOOT for the UF2 drive)."
+          }
+        },
+        {
+          "from": {
+            "port": "eth",
+            "pin": "rj45"
+          },
+          "to": {
+            "dev": "host",
+            "pin": "eth"
+          },
+          "kind": "data",
+          "net": "eth",
+          "dir": "both",
+          "label": {
+            "zh": "Ethernet",
+            "en": "Ethernet"
+          },
+          "note": {
+            "zh": "默认 192.168.1.188:8888；插网线后需重新上电才会切到网口。",
+            "en": "Default 192.168.1.188:8888; power-cycle after plugging the cable to switch to Ethernet."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "Type-C 可同时给板卡供电并作为虚拟串口；网口不供电，需要 12 V 或 Type-C 供电。",
+          "en": "Type-C powers the board and acts as a virtual serial port; Ethernet does not power the board."
+        },
+        {
+          "zh": "同时接网口和串口时只会用网口，串口功能被禁用，直到断电重启。",
+          "en": "If both links are present only Ethernet is used; serial stays disabled until a power cycle."
+        },
+        {
+          "zh": "网口和上位机需在同一网段，默认地址 192.168.1.188。",
+          "en": "Keep the board and the host on the same subnet; the default address is 192.168.1.188."
+        }
+      ],
+      "config": {
+        "zh": "网络参数：ip = [192,168,1,188]，subnet = [255,255,255,0]，port = 8888",
+        "en": "Network: ip = [192,168,1,188], subnet = [255,255,255,0], port = 8888"
+      },
+      "verify": {
+        "zh": "串口能回读配置，或上位机能 ping 通 192.168.1.188。",
+        "en": "The config reads back over serial, or the host can ping 192.168.1.188."
+      }
+    },
+    {
+      "id": "usb-camera",
+      "group": "camera",
+      "short": {
+        "zh": "带触发的 USB 相机",
+        "en": "Triggered USB camera"
+      },
+      "title": {
+        "zh": "带触发的 USB 相机",
+        "en": "Triggered USB camera"
+      },
+      "lead": {
+        "zh": "相机用 USB 自己供电，只需要把触发和地两根线接到一路 PWM 口。",
+        "en": "The camera is powered over USB; only the trigger and ground wires go to one PWM port."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "USB 相机",
+            "en": "USB camera"
+          },
+          "sub": {
+            "zh": "外触发输入（上升沿）",
+            "en": "External trigger input (rising edge)"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "trig"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "cam1_trig",
+          "dir": "out",
+          "label": {
+            "zh": "CAM_TRIGGER",
+            "en": "CAM_TRIGGER"
+          },
+          "note": {
+            "zh": "相机设为外触发（Line 0 / Hardware Trigger），触发极性选上升沿。",
+            "en": "Set the camera to external trigger (Line 0 / Hardware Trigger) with rising-edge polarity."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "只接 GND 与 CAM_TRIGGER 即可；3.3V_O 仅在外设需要板卡供电时使用，且 < 0.3 W。",
+          "en": "Only GND and CAM_TRIGGER are needed; 3.3V_O is for low-power (< 0.3 W) devices only."
+        },
+        {
+          "zh": "多相机时每台相机各占一路 PWM（CAM 1–4），各自独立设置频率与占空比。",
+          "en": "With several cameras each takes one PWM channel (CAM 1–4) with its own rate and duty cycle."
+        },
+        {
+          "zh": "在相机软件里查看采集帧率，应等于该路设定频率。",
+          "en": "Check the acquisition frame rate in the camera tool: it should equal the configured rate."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：hz_cam_1 = 10，duty_cam_1 = 50%；V4-2026：hz_cam_1 = 10，cam1_ms = 50",
+        "en": "V4-2027: hz_cam_1 = 10, duty_cam_1 = 50%; V4-2026: hz_cam_1 = 10, cam1_ms = 50"
+      },
+      "verify": {
+        "zh": "相机软件里的采集帧率 = 设定频率（如 10 Hz）。",
+        "en": "The frame rate shown by the camera tool equals the configured rate (e.g. 10 Hz)."
+      }
+    },
+    {
+      "id": "gige-camera",
+      "group": "camera",
+      "short": {
+        "zh": "网口工业相机",
+        "en": "GigE industrial camera"
+      },
+      "title": {
+        "zh": "网口工业相机：触发 + 12 V 供电",
+        "en": "GigE industrial camera: trigger and 12 V power"
+      },
+      "lead": {
+        "zh": "触发同样接 PWM 口；相机需要 12 V 时再把 VIN_O 接到相机电源，并先在板卡背面短接转发电阻。",
+        "en": "Triggering uses a PWM port; when the camera needs 12 V, wire VIN_O as well after shorting the back-side resistor."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "网口工业相机",
+            "en": "GigE industrial camera"
+          },
+          "sub": {
+            "zh": "触发 + 12 V 供电",
+            "en": "Trigger + 12 V power"
+          },
+          "pins": [
+            {
+              "id": "p12",
+              "label": "12V",
+              "kind": "p12",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "vin"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "p12"
+          },
+          "kind": "p12",
+          "net": "cam1_vin",
+          "dir": "out",
+          "optional": true,
+          "label": {
+            "zh": "12 V",
+            "en": "12 V"
+          },
+          "note": {
+            "zh": "仅当相机需要板卡供电时连接；VIN_O 默认悬空，需先短接背面转发电阻。",
+            "en": "Only if the camera is powered from the board; VIN_O is floating until the back-side resistor is shorted."
+          }
+        },
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "触发与供电的公共地。",
+            "en": "Common ground for trigger and power."
+          }
+        },
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "trig"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "cam1_trig",
+          "dir": "out",
+          "label": {
+            "zh": "CAM_TRIGGER",
+            "en": "CAM_TRIGGER"
+          },
+          "note": {
+            "zh": "相机设为外触发并确认触发极性；注意手册里的最小脉宽。",
+            "en": "Set the camera to external trigger and check its polarity and minimum pulse width."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "VIN_O 默认悬空：只有短接/焊接板卡背面的转发电阻后，12 V 输入才会转发到 VIN_O。",
+          "en": "VIN_O is floating by default: only after shorting the back-side resistor does the 12 V input reach VIN_O."
+        },
+        {
+          "zh": "相机网线接上位机或交换机；同步板网口只接上位机，不要再接相机。",
+          "en": "The camera's Ethernet cable goes to the host or a switch; the board's Ethernet port is for the host only."
+        },
+        {
+          "zh": "相机若自带电源，就不需要接 VIN_O，只接 GND 与 CAM_TRIGGER。",
+          "en": "If the camera has its own supply, leave VIN_O unconnected and wire only GND + CAM_TRIGGER."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：hz_cam_1 = 10，duty_cam_1 = 50%；V4-2026：hz_cam_1 = 10，cam1_ms = 50",
+        "en": "V4-2027: hz_cam_1 = 10, duty_cam_1 = 50%; V4-2026: hz_cam_1 = 10, cam1_ms = 50"
+      },
+      "verify": {
+        "zh": "相机软件采集帧率 = 设定频率；相机供电正常、网口链路稳定。",
+        "en": "The frame rate matches the configured rate; camera power and Ethernet link are stable."
+      }
+    },
+    {
+      "id": "realsense",
+      "group": "camera",
+      "short": {
+        "zh": "RealSense",
+        "en": "RealSense"
+      },
+      "title": {
+        "zh": "RealSense 外部同步",
+        "en": "RealSense external sync"
+      },
+      "lead": {
+        "zh": "用一路 PWM 的 CAM_TRIGGER 驱动 RealSense 的同步输入，GND 共地。",
+        "en": "Drive the RealSense sync input from one PWM channel's CAM_TRIGGER, with GND shared."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "RealSense 相机",
+            "en": "RealSense camera"
+          },
+          "sub": {
+            "zh": "外部同步输入",
+            "en": "External sync input"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "SYNC",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "与相机共地。",
+            "en": "Share ground with the camera."
+          }
+        },
+        {
+          "from": {
+            "port": "cam1",
+            "pin": "trig"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "cam1_trig",
+          "dir": "out",
+          "label": {
+            "zh": "SYNC",
+            "en": "SYNC"
+          },
+          "note": {
+            "zh": "板卡输出 3.3 V 触发脉冲；接入相机同步输入。",
+            "en": "The board outputs a 3.3 V trigger pulse into the camera's sync input."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "注意：部分同步板不支持 1.8 V 触发——先确认相机同步输入电平，板卡输出为 3.3 V。",
+          "en": "Note: some boards do not support 1.8 V triggering — check the camera's sync input level; the board outputs 3.3 V."
+        },
+        {
+          "zh": "RealSense 的 USB 数据线独立接上位机。",
+          "en": "The RealSense USB data cable goes directly to the host."
+        },
+        {
+          "zh": "在相机软件中开启外部同步 / 硬件触发，帧率应等于设定频率。",
+          "en": "Enable external sync / hardware trigger in the camera tool; the frame rate should match the configured rate."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：hz_cam_1 = 10，duty_cam_1 = 50%；V4-2026：hz_cam_1 = 10，cam1_ms = 50",
+        "en": "V4-2027: hz_cam_1 = 10, duty_cam_1 = 50%; V4-2026: hz_cam_1 = 10, cam1_ms = 50"
+      },
+      "verify": {
+        "zh": "相机软件显示的帧率 = 设定频率，多相机摆放时画面时间一致。",
+        "en": "The camera tool's frame rate matches the configured rate and multiple cameras agree in time."
+      }
+    },
+    {
+      "id": "mid360",
+      "group": "lidar",
+      "short": {
+        "zh": "Mid360",
+        "en": "Mid360"
+      },
+      "title": {
+        "zh": "Livox Mid360（PPS 授时）",
+        "en": "Livox Mid360 (PPS time)"
+      },
+      "lead": {
+        "zh": "雷达接 PPS 输出口的三根线：PPS_OUT、GND、TX（GPRMC 时间报文）。",
+        "en": "Wire the LiDAR to a PPS output port with three lines: PPS_OUT, GND and TX (GPRMC)."
+      },
+      "devices": [
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 1,
+          "title": {
+            "zh": "Livox Mid360",
+            "en": "Livox Mid360"
+          },
+          "sub": {
+            "zh": "PPS + GPRMC 授时",
+            "en": "PPS + GPRMC time"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx",
+              "label": "UART_RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "1 Hz 秒脉冲，雷达以它的上升沿对齐整秒。",
+            "en": "1 Hz pulse; the LiDAR aligns its second boundary to its rising edge."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "tx"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx"
+          },
+          "kind": "uart",
+          "net": "uart",
+          "dir": "out",
+          "label": {
+            "zh": "GPRMC",
+            "en": "GPRMC"
+          },
+          "note": {
+            "zh": "TTL 串口时间报文（GPRMC），在秒脉冲之后发送。",
+            "en": "TTL serial time sentence (GPRMC), sent right after the pulse."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "PPS 输出口模拟 GPS：1 Hz 秒脉冲 + TTL 串口时间报文（默认 9600 bps）。",
+          "en": "A PPS output emulates a GPS: 1 Hz pulse plus TTL serial time (9600 bps by default)."
+        },
+        {
+          "zh": "所有雷达同步都要运行 SDK，以 UTC 为基准；雷达软件显示 GPS Sync、时间差在 4–5 s 内即正常。",
+          "en": "Run the SDK for any LiDAR sync, referenced to UTC; GPS Sync and a 4–5 s offset in the LiDAR tool means it works."
+        },
+        {
+          "zh": "雷达数据网线接上位机；同步板网口只接上位机。",
+          "en": "The LiDAR data cable goes to the host; the board's Ethernet port is for the host only."
+        },
+        {
+          "zh": "第 2 路 PPS 输出（PPS 输出 2）用法完全相同。",
+          "en": "The second PPS output works identically."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：pps_enable = true，pps_mid360 = true；V4-2026：use_pps = true，mid360 = true",
+        "en": "V4-2027: pps_enable = true, pps_mid360 = true; V4-2026: use_pps = true, mid360 = true"
+      },
+      "verify": {
+        "zh": "雷达状态显示 GPS Sync，时间与网页 UTC 相差 4–5 s 内。",
+        "en": "The LiDAR shows GPS Sync with a timestamp within 4–5 s of the web UTC clock."
+      }
+    },
+    {
+      "id": "livox-hub",
+      "group": "lidar",
+      "short": {
+        "zh": "Livox Hub",
+        "en": "Livox Hub"
+      },
+      "title": {
+        "zh": "Livox Hub（PPS 授时）",
+        "en": "Livox Hub (PPS time)"
+      },
+      "lead": {
+        "zh": "Livox Hub 的 PPS 输入同样接 PPS 输出口的三根线：PPS_OUT、GND、TX。",
+        "en": "The Livox Hub PPS input uses the same three lines from a PPS output port: PPS_OUT, GND, TX."
+      },
+      "devices": [
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 1,
+          "title": {
+            "zh": "Livox Hub",
+            "en": "Livox Hub"
+          },
+          "sub": {
+            "zh": "PPS + GPRMC 授时",
+            "en": "PPS + GPRMC time"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx",
+              "label": "UART_RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "ppsout2",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "1 Hz 秒脉冲，雷达以它的上升沿对齐整秒。",
+            "en": "1 Hz pulse; the LiDAR aligns its second boundary to its rising edge."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout2",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout2",
+            "pin": "tx"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx"
+          },
+          "kind": "uart",
+          "net": "uart",
+          "dir": "out",
+          "label": {
+            "zh": "GPRMC",
+            "en": "GPRMC"
+          },
+          "note": {
+            "zh": "TTL 串口时间报文（GPRMC），在秒脉冲之后发送。",
+            "en": "TTL serial time sentence (GPRMC), sent right after the pulse."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "Hub 下挂多台 Livox 雷达时，只接一次时基即可。",
+          "en": "One time base feeds every LiDAR behind the Hub."
+        },
+        {
+          "zh": "PPS 输出口模拟 GPS：1 Hz 秒脉冲 + TTL 串口时间报文。",
+          "en": "A PPS output emulates a GPS: 1 Hz pulse plus TTL serial time."
+        },
+        {
+          "zh": "运行 SDK 后用雷达软件确认 GPS Sync 状态。",
+          "en": "Run the SDK and confirm GPS Sync in the LiDAR tool."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：pps_enable = true，pps_mid360 = true；V4-2026：use_pps = true，mid360 = true",
+        "en": "V4-2027: pps_enable = true, pps_mid360 = true; V4-2026: use_pps = true, mid360 = true"
+      },
+      "verify": {
+        "zh": "雷达软件显示 GPS Sync，时间差在 4–5 s 内。",
+        "en": "The LiDAR tool shows GPS Sync within a 4–5 s offset."
+      }
+    },
+    {
+      "id": "livox-conv",
+      "group": "lidar",
+      "short": {
+        "zh": "Livox Converter 1.0",
+        "en": "Livox Converter 1.0"
+      },
+      "title": {
+        "zh": "Livox Converter 1.0（Mid-40 / Mid-100）",
+        "en": "Livox Converter 1.0 (Mid-40 / Mid-100)"
+      },
+      "lead": {
+        "zh": "Converter 接 PPS 输出口的三根线；GPRMC 由上位机接收后经 SDK 转发给雷达。",
+        "en": "Wire the Converter to a PPS output port; the host receives GPRMC and forwards it to the LiDAR via the SDK."
+      },
+      "devices": [
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 1,
+          "title": {
+            "zh": "Livox Converter 1.0",
+            "en": "Livox Converter 1.0"
+          },
+          "sub": {
+            "zh": "Mid-40 / Mid-100 同步接口",
+            "en": "Mid-40 / Mid-100 sync port"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx",
+              "label": "UART_RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "1 Hz 秒脉冲，雷达以它的上升沿对齐整秒。",
+            "en": "1 Hz pulse; the LiDAR aligns its second boundary to its rising edge."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "tx"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx"
+          },
+          "kind": "uart",
+          "net": "uart",
+          "dir": "out",
+          "label": {
+            "zh": "GPRMC",
+            "en": "GPRMC"
+          },
+          "note": {
+            "zh": "TTL 串口时间报文（GPRMC），在秒脉冲之后发送。",
+            "en": "TTL serial time sentence (GPRMC), sent right after the pulse."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "PC 需要接收 GPRMC 报文，再按 Livox 官方文档配置 SDK 把时间转发给 LiDAR。",
+          "en": "The PC receives the GPRMC sentence and forwards time to the LiDAR as configured in the Livox documentation."
+        },
+        {
+          "zh": "PPS 输出口模拟 GPS：1 Hz 秒脉冲 + TTL 串口时间报文。",
+          "en": "A PPS output emulates a GPS: 1 Hz pulse plus TTL serial time."
+        },
+        {
+          "zh": "官方配置说明链接见《传感器接线图鉴》的 Livox Converter 1.0 小节。",
+          "en": "The official setup link lives in the Livox Converter 1.0 section of the Sensor Wiring Guide."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：pps_enable = true；V4-2026：use_pps = true",
+        "en": "V4-2027: pps_enable = true; V4-2026: use_pps = true"
+      },
+      "verify": {
+        "zh": "雷达软件显示 GPS Sync，时间与上位机 UTC 一致。",
+        "en": "The LiDAR tool shows GPS Sync with the same UTC as the host."
+      }
+    },
+    {
+      "id": "robosense",
+      "group": "lidar",
+      "short": {
+        "zh": "速腾雷达",
+        "en": "RoboSense"
+      },
+      "title": {
+        "zh": "速腾雷达：TTL 经 RS-232 转换后接雷达",
+        "en": "RoboSense LiDAR: TTL → RS-232 level shift"
+      },
+      "lead": {
+        "zh": "速腾雷达不接受 TTL 串口同步，PPS_OUT / TX / GND 先经过 TTL→RS-232 转换模块，再接雷达。",
+        "en": "RoboSense LiDARs do not accept TTL serial sync: route PPS_OUT / TX / GND through a TTL→RS-232 converter first."
+      },
+      "devices": [
+        {
+          "id": "conv",
+          "type": "converter",
+          "stage": 1,
+          "title": {
+            "zh": "RS-232 电平转换",
+            "en": "RS-232 level shifter"
+          },
+          "sub": {
+            "zh": "电平转换",
+            "en": "Level shifter"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "tx",
+              "label": "TXD (TTL)",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "pps2",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "right"
+            },
+            {
+              "id": "gnd2",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "right"
+            },
+            {
+              "id": "tx2",
+              "label": "TXD (RS-232)",
+              "kind": "uart",
+              "row": 2,
+              "side": "right"
+            }
+          ]
+        },
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 2,
+          "alignTo": "conv",
+          "title": {
+            "zh": "速腾雷达",
+            "en": "RoboSense LiDAR"
+          },
+          "sub": {
+            "zh": "RS-232 同步口",
+            "en": "RS-232 sync port"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx",
+              "label": "RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "conv",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "TTL 秒脉冲进入转换模块。",
+            "en": "TTL pulse into the converter."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "conv",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "公共地。",
+            "en": "Common ground."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsout1",
+            "pin": "tx"
+          },
+          "to": {
+            "dev": "conv",
+            "pin": "tx"
+          },
+          "kind": "uart",
+          "net": "uart",
+          "dir": "out",
+          "label": {
+            "zh": "TX",
+            "en": "TX"
+          },
+          "note": {
+            "zh": "TTL 串口时间报文进入转换模块。",
+            "en": "TTL serial time enters the converter."
+          }
+        },
+        {
+          "from": {
+            "dev": "conv",
+            "pin": "pps2"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS",
+            "en": "PPS"
+          },
+          "note": {
+            "zh": "转换后的 RS-232 秒脉冲接雷达。",
+            "en": "Level-shifted pulse to the LiDAR."
+          }
+        },
+        {
+          "from": {
+            "dev": "conv",
+            "pin": "gnd2"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "转换模块与雷达共地。",
+            "en": "Converter and LiDAR share ground."
+          }
+        },
+        {
+          "from": {
+            "dev": "conv",
+            "pin": "tx2"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx"
+          },
+          "kind": "uart",
+          "net": "uart",
+          "dir": "out",
+          "label": {
+            "zh": "TX",
+            "en": "TX"
+          },
+          "note": {
+            "zh": "转换后的 RS-232 时间报文接雷达 RX。",
+            "en": "Level-shifted serial time to LiDAR RX."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "TTL 电平不能直连 RS-232；必须经过电平转换模块。",
+          "en": "TTL must not be wired directly to RS-232; use a level converter."
+        },
+        {
+          "zh": "转换模块 TTL 侧接同步板 PPS 输出口，RS-232 侧接雷达同步口。",
+          "en": "Connect the converter's TTL side to the board PPS output and its RS-232 side to the LiDAR sync port."
+        },
+        {
+          "zh": "同步验证：雷达网页的 GPS Data 一栏有数据即为正常。",
+          "en": "Verification: the GPS Data field on the LiDAR web page shows data."
+        },
+        {
+          "zh": "通用接线参考见《传感器接线图鉴》速腾雷达小节的外链。",
+          "en": "See the external reference linked in the RoboSense section of the Sensor Wiring Guide."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：pps_enable = true；V4-2026：use_pps = true",
+        "en": "V4-2027: pps_enable = true; V4-2026: use_pps = true"
+      },
+      "verify": {
+        "zh": "雷达网页的 GPS Data 一栏有数据。",
+        "en": "The GPS Data field on the LiDAR web page shows data."
+      }
+    },
+    {
+      "id": "gps",
+      "group": "gps",
+      "short": {
+        "zh": "GPS / GNSS",
+        "en": "GPS / GNSS"
+      },
+      "title": {
+        "zh": "GPS / GNSS（PPS 输入）",
+        "en": "GPS / GNSS (PPS input)"
+      },
+      "lead": {
+        "zh": "GPS 模块的 1PPS 接 PPS_IN，TX 接板卡 RX，再共地；可用板卡 5V / 3V3 给模块供电。",
+        "en": "Wire the module's 1PPS to PPS_IN, its TX to the board RX and share ground; 5V / 3V3 can power the module."
+      },
+      "devices": [
+        {
+          "id": "gps",
+          "type": "gps",
+          "stage": 1,
+          "title": {
+            "zh": "GPS / GNSS 模块",
+            "en": "GPS / GNSS module"
+          },
+          "sub": {
+            "zh": "NMEA0183 · 3.3 V 电平",
+            "en": "NMEA0183 · 3.3 V levels"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "tx",
+              "label": "TX",
+              "kind": "uart",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "vcc",
+              "label": "VCC",
+              "kind": "p5",
+              "row": 3,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "ppsin",
+            "pin": "pps_in"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "gps_pps",
+          "dir": "in",
+          "label": {
+            "zh": "PPS_IN",
+            "en": "PPS_IN"
+          },
+          "note": {
+            "zh": "GPS 模块的 1 Hz 秒脉冲输入到板卡。",
+            "en": "The GPS 1 Hz pulse goes into the board."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsin",
+            "pin": "rx"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "tx"
+          },
+          "kind": "uart",
+          "net": "gps_rx",
+          "dir": "in",
+          "label": {
+            "zh": "RX",
+            "en": "RX"
+          },
+          "note": {
+            "zh": "板卡 RX 接收 GPS 原始报文（NMEA0183，3.3 V TTL）。",
+            "en": "Board RX receives raw NMEA sentences (3.3 V TTL)."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsin",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "电源与信号共用的参考地。",
+            "en": "Common reference ground."
+          }
+        },
+        {
+          "from": {
+            "port": "ppsin",
+            "pin": "v5"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "vcc"
+          },
+          "kind": "p5",
+          "net": "gps_5v",
+          "dir": "out",
+          "optional": true,
+          "label": {
+            "zh": "5 V",
+            "en": "5 V"
+          },
+          "note": {
+            "zh": "模块为 3.3 V 供电时可改接 3V3 引脚；两路输出功率都很小。",
+            "en": "Use the 3V3 pin for 3.3 V modules; both outputs are low power."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "目前仅支持 NMEA0183 协议，串口电平 3.3 V。",
+          "en": "Only NMEA0183 is supported; serial levels are 3.3 V."
+        },
+        {
+          "zh": "3V3（< 0.3 W）与 5V（< 1 W）输出功率小，只适合 GPS 模块这类低功耗外设。",
+          "en": "3V3 (< 0.3 W) and 5V (< 1 W) are low-power rails, fine for a GPS module only."
+        },
+        {
+          "zh": "TX 是预留脚，不需要接。",
+          "en": "TX is reserved and stays unconnected."
+        },
+        {
+          "zh": "接好后 PPS_LED2 以 1 Hz 闪烁；固件里打开 GPS 使能才会读取。",
+          "en": "Once wired, PPS_LED2 blinks at 1 Hz; enable GPS in the firmware to read it."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：gps_enable = true；V4-2026：use_gps = true（GPS 串口 115200）",
+        "en": "V4-2027: gps_enable = true; V4-2026: use_gps = true (GPS UART 115200)"
+      },
+      "verify": {
+        "zh": "PPS_LED2 以 1 Hz 闪烁，且能看到 GNGGA / GPRMC 帧。",
+        "en": "PPS_LED2 blinks at 1 Hz and GNGGA / GPRMC frames appear."
+      }
+    },
+    {
+      "id": "imu",
+      "group": "imu",
+      "short": {
+        "zh": "外接 IMU",
+        "en": "External IMU"
+      },
+      "title": {
+        "zh": "外接触发 IMU（第 5 路 PWM）",
+        "en": "External trigger IMU (5th PWM)"
+      },
+      "lead": {
+        "zh": "板卡第 5 路 PWM 触发外接 IMU：触发线接 IMU 触发输入，GND 共地。",
+        "en": "Use the 5th PWM channel to trigger an external IMU: trigger line to its trigger input, GND shared."
+      },
+      "devices": [
+        {
+          "id": "imu",
+          "type": "imu",
+          "stage": 1,
+          "title": {
+            "zh": "外接 IMU",
+            "en": "External IMU"
+          },
+          "sub": {
+            "zh": "脉冲触发采样",
+            "en": "Pulse-triggered sampling"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "imu2",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "imu",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "同步板 GND 接 IMU GND。",
+            "en": "Board GND to IMU GND."
+          }
+        },
+        {
+          "from": {
+            "port": "imu2",
+            "pin": "trig"
+          },
+          "to": {
+            "dev": "imu",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "imu2_trig",
+          "dir": "out",
+          "label": {
+            "zh": "TRIGGER",
+            "en": "TRIGGER"
+          },
+          "note": {
+            "zh": "同步板触发线接 IMU 触发线；IMU 每收到一个脉冲采集一帧并发给上位机。",
+            "en": "Board trigger to IMU trigger; each pulse makes the IMU take one frame and report it."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "IMU 每收到一个触发脉冲采集一帧，并立即把这一帧发给上位机；板卡记录每个上升沿的时刻。",
+          "en": "Each pulse makes the IMU capture one frame and report it; the board timestamps every rising edge."
+        },
+        {
+          "zh": "验证时把频率设为低频（如 1 Hz）：IMU 输出帧率应等于设定频率，且数据符合其通信协议。",
+          "en": "Verify at a low rate (e.g. 1 Hz): the IMU output rate should equal the configured rate and match its protocol."
+        },
+        {
+          "zh": "第 5 路 PWM 与相机口同规格，只是常用来接外接 IMU。",
+          "en": "The 5th PWM channel is identical to the camera ports; it is normally used for an external IMU."
+        }
+      ],
+      "config": {
+        "zh": "V4-2027：hz_imu_2 = 200，duty_imu_2 = 50%；V4-2026：hz_imu_2 = 200，imu2_ms = 2.5",
+        "en": "V4-2027: hz_imu_2 = 200, duty_imu_2 = 50%; V4-2026: hz_imu_2 = 200, imu2_ms = 2.5"
+      },
+      "verify": {
+        "zh": "IMU 反馈帧率 = 设定频率，时间戳与触发时刻对应。",
+        "en": "The IMU feedback rate equals the configured rate and timestamps line up with the trigger."
+      }
+    }
+  ],
+  "pinoutGroups": [
+    {
+      "id": "pwm",
+      "title": {
+        "zh": "PWM 触发输出 × 5",
+        "en": "PWM trigger outputs × 5"
+      },
+      "desc": {
+        "zh": "每路独立配置频率与占空比，可接相机或外接触发 IMU；四针依次为 VIN_O、GND、3.3V_O、CAM_TRIGGER（IMU 2 的触发脚标为 TRIGGER）。",
+        "en": "Each channel has its own rate and duty cycle and can drive a camera or an external IMU; four pins: VIN_O, GND, 3.3V_O, CAM_TRIGGER (IMU 2's trigger pin is labelled TRIGGER)."
+      },
+      "ports": [
+        "cam1",
+        "cam2",
+        "cam3",
+        "cam4",
+        "imu2"
+      ]
+    },
+    {
+      "id": "ppsout",
+      "title": {
+        "zh": "PPS 授时输出 × 2",
+        "en": "PPS timing outputs × 2"
+      },
+      "desc": {
+        "zh": "每秒输出 1 Hz 秒脉冲 + TTL 串口时间信息，模拟 GPS 给雷达或工业 IMU 授时。",
+        "en": "Emulates a GPS for LiDARs and industrial IMUs: 1 Hz pulse plus TTL serial time-of-day."
+      },
+      "ports": [
+        "ppsout1",
+        "ppsout2"
+      ]
+    },
+    {
+      "id": "ppsin",
+      "title": {
+        "zh": "GPS / PPS 输入 × 1",
+        "en": "GPS / PPS input × 1"
+      },
+      "desc": {
+        "zh": "接 GNSS 接收机的 1PPS 与串口，支持 NMEA0183（3.3 V 电平）。",
+        "en": "Takes 1PPS and serial from a GNSS receiver; NMEA0183 at 3.3 V levels."
+      },
+      "ports": [
+        "ppsin"
+      ]
+    },
+    {
+      "id": "power",
+      "title": {
+        "zh": "电源与上位机",
+        "en": "Power & host"
+      },
+      "desc": {
+        "zh": "12 V 宽压输入、USB Type-C 虚拟串口与百兆网口；网口和串口二选一。",
+        "en": "12 V wide input, USB Type-C virtual serial and 100 Mbps Ethernet; use one link at a time."
+      },
+      "ports": [
+        "pwr12",
+        "typec",
+        "eth"
+      ],
+      "perPort": true
+    }
+  ],
+  "rules": [
+    {
+      "title": {
+        "zh": "电平",
+        "en": "Voltage levels"
+      },
+      "body": {
+        "zh": "所有 IO 都工作在 3.3 V 逻辑电平，接入高压会直接烧毁芯片；接线前先断电核对。",
+        "en": "All I/O is 3.3 V logic; higher voltage destroys the chip. Power off before wiring."
+      }
+    },
+    {
+      "title": {
+        "zh": "供电能力",
+        "en": "Power budget"
+      },
+      "body": {
+        "zh": "3.3V_O < 0.3 W、5V < 1 W，只给低功耗外设供电；12 V 转发默认关闭，需短接背面电阻，由输入 12 V 直接转发。",
+        "en": "3.3V_O < 0.3 W and 5V < 1 W are for low-power devices only; 12 V passthrough is off by default and needs the back-side resistor shorted."
+      }
+    },
+    {
+      "title": {
+        "zh": "线束",
+        "en": "Cables"
+      },
+      "body": {
+        "zh": "线束颜色以实物为准：红色 VCC、黑色 GND；不确定的线先用万用表/导通档确认再上电。",
+        "en": "Trust the actual harness colours (red VCC, black GND); buzz out unknown wires before powering up."
+      }
+    },
+    {
+      "title": {
+        "zh": "网口与串口",
+        "en": "Ethernet vs serial"
+      },
+      "body": {
+        "zh": "接上网线并重新上电后网口才生效，同时串口功能被禁用，直到断电重启。",
+        "en": "Ethernet takes effect only after a power cycle; serial is disabled until the next power cycle."
+      }
+    },
+    {
+      "title": {
+        "zh": "RS-232 / RS-485",
+        "en": "RS-232 / RS-485"
+      },
+      "body": {
+        "zh": "只支持 RS-232/485 的雷达（如速腾）需要额外的 TTL 电平转换模块，不能把 TTL 直接接进去。",
+        "en": "LiDARs that only accept RS-232/485 (e.g. RoboSense) need a TTL level-shift module."
+      }
+    },
+    {
+      "title": {
+        "zh": "触发沿",
+        "en": "Trigger edge"
+      },
+      "body": {
+        "zh": "PWM 触发默认为上升沿有效；先接 GND 再接信号线，避免共地不良导致误触发。",
+        "en": "PWM triggering is rising-edge active; connect GND before the signal to avoid false triggers."
+      }
+    }
+  ],
+  "templateGroups": [
+    {
+      "id": "camera",
+      "name": {
+        "zh": "相机",
+        "en": "Cameras"
+      }
+    },
+    {
+      "id": "lidar",
+      "name": {
+        "zh": "雷达",
+        "en": "LiDARs"
+      }
+    },
+    {
+      "id": "gps",
+      "name": {
+        "zh": "GPS",
+        "en": "GPS"
+      }
+    },
+    {
+      "id": "imu",
+      "name": {
+        "zh": "IMU",
+        "en": "IMU"
+      }
+    },
+    {
+      "id": "system",
+      "name": {
+        "zh": "整机",
+        "en": "Host & power"
+      }
+    }
+  ],
+  "templates": [
+    {
+      "id": "usb-camera",
+      "scenario": "usb-camera",
+      "group": "camera",
+      "slot": "pwm",
+      "max": 4,
+      "label": {
+        "zh": "USB 相机",
+        "en": "USB camera"
+      }
+    },
+    {
+      "id": "gige-camera",
+      "scenario": "gige-camera",
+      "group": "camera",
+      "slot": "pwm",
+      "max": 4,
+      "label": {
+        "zh": "网口工业相机",
+        "en": "GigE camera"
+      }
+    },
+    {
+      "id": "realsense",
+      "scenario": "realsense",
+      "group": "camera",
+      "slot": "pwm",
+      "max": 4,
+      "label": {
+        "zh": "RealSense",
+        "en": "RealSense"
+      }
+    },
+    {
+      "id": "imu",
+      "scenario": "imu",
+      "group": "imu",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "外接 IMU",
+        "en": "External IMU"
+      }
+    },
+    {
+      "id": "mid360",
+      "scenario": "mid360",
+      "group": "lidar",
+      "slot": "pps",
+      "max": 2,
+      "label": {
+        "zh": "Mid360",
+        "en": "Mid360"
+      }
+    },
+    {
+      "id": "livox-hub",
+      "scenario": "livox-hub",
+      "group": "lidar",
+      "slot": "pps",
+      "max": 2,
+      "label": {
+        "zh": "Livox Hub",
+        "en": "Livox Hub"
+      }
+    },
+    {
+      "id": "livox-conv",
+      "scenario": "livox-conv",
+      "group": "lidar",
+      "slot": "pps",
+      "max": 2,
+      "label": {
+        "zh": "Livox Converter",
+        "en": "Livox Converter"
+      }
+    },
+    {
+      "id": "robosense",
+      "scenario": "robosense",
+      "group": "lidar",
+      "slot": "pps",
+      "max": 2,
+      "label": {
+        "zh": "速腾雷达",
+        "en": "RoboSense"
+      }
+    },
+    {
+      "id": "gps",
+      "scenario": "gps",
+      "group": "gps",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "GPS / GNSS",
+        "en": "GPS / GNSS"
+      }
+    },
+    {
+      "id": "power",
+      "scenario": "power",
+      "group": "system",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "电源 + 上位机",
+        "en": "PSU + host"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "vision",
+      "label": {
+        "zh": "视觉惯性",
+        "en": "Visual-inertial"
+      },
+      "items": [
+        {
+          "template": "usb-camera",
+          "count": 2
+        },
+        {
+          "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "lidar",
+      "label": {
+        "zh": "激光视觉",
+        "en": "LiDAR + cameras"
+      },
+      "items": [
+        {
+          "template": "usb-camera",
+          "count": 2
+        },
+        {
+          "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "mid360",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "label": {
+        "zh": "测绘 / 全配",
+        "en": "Survey / full rig"
+      },
+      "items": [
+        {
+          "template": "gige-camera",
+          "count": 2
+        },
+        {
+          "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "mid360",
+          "count": 1
+        },
+        {
+          "template": "gps",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

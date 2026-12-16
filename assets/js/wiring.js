@@ -1,0 +1,1320 @@
+/* ==========================================================================
+   InfiniteSenseLab — V4 接线图渲染器
+   - 数据：assets/data/wiring-v4.json（接口定义 / 设备模板 / 预设组合）
+   - 支持在同一个画布上放置多个设备（点设备面板或预设组合），设备可拖动
+   - 线缆使用 A* 正交最短路（避让板框与设备框），拖动时实时重排
+   - 主题走 CSS 变量，双语由 isl:lang 事件驱动重绘；无外部依赖
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var DATA_URL = "../../assets/data/wiring-v4.json";
+  var VB = { w: 1560, h: 860 };
+  var BOARD = { x: 460, y: 260, w: 520, h: 340, r: 24 };
+  var CONN_PIN_GAP = 15;
+  var CONN_ROW = 14;
+  var TOP_PWM = ["cam1", "cam2", "cam3", "cam4", "imu2"];
+  var TOP_CENTERS = [534, 621, 708, 795, 882];
+  var BOTTOM_PORTS = [
+    { id: "ppsout1", cx: 590 },
+    { id: "ppsout2", cx: 720 },
+    { id: "ppsin", cx: 880 }
+  ];
+  var RIGHT_PORTS = [
+    { id: "pwr12", y: BOARD.y + 50 },
+    { id: "typec", y: BOARD.y + 110 },
+    { id: "eth", y: BOARD.y + 150 }
+  ];
+
+  var DEV_HEADER = 48;
+  var DEV_ROW = 26;
+  var DEV_PAD = 10;
+  var DEV_W = 280;
+  var DRAG_EXCLUDE = {
+    x: BOARD.x - 44, y: BOARD.y - 40,
+    w: BOARD.w + 88, h: BOARD.h + 80
+  };
+  var SLOT_PORTS = {
+    pwm: ["cam1", "cam2", "cam3", "cam4"],
+    pps: ["ppsout1", "ppsout2"],
+    fixed: []
+  };
+
+  var ICONS = {
+    camera: '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.2 7l1.4-2.2h4.8L15.8 7"/>',
+    lidar: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',
+    gps: '<path d="M12 21V10"/><circle cx="12" cy="6.4" r="2.6"/><path d="M5.4 6.4a6.6 6.6 0 0 1 13.2 0"/><path d="M8.4 7.2a3.6 3.6 0 0 1 7.2 0"/>',
+    imu: '<rect x="7" y="7" width="10" height="10" rx="1.6"/><path d="M9.5 3v3.4M14.5 3v3.4M9.5 17.6V21M14.5 17.6V21M3 9.5h3.4M3 14.5h3.4M17.6 9.5H21M17.6 14.5H21"/>',
+    converter: '<path d="M3.5 8.2h16.5M16.5 4.6l3.5 3.6-3.5 3.6"/><path d="M20.5 15.8H4M7.5 12.2L4 15.8l3.5 3.6"/>',
+    host: '<rect x="3.5" y="4.5" width="17" height="11" rx="1.8"/><path d="M2 19h20M9 15.5v3.5M15 15.5v3.5"/>',
+    power: '<path d="M13 2.5L4.5 13.5H11l-.8 8L19.5 10.5H13l0-8Z"/>'
+  };
+
+  var data = null;
+  var locale = (document.documentElement.dataset.lang || "zh");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var state = {
+    flow: !reduceMotion,
+    labels: true,
+    hoverNet: null,
+    selectedNet: null,
+    instances: [],
+    seqCounters: {},
+    positions: {},
+    sc: null,
+    layout: null
+  };
+  var dragState = null;
+
+  function t(pair) {
+    if (pair == null) return "";
+    if (typeof pair === "string") return pair;
+    return pair[locale] != null ? pair[locale] : (pair.zh != null ? pair.zh : pair.en || "");
+  }
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function portById(id) { return data.ports.filter(function (p) { return p.id === id; })[0]; }
+  function pinOf(obj, pinId) { return obj.pins.filter(function (p) { return p.id === pinId; })[0]; }
+  function devOf(sc, id) { return sc.devices.filter(function (d) { return d.id === id; })[0]; }
+  function scenarioById(id) { return data.scenarios.filter(function (s) { return s.id === id; })[0]; }
+  function templateById(id) { return data.templates.filter(function (tp) { return tp.id === id; })[0]; }
+  function devHeight(dev) {
+    var maxRow = 0;
+    dev.pins.forEach(function (p) { maxRow = Math.max(maxRow, p.row || 0); });
+    return DEV_HEADER + (maxRow + 1) * DEV_ROW + DEV_PAD;
+  }
+  function rectsIntersect(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function clone(obj) {
+    var out = {};
+    Object.keys(obj).forEach(function (k) { out[k] = obj[k]; });
+    return out;
+  }
+
+  /* -------------------------------------------------------- template model */
+  function scenarioPorts(sc) {
+    var seen = {}, out = [];
+    sc.links.forEach(function (l) {
+      ["from", "to"].forEach(function (k) {
+        var ep = l[k];
+        if (ep && ep.port && !seen[ep.port]) { seen[ep.port] = true; out.push(ep.port); }
+      });
+    });
+    return out;
+  }
+
+  function slotPorts(tpl) {
+    if (tpl.slot === "pwm" || tpl.slot === "pps") return SLOT_PORTS[tpl.slot];
+    return scenarioPorts(scenarioById(tpl.scenario));
+  }
+
+  function usedPortsFor(instances) {
+    var used = {};
+    instances.forEach(function (inst) {
+      var tpl = templateById(inst.templateId);
+      if (!tpl) return;
+      scenarioPorts(scenarioById(tpl.scenario)).forEach(function (p) {
+        used[inst.portMap[p] || p] = true;
+      });
+    });
+    return used;
+  }
+
+  function templateAvailability(tpl) {
+    var used = usedPortsFor(state.instances);
+    if (tpl.slot === "pwm" || tpl.slot === "pps") {
+      var free = slotPorts(tpl).filter(function (p) { return !used[p]; });
+      return { free: free.length, port: free[0] || null };
+    }
+    var req = slotPorts(tpl);
+    var ok = req.every(function (p) { return !used[p]; });
+    return { free: ok ? 1 : 0, port: ok ? req[0] || null : null };
+  }
+
+  function addInstanceInternal(templateId) {
+    var tpl = templateById(templateId);
+    if (!tpl) return null;
+    var count = state.instances.filter(function (i) { return i.templateId === templateId; }).length;
+    if (count >= tpl.max) return null;
+    var av = templateAvailability(tpl);
+    if (!av.free) return null;
+    var seq = (state.seqCounters[templateId] || 0) + 1;
+    state.seqCounters[templateId] = seq;
+    var uid = templateId + "#" + seq;
+    var src = scenarioById(tpl.scenario);
+    var req = scenarioPorts(src);
+    var portMap = {};
+    if (tpl.slot === "pwm" || tpl.slot === "pps") {
+      var groupPorts = slotPorts(tpl);
+      req.forEach(function (p) {
+        if (groupPorts.indexOf(p) >= 0) portMap[p] = av.port;
+      });
+    } else {
+      req.forEach(function (p) { portMap[p] = p; });
+    }
+    var inst = { uid: uid, templateId: templateId, seq: seq, portMap: portMap };
+    state.instances.push(inst);
+    return inst;
+  }
+
+  function removeLastInstance(templateId) {
+    for (var i = state.instances.length - 1; i >= 0; i--) {
+      if (state.instances[i].templateId === templateId) {
+        var inst = state.instances.splice(i, 1)[0];
+        var tpl = templateById(templateId);
+        var src = scenarioById(tpl.scenario);
+        src.devices.forEach(function (d) { delete state.positions[inst.uid + ":" + d.id]; });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function buildCanvasScenario() {
+    var devices = [], links = [], notes = [], seenNotes = {}, usedTpl = {};
+    state.instances.forEach(function (inst) {
+      var tpl = templateById(inst.templateId);
+      var src = scenarioById(tpl.scenario);
+      var idMap = {};
+      src.devices.forEach(function (d) {
+        var nid = inst.uid + ":" + d.id;
+        idMap[d.id] = nid;
+        var copy = clone(d);
+        copy.id = nid;
+        copy._uid = inst.uid;
+        if (tpl.max > 1) {
+          copy.title = {
+            zh: (d.title.zh || d.title) + " " + inst.seq,
+            en: (d.title.en || d.title) + " " + inst.seq
+          };
+        }
+        devices.push(copy);
+      });
+      function mapEp(ep) {
+        var c = clone(ep);
+        if (c.port) c.port = inst.portMap[c.port] || c.port;
+        if (c.dev) c.dev = idMap[c.dev] || c.dev;
+        return c;
+      }
+      src.links.forEach(function (link) {
+        var copy = clone(link);
+        copy.from = mapEp(link.from);
+        copy.to = mapEp(link.to);
+        copy.net = inst.uid + ":" + link.net;
+        links.push(copy);
+      });
+      if (!usedTpl[inst.templateId]) {
+        usedTpl[inst.templateId] = true;
+        (src.notes || []).forEach(function (note) {
+          var key = note.zh || note;
+          if (!seenNotes[key]) { seenNotes[key] = true; notes.push(note); }
+        });
+      }
+    });
+    return {
+      id: "canvas",
+      title: { zh: "多设备接线画布", en: "Multi-device wiring canvas" },
+      lead: { zh: "", en: "" },
+      devices: devices,
+      links: links,
+      notes: notes
+    };
+  }
+
+  /* ------------------------------------------------------------------ layout */
+  function buildPortGeom() {
+    var geom = {};
+    function horizontalPort(id, cx, side) {
+      var port = portById(id);
+      if (!port) return;
+      var n = port.pins.length;
+      var w = n * CONN_PIN_GAP + 16;
+      var h = 28;
+      var y = side === "top" ? BOARD.y + 10 : BOARD.y + BOARD.h - 38;
+      var pinY = y + 14;
+      var startX = cx - (n - 1) * CONN_PIN_GAP / 2;
+      geom[id] = {
+        id: id, port: port, side: side,
+        x: cx - w / 2, y: y, w: w, h: h,
+        pins: port.pins.map(function (pin, idx) {
+          return { id: pin.id, pin: pin, x: startX + idx * CONN_PIN_GAP, y: pinY };
+        }),
+        nameX: cx,
+        nameY: side === "top" ? y + h + 14 : y - 8,
+        nameAnchor: "middle"
+      };
+    }
+    TOP_PWM.forEach(function (id, i) { horizontalPort(id, TOP_CENTERS[i], "top"); });
+    BOTTOM_PORTS.forEach(function (bp) { horizontalPort(bp.id, bp.cx, "bottom"); });
+    RIGHT_PORTS.forEach(function (rp) {
+      var port = portById(rp.id);
+      if (!port) return;
+      var n = port.pins.length;
+      var w = 28;
+      var h = n * CONN_ROW + 12;
+      var x = BOARD.x + BOARD.w - 38;
+      geom[rp.id] = {
+        id: rp.id, port: port, side: "right",
+        x: x, y: rp.y, w: w, h: h,
+        pins: port.pins.map(function (pin, idx) {
+          return { id: pin.id, pin: pin, x: x + 14, y: rp.y + 13 + idx * CONN_ROW };
+        }),
+        nameX: BOARD.x + BOARD.w - 8,
+        nameY: rp.y - 6,
+        nameAnchor: "end"
+      };
+    });
+    return geom;
+  }
+
+  function findFreeSpot(w, h, placed, pref) {
+    function ok(x, y) {
+      x = Math.round(x); y = Math.round(y);
+      if (x < 8 || y < 8 || x + w > VB.w - 8 || y + h > VB.h - 8) return null;
+      var r = { x: x, y: y, w: w, h: h };
+      if (rectsIntersect(r, DRAG_EXCLUDE)) return null;
+      for (var i = 0; i < placed.length; i++) {
+        var p = placed[i];
+        if (rectsIntersect(r, { x: p.x - 36, y: p.y - 36, w: p.w + 72, h: p.h + 72 })) return null;
+      }
+      return r;
+    }
+    function scanH(y) {
+      if (y < 8) return null;
+      for (var x = 16; x <= VB.w - w - 16; x += 12) {
+        var r = ok(x, y);
+        if (r) return r;
+      }
+      return null;
+    }
+    function scanV(x, y0) {
+      for (var y = (y0 || 16); y <= VB.h - h - 16; y += 12) {
+        var r = ok(x, y);
+        if (r) return r;
+      }
+      return null;
+    }
+    var order = [];
+    if (pref === "top" || pref === "bottom" || pref === "right" || pref === "left") order.push(pref);
+    ["right", "left", "bottom", "top"].forEach(function (r) { if (order.indexOf(r) < 0) order.push(r); });
+    for (var i = 0; i < order.length; i++) {
+      var res = null;
+      if (order[i] === "right") res = scanV(BOARD.x + BOARD.w + 96, BOARD.y);
+      else if (order[i] === "left") res = scanV(BOARD.x - 96 - w, 16);
+      else if (order[i] === "bottom") res = scanH(BOARD.y + BOARD.h + 70);
+      else if (order[i] === "top") res = scanH(BOARD.y - 70 - h);
+      if (res) return res;
+    }
+    return { x: 8, y: 8 };
+  }
+
+  function computeLayout(sc) {
+    var geom = buildPortGeom();
+    var boardPins = {};
+    var activePorts = {};
+    sc.links.forEach(function (l) {
+      if (l.from.port) activePorts[l.from.port] = true;
+      if (l.to.port) activePorts[l.to.port] = true;
+    });
+    Object.keys(geom).forEach(function (id) {
+      geom[id].pins.forEach(function (pin, idx) {
+        boardPins["b:" + id + "." + pin.id] = {
+          key: "b:" + id + "." + pin.id, x: pin.x, y: pin.y,
+          side: geom[id].side, portId: id, pinIndex: idx
+        };
+      });
+    });
+
+    // 设备默认放在它接入的板边一侧（顶边器件放板卡上方，底边器件放下方，右侧器件放右边）
+    var devPref = {};
+    sc.links.forEach(function (l) {
+      var portEp = l.from.port ? l.from : (l.to.port ? l.to : null);
+      var devEp = l.from.dev ? l.from : (l.to.dev ? l.to : null);
+      if (portEp && devEp) {
+        var side = geom[portEp.port] ? geom[portEp.port].side : null;
+        if (side && !devPref[devEp.dev]) devPref[devEp.dev] = side;
+      }
+    });
+    // 二级设备继承上一级的默认方位
+    var changed = true;
+    while (changed) {
+      changed = false;
+      sc.links.forEach(function (l) {
+        if (l.from.dev && l.to.dev) {
+          if (devPref[l.from.dev] && !devPref[l.to.dev]) { devPref[l.to.dev] = devPref[l.from.dev]; changed = true; }
+          if (devPref[l.to.dev] && !devPref[l.from.dev]) { devPref[l.from.dev] = devPref[l.to.dev]; changed = true; }
+        }
+      });
+    }
+
+    var devs = {};
+    var placedRects = [];
+    sc.devices.forEach(function (dev) {
+      var w = DEV_W, h = devHeight(dev);
+      var pos = state.positions[dev.id];
+      if (!pos) {
+        pos = findFreeSpot(w, h, placedRects, devPref[dev.id]);
+        state.positions[dev.id] = pos;
+      }
+      devs[dev.id] = { id: dev.id, dev: dev, x: pos.x, y: pos.y, w: w, h: h };
+      placedRects.push(devs[dev.id]);
+    });
+
+    var boardCenterX = BOARD.x + BOARD.w / 2;
+    var devSides = {};
+    Object.keys(devs).forEach(function (id) {
+      var hasSplit = devs[id].dev.pins.some(function (p) { return p.side === "right"; });
+      if (!hasSplit) {
+        devSides[id] = (devs[id].x + devs[id].w / 2 < boardCenterX) ? "right" : "left";
+      }
+    });
+
+    var devPins = {};
+    Object.keys(devs).forEach(function (id) {
+      var dr = devs[id];
+      dr.dev.pins.forEach(function (pin) {
+        var side = devSides[id] || pin.side || "left";
+        var py = dr.y + DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
+        devPins["d:" + id + "." + pin.id] = {
+          key: "d:" + id + "." + pin.id,
+          x: side === "left" ? dr.x : dr.x + dr.w,
+          y: py,
+          side: side,
+          devId: id
+        };
+      });
+    });
+
+    function resolve(ep) {
+      if (ep.port) return boardPins["b:" + ep.port + "." + ep.pin];
+      return devPins["d:" + ep.dev + "." + ep.pin];
+    }
+
+    var pinNets = {};
+    var links = sc.links.map(function (link, index) {
+      var a = resolve(link.from);
+      var b = resolve(link.to);
+      [a.key, b.key].forEach(function (key) {
+        if (!pinNets[key]) pinNets[key] = [];
+        if (pinNets[key].indexOf(link.net) === -1) pinNets[key].push(link.net);
+      });
+      return { link: link, index: index, a: a, b: b };
+    });
+
+    return { geom: geom, devs: devs, devSides: devSides, links: links, pinNets: pinNets, activePorts: activePorts };
+  }
+
+  /* --------------------------------------------------------------- geometry */
+  function simplifyPoints(points) {
+    var out = [];
+    points.forEach(function (p) {
+      var last = out[out.length - 1];
+      if (!last || Math.abs(last.x - p.x) > 0.05 || Math.abs(last.y - p.y) > 0.05) out.push({ x: p.x, y: p.y });
+    });
+    if (out.length < 3) return out;
+    var res = [out[0]];
+    for (var i = 1; i < out.length - 1; i++) {
+      var prev = res[res.length - 1], cur = out[i], next = out[i + 1];
+      var colX = Math.abs(prev.x - cur.x) < 0.05 && Math.abs(cur.x - next.x) < 0.05;
+      var colY = Math.abs(prev.y - cur.y) < 0.05 && Math.abs(cur.y - next.y) < 0.05;
+      if (!colX && !colY) res.push(cur);
+    }
+    res.push(out[out.length - 1]);
+    return res;
+  }
+
+  function roundedPath(points, radius) {
+    var pts = simplifyPoints(points);
+    if (pts.length < 2) return "";
+    var d = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      var v1x = p1.x - p0.x, v1y = p1.y - p0.y;
+      var v2x = p2.x - p1.x, v2y = p2.y - p1.y;
+      var l1 = Math.sqrt(v1x * v1x + v1y * v1y);
+      var l2 = Math.sqrt(v2x * v2x + v2y * v2y);
+      if (l1 < 1 || l2 < 1) { d += " L" + p1.x.toFixed(1) + "," + p1.y.toFixed(1); continue; }
+      var rr = Math.min(radius, l1 / 2, l2 / 2);
+      var ax = p1.x - v1x / l1 * rr, ay = p1.y - v1y / l1 * rr;
+      var bx = p1.x + v2x / l2 * rr, by = p1.y + v2y / l2 * rr;
+      d += " L" + ax.toFixed(1) + "," + ay.toFixed(1) + " Q" + p1.x.toFixed(1) + "," + p1.y.toFixed(1) + " " + bx.toFixed(1) + "," + by.toFixed(1);
+    }
+    var last = pts[pts.length - 1];
+    d += " L" + last.x.toFixed(1) + "," + last.y.toFixed(1);
+    return d;
+  }
+
+  function escapePoint(pin, side, dist) {
+    if (side === "left") return { x: pin.x - dist, y: pin.y };
+    if (side === "right") return { x: pin.x + dist, y: pin.y };
+    if (side === "top") return { x: pin.x, y: pin.y - dist };
+    return { x: pin.x, y: pin.y + dist };
+  }
+
+  function endpointEscape(pin, ep) {
+    if (ep.key.charAt(0) === "b") {
+      if (ep.side === "top") return { x: pin.x, y: BOARD.y - 16 };
+      if (ep.side === "bottom") return { x: pin.x, y: BOARD.y + BOARD.h + 16 };
+      if (ep.side === "right") return { x: BOARD.x + BOARD.w + 16, y: pin.y };
+      if (ep.side === "left") return { x: BOARD.x - 16, y: pin.y };
+    }
+    return escapePoint(pin, ep.side, 14);
+  }
+
+  function buildObstacles(layout) {
+    var obs = [{ x: BOARD.x - 10, y: BOARD.y - 10, w: BOARD.w + 20, h: BOARD.h + 20 }];
+    Object.keys(layout.devs).forEach(function (id) {
+      var r = layout.devs[id];
+      obs.push({ x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 });
+    });
+    return obs;
+  }
+
+  function segmentBlocked(x1, y1, x2, y2, obstacles) {
+    var eps = 0.05;
+    for (var i = 0; i < obstacles.length; i++) {
+      var o = obstacles[i];
+      if (Math.abs(y1 - y2) < eps) {
+        if (y1 > o.y + eps && y1 < o.y + o.h - eps &&
+            Math.max(x1, x2) > o.x + eps && Math.min(x1, x2) < o.x + o.w - eps) return true;
+      } else {
+        if (x1 > o.x + eps && x1 < o.x + o.w - eps &&
+            Math.max(y1, y2) > o.y + eps && Math.min(y1, y2) < o.y + o.h - eps) return true;
+      }
+    }
+    return false;
+  }
+
+  function overlapPenalty(x1, y1, x2, y2, used) {
+    var eps = 0.5, total = 0;
+    for (var i = 0; i < used.length; i++) {
+      var s = used[i];
+      if (Math.abs(y1 - y2) < eps && Math.abs(s.y1 - s.y2) < eps && Math.abs(y1 - s.y1) < eps) {
+        var lo = Math.max(Math.min(x1, x2), Math.min(s.x1, s.x2));
+        var hi = Math.min(Math.max(x1, x2), Math.max(s.x1, s.x2));
+        if (hi > lo + eps) total += 50 + (hi - lo) * 4;
+      } else if (Math.abs(x1 - x2) < eps && Math.abs(s.x1 - s.x2) < eps && Math.abs(x1 - s.x1) < eps) {
+        var lo2 = Math.max(Math.min(y1, y2), Math.min(s.y1, s.y2));
+        var hi2 = Math.min(Math.max(y1, y2), Math.max(s.y1, s.y2));
+        if (hi2 > lo2 + eps) total += 50 + (hi2 - lo2) * 4;
+      }
+    }
+    return total;
+  }
+
+  function heapPush(heap, node, cost) {
+    heap.push({ node: node, cost: cost });
+    var i = heap.length - 1;
+    while (i > 0) {
+      var p = (i - 1) >> 1;
+      if (heap[p].cost <= heap[i].cost) break;
+      var tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp;
+      i = p;
+    }
+  }
+  function heapPop(heap) {
+    var top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      var i = 0;
+      for (;;) {
+        var l = i * 2 + 1, r = l + 1, sm = i;
+        if (l < heap.length && heap[l].cost < heap[sm].cost) sm = l;
+        if (r < heap.length && heap[r].cost < heap[sm].cost) sm = r;
+        if (sm === i) break;
+        var tmp = heap[sm]; heap[sm] = heap[i]; heap[i] = tmp;
+        i = sm;
+      }
+    }
+    return top;
+  }
+
+  function gridRoute(start, goal, obstacles, usedSegs) {
+    var xsSet = {}, ysSet = {};
+    function addX(v) { xsSet[Math.round(v * 100) / 100] = true; }
+    function addY(v) { ysSet[Math.round(v * 100) / 100] = true; }
+    addX(start.x); addX(goal.x); addY(start.y); addY(goal.y);
+    obstacles.forEach(function (o) {
+      addX(o.x); addX(o.x + o.w); addY(o.y); addY(o.y + o.h);
+    });
+    [14, 22, 30, 38, 46].forEach(function (off) {
+      addX(BOARD.x - off); addX(BOARD.x + BOARD.w + off);
+      addY(BOARD.y - off); addY(BOARD.y + BOARD.h + off);
+    });
+    addX(10); addX(VB.w - 10); addY(10); addY(VB.h - 10);
+    var X = Object.keys(xsSet).map(Number).sort(function (a, b) { return a - b; });
+    var Y = Object.keys(ysSet).map(Number).sort(function (a, b) { return a - b; });
+    function idx(arr, v) {
+      for (var i = 0; i < arr.length; i++) if (Math.abs(arr[i] - v) < 0.06) return i;
+      return -1;
+    }
+    var sx = idx(X, start.x), sy = idx(Y, start.y), gx = idx(X, goal.x), gy = idx(Y, goal.y);
+    if (sx < 0 || sy < 0 || gx < 0 || gy < 0) return null;
+    var nx = X.length, ny = Y.length;
+    var total = nx * ny * 3;
+    var dist = new Float64Array(total); dist.fill(Infinity);
+    var prev = new Int32Array(total); prev.fill(-1);
+    var dirs = new Int8Array(total); // 0 none, 1 H, 2 V
+    var heap = [];
+    var startId = ((sy * nx + sx) * 3);
+    dist[startId] = 0;
+    heapPush(heap, startId, 0);
+    var BEND = 20;
+    var goalIds = [((gy * nx + gx) * 3), ((gy * nx + gx) * 3) + 1, ((gy * nx + gx) * 3) + 2];
+    var found = -1;
+    while (heap.length) {
+      var top = heapPop(heap);
+      var id = top.node;
+      if (top.cost > dist[id] + 1e-6) continue;
+      for (var gi = 0; gi < 3; gi++) if (id === goalIds[gi]) { found = id; break; }
+      if (found >= 0) break;
+      var dir = id % 3;
+      var cell = (id - dir) / 3;
+      var xi = cell % nx, yi = (cell - xi) / nx;
+      var moves = [
+        { dx: -1, dy: 0, d: 1 }, { dx: 1, dy: 0, d: 1 },
+        { dx: 0, dy: -1, d: 2 }, { dx: 0, dy: 1, d: 2 }
+      ];
+      for (var m = 0; m < moves.length; m++) {
+        var mv = moves[m];
+        var nxi = xi + mv.dx, nyi = yi + mv.dy;
+        if (nxi < 0 || nxi >= nx || nyi < 0 || nyi >= ny) continue;
+        var x1 = X[xi], y1 = Y[yi], x2 = X[nxi], y2 = Y[nyi];
+        if (segmentBlocked(x1, y1, x2, y2, obstacles)) continue;
+        var len = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+        var cost = len + (dir !== 0 && dir !== mv.d ? BEND : 0) + overlapPenalty(x1, y1, x2, y2, usedSegs);
+        var nid = ((nyi * nx + nxi) * 3) + mv.d;
+        var nd = dist[id] + cost;
+        if (nd < dist[nid] - 1e-6) {
+          dist[nid] = nd;
+          prev[nid] = id;
+          heapPush(heap, nid, nd);
+        }
+      }
+    }
+    if (found < 0) return null;
+    var cells = [];
+    var cur = found;
+    while (cur >= 0) {
+      var cdir = cur % 3;
+      var ccell = (cur - cdir) / 3;
+      var cxi = ccell % nx, cyi = (ccell - cxi) / nx;
+      cells.push({ x: X[cxi], y: Y[cyi] });
+      cur = prev[cur];
+    }
+    cells.reverse();
+    return simplifyPoints(cells);
+  }
+
+  function routeLink(item, obstacles, usedSegs) {
+    var a = item.a, b = item.b;
+    var pinA = { x: a.x, y: a.y };
+    var pinB = { x: b.x, y: b.y };
+    var escA = endpointEscape(pinA, a);
+    var escB = endpointEscape(pinB, b);
+    var grid = gridRoute(escA, escB, obstacles, usedSegs);
+    var path;
+    if (grid && grid.length) {
+      path = [pinA];
+      grid.forEach(function (p) { path.push({ x: p.x, y: p.y }); });
+      path.push(pinB);
+    } else {
+      path = [pinA, { x: pinA.x, y: pinB.y }, pinB];
+    }
+    path = simplifyPoints(path);
+    for (var i = 0; i < path.length - 1; i++) {
+      usedSegs.push({ x1: path[i].x, y1: path[i].y, x2: path[i + 1].x, y2: path[i + 1].y });
+    }
+    return path;
+  }
+
+  function routeAllLinks(layout) {
+    var obstacles = buildObstacles(layout);
+    var usedSegs = [];
+    return layout.links.map(function (item) {
+      var path = routeLink(item, obstacles, usedSegs);
+      var drawPts = item.link.dir === "in" ? path.slice().reverse() : path;
+      var cands = [];
+      for (var i = path.length - 1; i > 0; i--) {
+        var p = path[i - 1], q = path[i];
+        if (Math.abs(q.y - p.y) < 0.5 && Math.abs(q.x - p.x) >= 20) {
+          var xa = Math.min(p.x, q.x), xb = Math.max(p.x, q.x);
+          var len = xb - xa;
+          var count = Math.max(0, Math.floor((len - 20) / 14));
+          var spots = [];
+          if (count === 0) spots.push((xa + xb) / 2);
+          else for (var k = 0; k <= count; k++) spots.push(xa + 10 + (len - 20) * (k / count));
+          spots.forEach(function (cx) {
+            cands.push({ x: cx, y: q.y - 8 });
+            cands.push({ x: cx, y: q.y + 16 });
+          });
+        } else if (Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) >= 30) {
+          var ya = Math.min(p.y, q.y), yb = Math.max(p.y, q.y);
+          var vlen = yb - ya;
+          var vcount = Math.max(0, Math.floor((vlen - 30) / 14));
+          var vspots = [];
+          if (vcount === 0) vspots.push((ya + yb) / 2);
+          else for (var k2 = 0; k2 <= vcount; k2++) vspots.push(ya + 16 + (vlen - 32) * (k2 / vcount));
+          vspots.forEach(function (cy) {
+            cands.push({ x: q.x, y: cy, vertical: true, side: "right" });
+            cands.push({ x: q.x, y: cy, vertical: true, side: "left" });
+          });
+        }
+      }
+      if (!cands.length) {
+        var mx = (item.a.x + item.b.x) / 2, my = (item.a.y + item.b.y) / 2;
+        cands.push({ x: mx, y: my - 8 });
+        cands.push({ x: mx, y: my + 16 });
+      }
+      return { d: roundedPath(drawPts, 10), candidates: cands };
+    });
+  }
+
+  function estimateLabelWidth(text) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += text.charCodeAt(i) > 255 ? 12 : 7.2;
+    return w + 4;
+  }
+
+  function overlapArea(a, b) {
+    var x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    var y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    return x * y;
+  }
+
+  function chooseLabelPos(candidates, text, layout, labelRects) {
+    var w = estimateLabelWidth(text);
+    var obstacles = [{ x: BOARD.x - 2, y: BOARD.y - 2, w: BOARD.w + 4, h: BOARD.h + 4 }];
+    Object.keys(layout.devs).forEach(function (id) {
+      var r = layout.devs[id];
+      obstacles.push({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 });
+    });
+    var best = null, bestRect = null, bestScore = Infinity;
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      var rect;
+      if (c.vertical) {
+        rect = { x: c.side === "right" ? c.x + 8 : c.x - w - 8, y: c.y - 7.5, w: w, h: 15 };
+      } else {
+        rect = { x: c.x - w / 2, y: c.y - 12, w: w, h: 15 };
+      }
+      var score = 0;
+      if (rect.x < 4 || rect.x + w > VB.w - 4 || rect.y < 4 || rect.y + 15 > VB.h - 4) score += 8000;
+      for (var j = 0; j < obstacles.length; j++) score += overlapArea(rect, obstacles[j]) * 10;
+      for (var k = 0; k < labelRects.length; k++) score += overlapArea(rect, labelRects[k]) * 10;
+      if (score === 0) {
+        labelRects.push({ x: rect.x - 4, y: rect.y - 2, w: rect.w + 8, h: rect.h + 4 });
+        return { x: rect.x + w / 2, y: rect.y + 12 };
+      }
+      if (score < bestScore) { bestScore = score; best = c; bestRect = rect; }
+    }
+    labelRects.push({ x: bestRect.x - 4, y: bestRect.y - 2, w: bestRect.w + 8, h: bestRect.h + 4 });
+    return { x: bestRect.x + w / 2, y: bestRect.y + 12 };
+  }
+
+  function icon(type) {
+    var inner = ICONS[type] || ICONS.camera;
+    return '<g class="wiring-icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</g>";
+  }
+
+  /* -------------------------------------------------------------------- SVG */
+  function renderConnector(port, gm, layout) {
+    var active = !!layout.activePorts[port.id];
+    var out = '<g class="conn conn--' + gm.side + (active ? " is-active" : "") + '" data-port="' + esc(port.id) + '">';
+    out += '<rect class="conn__body" x="' + gm.x + '" y="' + gm.y + '" width="' + gm.w + '" height="' + gm.h + '" rx="5"/>';
+    out += '<text class="conn__name" x="' + gm.nameX + '" y="' + gm.nameY + '" text-anchor="' + gm.nameAnchor + '">' + esc(t(port.name)) + "</text>";
+    gm.pins.forEach(function (pp) {
+      var nets = layout.pinNets[pp.key] || [];
+      var net = nets.length ? nets[0] : "";
+      out += '<g class="pin pin--' + pp.pin.kind + '" data-net="' + esc(net) + '">';
+      out += "<title>" + esc(pp.pin.label + " — " + t(pp.pin.desc)) + "</title>";
+      out += '<circle class="pin__hit" cx="' + pp.x + '" cy="' + pp.y + '" r="9"/>';
+      out += '<circle class="pin__dot" cx="' + pp.x + '" cy="' + pp.y + '" r="' + (active ? 3 : 2.2) + '"/>';
+      out += "</g>";
+    });
+    if (active) {
+      if (gm.side === "top") {
+        var yTop = gm.y + gm.h + 26;
+        gm.pins.forEach(function (pp) {
+          out += '<text class="conn__pinlabel mono" text-anchor="start" x="' + (pp.x - 5) + '" y="' + yTop
+            + '" transform="rotate(90 ' + (pp.x - 5) + ' ' + yTop + ')">' + esc(pp.pin.label) + "</text>";
+        });
+      } else if (gm.side === "bottom") {
+        var yBottom = gm.y - 26;
+        gm.pins.forEach(function (pp) {
+          out += '<text class="conn__pinlabel mono" text-anchor="start" x="' + (pp.x + 5) + '" y="' + yBottom
+            + '" transform="rotate(-90 ' + (pp.x + 5) + ' ' + yBottom + ')">' + esc(pp.pin.label) + "</text>";
+        });
+      } else {
+        gm.pins.forEach(function (pp) {
+          out += '<text class="conn__pinlabel conn__pinlabel--right mono" text-anchor="end" x="' + (pp.x - 15)
+            + '" y="' + (pp.y + 3.4) + '">' + esc(pp.pin.label) + "</text>";
+        });
+      }
+    }
+    out += '</g>';
+    return out;
+  }
+
+  function buildBoardSvg(layout) {
+    var out = '<g class="board-group">';
+    out += '<rect class="board" x="' + BOARD.x + '" y="' + BOARD.y + '" width="' + BOARD.w + '" height="' + BOARD.h + '" rx="' + BOARD.r + '"/>';
+    out += '<rect class="board__grid" x="' + BOARD.x + '" y="' + BOARD.y + '" width="' + BOARD.w + '" height="' + BOARD.h + '" rx="' + BOARD.r + '" fill="url(#pcb-dots)"/>';
+    out += '<rect class="board__inner" x="' + (BOARD.x + 8) + '" y="' + (BOARD.y + 8) + '" width="' + (BOARD.w - 16) + '" height="' + (BOARD.h - 16) + '" rx="' + (BOARD.r - 8) + '"/>';
+    [[BOARD.x + 16, BOARD.y + 16], [BOARD.x + BOARD.w - 16, BOARD.y + 16],
+     [BOARD.x + 16, BOARD.y + BOARD.h - 16], [BOARD.x + BOARD.w - 16, BOARD.y + BOARD.h - 16]].forEach(function (c) {
+      out += '<circle class="board__hole" cx="' + c[0] + '" cy="' + c[1] + '" r="5"/>';
+    });
+    out += '<text class="pcb__brand" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 2) + '" text-anchor="middle">SimpleSensorSync</text>';
+    out += '<text class="pcb__brand-sub mono" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 20) + '" text-anchor="middle">V4 · SYNC BOARD · 5 PWM / 2 PPS OUT / 1 PPS IN</text>';
+    Object.keys(layout.geom).forEach(function (id) {
+      out += renderConnector(layout.geom[id].port, layout.geom[id], layout);
+    });
+    out += '</g>';
+    return out;
+  }
+
+  function buildSvgInner(sc, layout) {
+    var kinds = {};
+    sc.links.forEach(function (l) { kinds[l.kind] = true; });
+    var defs = '<defs>';
+    Object.keys(kinds).forEach(function (kind) {
+      defs += '<marker id="wire-arrow-' + kind + '" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="6.4" markerHeight="6.4" orient="auto-start-reverse">'
+        + '<path d="M0.4,0.6 L7.6,4 L0.4,7.4 z" fill="var(--kw-' + kind + ')"/></marker>';
+    });
+    defs += '<pattern id="pcb-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="var(--w-trace)"/></pattern>';
+    defs += "</defs>";
+
+    var board = buildBoardSvg(layout);
+
+    var devices = '<g class="devices-group">';
+    Object.keys(layout.devs).forEach(function (did) {
+      var dr = layout.devs[did];
+      var dev = dr.dev;
+      var draggable = Object.prototype.hasOwnProperty.call(layout.devSides, did);
+      devices += '<g class="device device--' + esc(dev.type) + (draggable ? " is-draggable" : "") + '" data-device="' + esc(did) + '"'
+        + (draggable ? ' data-draggable="true"' : "") + '>';
+      devices += '<rect class="device__box" x="' + dr.x + '" y="' + dr.y + '" width="' + dr.w + '" height="' + dr.h + '" rx="12"/>';
+      devices += '<rect class="device__iconbox" x="' + (dr.x + 12) + '" y="' + (dr.y + 12) + '" width="30" height="30" rx="8"/>';
+      devices += '<g transform="translate(' + (dr.x + 17) + ',' + (dr.y + 17) + ') scale(0.83)" class="device__glyph">' + icon(dev.type) + "</g>";
+      devices += '<text class="device__title" x="' + (dr.x + 52) + '" y="' + (dr.y + 23) + '">' + esc(t(dev.title)) + "</text>";
+      devices += '<text class="device__sub" x="' + (dr.x + 52) + '" y="' + (dr.y + 39) + '">' + esc(t(dev.sub)) + "</text>";
+      dev.pins.forEach(function (pin) {
+        var side = layout.devSides[did] || pin.side || "left";
+        var key = "d:" + did + "." + pin.id;
+        var nets = layout.pinNets[key] || [];
+        var net = nets.length ? nets[0] : "";
+        var py = dr.y + DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
+        var x = side === "left" ? dr.x : dr.x + dr.w;
+        var textX = side === "left" ? dr.x + 14 : dr.x + dr.w - 14;
+        var anchor = side === "left" ? "start" : "end";
+        devices += '<g class="pin pin--' + pin.kind + '" data-net="' + esc(net) + '">';
+        devices += "<title>" + esc(pin.label) + "</title>";
+        devices += '<rect class="pin__row" x="' + (dr.x + 4) + '" y="' + (py - DEV_ROW / 2) + '" width="' + (dr.w - 8) + '" height="' + (DEV_ROW - 2) + '" rx="4"/>';
+        devices += '<rect class="pin__swatch" x="' + (side === "left" ? dr.x + 7 : dr.x + dr.w - 10) + '" y="' + (py - 5) + '" width="3.2" height="10" rx="1.6" fill="var(--kw-' + pin.kind + ')"/>';
+        devices += '<text class="pin__label mono" x="' + textX + '" y="' + (py + 3.6) + '" text-anchor="' + anchor + '">' + esc(pin.label) + "</text>";
+        devices += '<circle class="pin__dot" cx="' + x + '" cy="' + py + '" r="' + (net ? 3.6 : 2.4) + '"/>';
+        devices += "</g>";
+      });
+      devices += "</g>";
+    });
+    devices += "</g>";
+
+    var wires = '<g class="wires-group">';
+    var routes = routeAllLinks(layout);
+    var labelRects = [];
+    layout.links.forEach(function (item, idx) {
+      var link = item.link;
+      var geo = routes[idx];
+      var label = t(link.label);
+      var labelPos = chooseLabelPos(geo.candidates, label, layout, labelRects);
+      var marker = "wire-arrow-" + link.kind;
+      var startMarker = link.dir === "both" ? ' marker-start="url(#' + marker + ')"' : "";
+      var endMarker = (link.dir === "out" || link.dir === "in" || link.dir === "both") ? ' marker-end="url(#' + marker + ')"' : "";
+      wires += '<g class="wire wire--' + esc(link.kind) + (link.optional ? " is-optional" : "") + '" data-net="' + esc(link.net) + '" data-link="' + item.index + '">';
+      wires += "<title>" + esc(label + " — " + t(link.note)) + "</title>";
+      wires += '<path class="wire__hit" d="' + geo.d + '"/>';
+      wires += '<path class="wire__base" d="' + geo.d + '"' + startMarker + endMarker + "/>";
+      wires += '<path class="wire__flow" d="' + geo.d + '"/>';
+      wires += '<text class="wire__label" x="' + labelPos.x.toFixed(1) + '" y="' + labelPos.y.toFixed(1) + '">' + esc(label) + "</text>";
+      wires += "</g>";
+    });
+    wires += "</g>";
+
+    return defs + board + devices + wires;
+  }
+
+  function buildSvg(sc, layout) {
+    var aria = esc(t({ zh: "多设备接线画布", en: "Multi-device wiring canvas" }));
+    return '<svg id="wiringSvg" class="wiring-svg' + (state.flow ? " is-flowing" : "") + (state.labels ? "" : " is-labels-off")
+      + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VB.w + " " + VB.h
+      + '" role="img" aria-label="' + aria + '">' + buildSvgInner(sc, layout) + "</svg>";
+  }
+
+  /* ------------------------------------------------------------------- DOM */
+  function renderPalette() {
+    var host = document.getElementById("wiringPalette");
+    if (!host) return;
+    var html = "";
+    data.templateGroups.forEach(function (group) {
+      var tpls = data.templates.filter(function (tp) { return tp.group === group.id; });
+      if (!tpls.length) return;
+      html += '<div class="wiring-tabgroup"><span class="wiring-tabgroup__label">' + esc(t(group.name)) + "</span>";
+      tpls.forEach(function (tpl) {
+        var count = state.instances.filter(function (i) { return i.templateId === tpl.id; }).length;
+        var av = templateAvailability(tpl);
+        var canAdd = count < tpl.max && av.free > 0;
+        html += '<span class="wiring-pal-item' + (count ? " has-instance" : "") + '">';
+        html += '<button type="button" class="wiring-pal-add" data-add-template="' + esc(tpl.id) + '"'
+          + (canAdd ? "" : " disabled") + '>+ ' + esc(t(tpl.label)) + "</button>";
+        if (count > 0) {
+          html += '<span class="wiring-pal-count mono">' + count + "</span>";
+          html += '<button type="button" class="wiring-pal-remove" data-remove-template="' + esc(tpl.id) + '" aria-label="' + esc(t({ zh: "移除最后一个", en: "Remove last" })) + '">−</button>';
+        } else if (tpl.max > 1) {
+          html += '<span class="wiring-pal-max mono">×' + tpl.max + "</span>";
+        }
+        html += "</span>";
+      });
+      html += "</div>";
+    });
+    host.innerHTML = html;
+
+    Array.prototype.forEach.call(host.querySelectorAll("[data-add-template]"), function (btn) {
+      btn.addEventListener("click", function () {
+        if (addInstanceInternal(btn.getAttribute("data-add-template"))) configChanged();
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll("[data-remove-template]"), function (btn) {
+      btn.addEventListener("click", function () {
+        if (removeLastInstance(btn.getAttribute("data-remove-template"))) configChanged();
+      });
+    });
+
+    var presetHost = document.getElementById("wiringPresets");
+    if (presetHost) {
+      var ph = '<span class="wiring-tabgroup__label">' + esc(t({ zh: "预设组合", en: "Presets" })) + "</span>";
+      data.presets.forEach(function (p) {
+        ph += '<button type="button" class="wiring-preset" data-preset="' + esc(p.id) + '">' + esc(t(p.label)) + "</button>";
+      });
+      ph += '<button type="button" class="wiring-preset" data-preset="empty">' + esc(t({ zh: "清空", en: "Clear" })) + "</button>";
+      presetHost.innerHTML = ph;
+      Array.prototype.forEach.call(presetHost.querySelectorAll("[data-preset]"), function (btn) {
+        btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
+      });
+    }
+  }
+
+  function applyPreset(presetId) {
+    state.instances = [];
+    state.seqCounters = {};
+    state.positions = {};
+    state.hoverNet = null;
+    state.selectedNet = null;
+    state.layout = null;
+    dragState = null;
+    if (presetId !== "empty") {
+      var preset = data.presets.filter(function (p) { return p.id === presetId; })[0];
+      if (preset) {
+        preset.items.forEach(function (item) {
+          for (var i = 0; i < (item.count || 1); i++) addInstanceInternal(item.template);
+        });
+      }
+    }
+    state.sc = buildCanvasScenario();
+    renderPalette();
+    renderStage();
+    if (history.replaceState) {
+      var params = new URLSearchParams(location.search);
+      params.set("p", presetId);
+      history.replaceState(null, "", location.pathname + "?" + params.toString() + location.hash);
+    }
+  }
+
+  function configChanged() {
+    state.hoverNet = null;
+    state.selectedNet = null;
+    state.sc = buildCanvasScenario();
+    renderPalette();
+    renderStage();
+  }
+
+  function currentScenario() {
+    if (!state.sc) state.sc = buildCanvasScenario();
+    return state.sc;
+  }
+
+  function canvasSummary(sc) {
+    var counts = {}, order = [];
+    state.instances.forEach(function (inst) {
+      if (!counts[inst.templateId]) { counts[inst.templateId] = 0; order.push(inst.templateId); }
+      counts[inst.templateId]++;
+    });
+    if (!order.length) {
+      return t({ zh: "从上方设备面板添加设备，或点一个预设组合。", en: "Add devices from the palette above, or pick a preset." });
+    }
+    return order.map(function (id) {
+      var tpl = templateById(id);
+      return t(tpl.label) + (counts[id] > 1 ? " ×" + counts[id] : "");
+    }).join(" · ");
+  }
+
+  function renderStage() {
+    var sc = currentScenario();
+    var titleEl = document.getElementById("wiringTitle");
+    var leadEl = document.getElementById("wiringLead");
+    var canvasEl = document.getElementById("wiringCanvas");
+    if (titleEl) {
+      titleEl.textContent = t({ zh: "多设备接线画布", en: "Multi-device wiring canvas" })
+        + (sc.devices.length ? " · " + sc.devices.length + t({ zh: " 个设备", en: " devices" }) : "");
+    }
+    if (leadEl) leadEl.textContent = canvasSummary(sc);
+
+    var layout = computeLayout(sc);
+    state.layout = layout;
+    if (canvasEl) canvasEl.innerHTML = buildSvg(sc, layout);
+    bindSvgEvents();
+    renderNotes(sc);
+    renderTable(sc, layout);
+    syncToggles();
+    updateFocusUI();
+  }
+
+  function updateSvgOnly() {
+    var sc = currentScenario();
+    var svg = document.getElementById("wiringSvg");
+    if (!svg) { renderStage(); return; }
+    var layout = computeLayout(sc);
+    state.layout = layout;
+    svg.innerHTML = buildSvgInner(sc, layout);
+    bindSvgEvents();
+    updateFocusUI();
+    syncToggles();
+  }
+
+  function renderNotes(sc) {
+    var host = document.getElementById("wiringNotes");
+    if (!host) return;
+    if (!sc.notes || !sc.notes.length) { host.innerHTML = ""; return; }
+    var html = '<section class="wiring-notecard"><h3>' + esc(t({ zh: "接线要点", en: "Key points" })) + "</h3><ul>";
+    sc.notes.forEach(function (note) { html += "<li>" + esc(t(note)) + "</li>"; });
+    html += "</ul></section>";
+    host.innerHTML = html;
+  }
+
+  function endpointLabel(ep) {
+    var sc = currentScenario();
+    if (ep.port) {
+      var port = portById(ep.port);
+      var pin = pinOf(port, ep.pin);
+      return '<span class="wiring-ep"><b>' + esc(t(port.name)) + '</b><code class="mono">' + esc(pin.label) + "</code></span>";
+    }
+    var d = devOf(sc, ep.dev);
+    var dp = pinOf(d, ep.pin);
+    return '<span class="wiring-ep"><b>' + esc(t(d.title)) + '</b><code class="mono">' + esc(dp.label) + "</code></span>";
+  }
+
+  function renderTable(sc, layout) {
+    var host = document.getElementById("wiringTable");
+    if (!host) return;
+    var head = '<thead><tr>'
+      + "<th>" + esc(t({ zh: "色标", en: "Wire" })) + "</th>"
+      + "<th>" + esc(t({ zh: "信号", en: "Signal" })) + "</th>"
+      + "<th>" + esc(t({ zh: "端点 A", en: "Endpoint A" })) + "</th>"
+      + "<th>" + esc(t({ zh: "端点 B", en: "Endpoint B" })) + "</th>"
+      + "<th>" + esc(t({ zh: "方向", en: "Direction" })) + "</th>"
+      + "<th>" + esc(t({ zh: "说明", en: "Notes" })) + "</th>"
+      + "</tr></thead>";
+    var body = "<tbody>";
+    sc.links.forEach(function (link, i) {
+      var dir = link.dir === "out" ? "A → B" : link.dir === "in" ? "B → A" : link.dir === "both" ? "A ↔ B" : "—";
+      body += '<tr data-net="' + esc(link.net) + '" data-link="' + i + '">';
+      body += '<td><span class="kw-dot kw-' + esc(link.kind) + '"></span></td>';
+      body += '<td><span class="wiring-sig">' + esc(t(link.label)) + "</span>" + (link.optional ? ' <span class="wiring-opt">' + esc(t({ zh: "可选", en: "optional" })) + "</span>" : "") + "</td>";
+      body += "<td>" + endpointLabel(link.from) + "</td>";
+      body += "<td>" + endpointLabel(link.to) + "</td>";
+      body += '<td class="wiring-dir mono">' + dir + "</td>";
+      body += "<td>" + esc(t(link.note)) + "</td>";
+      body += "</tr>";
+    });
+    body += "</tbody>";
+    host.innerHTML = '<table class="wiring-table">' + head + body + "</table>";
+    Array.prototype.forEach.call(host.querySelectorAll("tbody tr"), function (tr) {
+      var net = tr.dataset.net;
+      tr.addEventListener("mouseenter", function () { state.hoverNet = net; updateFocusUI(); });
+      tr.addEventListener("mouseleave", function () { if (state.hoverNet === net) { state.hoverNet = null; updateFocusUI(); } });
+      tr.addEventListener("click", function () { toggleSelectedNet(net); });
+      tr.setAttribute("tabindex", "0");
+      tr.setAttribute("role", "button");
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSelectedNet(net); }
+      });
+    });
+  }
+
+  function bindSvgEvents() {
+    var svg = document.getElementById("wiringSvg");
+    if (!svg) return;
+    Array.prototype.forEach.call(svg.querySelectorAll(".wire, .pin"), function (node) {
+      var net = node.getAttribute("data-net");
+      if (!net) return;
+      node.addEventListener("mouseenter", function () { state.hoverNet = net; updateFocusUI(); });
+      node.addEventListener("mouseleave", function () {
+        if (state.hoverNet === net) { state.hoverNet = null; updateFocusUI(); }
+      });
+      if (node.classList.contains("wire")) {
+        node.addEventListener("click", function (e) {
+          e.stopPropagation();
+          toggleSelectedNet(net);
+        });
+      }
+    });
+  }
+
+  function toggleSelectedNet(net) {
+    state.selectedNet = state.selectedNet === net ? null : net;
+    updateFocusUI();
+  }
+
+  function updateFocusUI() {
+    var net = state.hoverNet || state.selectedNet;
+    var svg = document.getElementById("wiringSvg");
+    if (svg) {
+      svg.classList.toggle("is-focus", !!net);
+      Array.prototype.forEach.call(svg.querySelectorAll(".wire, .pin"), function (node) {
+        node.classList.toggle("is-hot", !!net && node.getAttribute("data-net") === net);
+      });
+    }
+    var rows = document.querySelectorAll("#wiringTable tbody tr");
+    Array.prototype.forEach.call(rows, function (tr) {
+      var on = !!net && tr.dataset.net === net;
+      tr.classList.toggle("is-hot", on);
+      tr.classList.toggle("is-dim", !!net && !on);
+    });
+  }
+
+  function syncToggles() {
+    var svg = document.getElementById("wiringSvg");
+    if (svg) {
+      svg.classList.toggle("is-flowing", state.flow);
+      svg.classList.toggle("is-labels-off", !state.labels);
+    }
+    var flowBtn = document.querySelector("[data-wiring-flow]");
+    var labelBtn = document.querySelector("[data-wiring-labels]");
+    if (flowBtn) flowBtn.setAttribute("aria-pressed", state.flow ? "true" : "false");
+    if (labelBtn) labelBtn.setAttribute("aria-pressed", state.labels ? "true" : "false");
+  }
+
+  /* --------------------------------------------------------------- dragging */
+  function svgPoint(svg, e) {
+    var pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    var ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    var out = pt.matrixTransform(ctm.inverse());
+    return { x: out.x, y: out.y };
+  }
+
+  function clampDevicePos(x, y, w, h, selfId) {
+    function clamp(val, lo, hi) { return Math.min(Math.max(val, lo), hi); }
+    x = Math.round(clamp(x, 8, VB.w - w - 8));
+    y = Math.round(clamp(y, 8, VB.h - h - 8));
+    var rect = { x: x, y: y, w: w, h: h };
+    if (rectsIntersect(rect, DRAG_EXCLUDE)) return null;
+    if (state.layout) {
+      var ids = Object.keys(state.layout.devs);
+      for (var i = 0; i < ids.length; i++) {
+        if (ids[i] === selfId) continue;
+        var r = state.layout.devs[ids[i]];
+        if (rectsIntersect(rect, { x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 })) return null;
+      }
+    }
+    return { x: x, y: y };
+  }
+
+  function bindCanvasPointer() {
+    var canvasEl = document.getElementById("wiringCanvas");
+    if (!canvasEl) return;
+
+    canvasEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var svg = document.getElementById("wiringSvg");
+      if (!svg || !state.layout) return;
+      var target = e.target.closest ? e.target.closest(".device[data-draggable='true']") : null;
+      if (!target) return;
+      var did = target.getAttribute("data-device");
+      var dr = state.layout.devs[did];
+      if (!dr) return;
+      var p = svgPoint(svg, e);
+      dragState = {
+        pointerId: e.pointerId, devId: did, start: p,
+        origX: dr.x, origY: dr.y, w: dr.w, h: dr.h, moved: false, raf: 0
+      };
+      try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+      svg.classList.add("is-dragging");
+      e.preventDefault();
+    });
+
+    canvasEl.addEventListener("pointermove", function (e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      var svg = document.getElementById("wiringSvg");
+      if (!svg) return;
+      var p = svgPoint(svg, e);
+      var dx = p.x - dragState.start.x;
+      var dy = p.y - dragState.start.y;
+      if (!dragState.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+      dragState.moved = true;
+      var pos = clampDevicePos(dragState.origX + dx, dragState.origY + dy, dragState.w, dragState.h, dragState.devId);
+      if (!pos) return;
+      state.positions[dragState.devId] = pos;
+      if (!dragState.raf) {
+        dragState.raf = requestAnimationFrame(function () {
+          if (!dragState) return;
+          dragState.raf = 0;
+          updateSvgOnly();
+          var s2 = document.getElementById("wiringSvg");
+          if (s2) s2.classList.add("is-dragging");
+        });
+      }
+    });
+
+    function endDrag(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (dragState.raf) cancelAnimationFrame(dragState.raf);
+      dragState = null;
+      var svg = document.getElementById("wiringSvg");
+      if (svg) svg.classList.remove("is-dragging");
+    }
+    canvasEl.addEventListener("pointerup", endDrag);
+    canvasEl.addEventListener("pointercancel", endDrag);
+  }
+
+  /* ---------------------------------------------------- reference sections */
+  function renderPinouts() {
+    var host = document.getElementById("wiringPinouts");
+    if (!host) return;
+    var html = "";
+    data.pinoutGroups.forEach(function (group) {
+      var ports = group.ports.map(function (id) { return portById(id); }).filter(Boolean);
+      if (!ports.length) return;
+      if (group.perPort) {
+        ports.forEach(function (port) {
+          html += pinoutCard(t(port.name), port.type, t(group.desc), [port], false);
+        });
+      } else {
+        html += pinoutCard(t(group.title), ports[0].type + " × " + ports.length, t(group.desc), ports, true);
+      }
+    });
+    host.innerHTML = html;
+  }
+
+  function pinoutCard(title, meta, desc, ports, showChips) {
+    var main = ports[0];
+    var html = '<article class="pinout-card card">';
+    html += '<header class="pinout-card__head"><div><h3>' + esc(title) + '</h3>';
+    if (showChips && ports.length > 1) {
+      html += '<div class="pinout-card__chips">';
+      ports.forEach(function (p) { html += '<span class="pinout-chip mono">' + esc(t(p.name)) + "</span>"; });
+      html += "</div>";
+    }
+    html += '</div><span class="pinout-card__type mono">' + esc(meta) + "</span></header>";
+    html += '<p class="pinout-card__desc">' + esc(desc) + "</p>";
+    html += '<ul class="pinout-list">';
+    main.pins.forEach(function (pin) {
+      html += "<li>" + '<span class="pin-swatch kw-' + esc(pin.kind) + '"></span>'
+        + '<code class="pin-name mono">' + esc(pin.label) + "</code>"
+        + '<span class="pin-desc">' + esc(t(pin.desc)) + "</span></li>";
+    });
+    html += "</ul>";
+    if (showChips && ports.length > 1) {
+      html += '<p class="pinout-card__foot">' + esc(t({
+        zh: "以上引脚定义对 " + ports.length + " 个同类型接口一致；物理针脚顺序以板面丝印为准。",
+        en: "These pin definitions apply to all " + ports.length + " identical connectors; physical pin order follows the silkscreen."
+      })) + "</p>";
+    }
+    html += "</article>";
+    return html;
+  }
+
+  function renderRules() {
+    var host = document.getElementById("wiringRules");
+    if (!host) return;
+    host.innerHTML = data.rules.map(function (rule) {
+      return '<article class="rule-card card"><h3>' + esc(t(rule.title)) + "</h3><p>" + esc(t(rule.body)) + "</p></article>";
+    }).join("");
+  }
+
+  function renderAll() {
+    if (!data) return;
+    renderPalette();
+    renderStage();
+    renderPinouts();
+    renderRules();
+  }
+
+  function initialPreset() {
+    var params = new URLSearchParams(location.search);
+    var p = params.get("p");
+    if (p === "empty" || data.presets.some(function (x) { return x.id === p; })) return p;
+    return "vision";
+  }
+
+  function bindToolbar() {
+    var flowBtn = document.querySelector("[data-wiring-flow]");
+    var labelBtn = document.querySelector("[data-wiring-labels]");
+    if (flowBtn) flowBtn.addEventListener("click", function () { state.flow = !state.flow; syncToggles(); });
+    if (labelBtn) labelBtn.addEventListener("click", function () { state.labels = !state.labels; syncToggles(); });
+    var printBtn = document.querySelector("[data-wiring-print]");
+    if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+    var resetBtn = document.querySelector("[data-wiring-reset]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        state.positions = {};
+        state.hoverNet = null;
+        state.selectedNet = null;
+        renderStage();
+      });
+    }
+  }
+
+  function init() {
+    locale = document.documentElement.dataset.lang || "zh";
+    bindToolbar();
+    bindCanvasPointer();
+    fetch(DATA_URL, { cache: "no-cache" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        data = json;
+        applyPreset(initialPreset());
+      })
+      .catch(function (err) {
+        var host = document.getElementById("wiringCanvas");
+        if (host) {
+          host.innerHTML = '<p class="wiring-error">' + esc(t({
+            zh: "接线数据加载失败，请通过本地 HTTP 服务访问本页（见 README）。",
+            en: "Could not load the wiring data. Serve this page over HTTP (see README)."
+          })) + "</p>";
+        }
+        if (window.console && console.error) console.error("[wiring] load failed:", err);
+      });
+  }
+
+  document.addEventListener("isl:lang", function (e) {
+    locale = (e.detail && e.detail.lang) || document.documentElement.dataset.lang || "zh";
+    if (data) renderAll();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
