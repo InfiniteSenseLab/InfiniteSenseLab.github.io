@@ -1438,27 +1438,21 @@
     };
   }
 
-  // 在 (x, y) 附近 ±240 里找离它最近的空位（旋转、松手避让共用）
-  function localFreePos(x, y, w, h, selfId) {
-    var best = null, bestD = Infinity;
-    for (var dy = -240; dy <= 240; dy += 12) {
-      for (var dx = -240; dx <= 240; dx += 12) {
-        var d = Math.abs(dx) + Math.abs(dy);
-        if (d >= bestD) continue;
-        var p = clampDevicePos(x + dx, y + dy, w, h, selfId);
-        if (p) { best = p; bestD = d; }
-      }
-    }
-    return best;
-  }
-
-  // 旋转会换宽高：先以原中心为准落位，压到板框或别的设备时在附近找最近的空位
-  function nearestFreePos(x, y, w, h, selfId) {
+  // 以 (x, y) 为起点按曼哈顿距离一圈圈向外找最近的可放位置：默认 ±240（旋转用），
+  // 松手避让时传世界大小整幅扫，避免"右边站不下就退回原位"那种拖过去又弹回来的感觉
+  function nearestFreePos(x, y, w, h, selfId, maxR) {
     var direct = clampDevicePos(x, y, w, h, selfId);
     if (direct) return direct;
-    var best = localFreePos(x, y, w, h, selfId);
-    if (best) return best;
-    // 周围实在挤不下：退回整幅画布找空位（和首次落位用同一套）
+    maxR = maxR || 240;
+    for (var d = 12; d <= maxR; d += 12) {
+      for (var dx = -d; dx <= d; dx += 12) {
+        var ady = d - Math.abs(dx);
+        var p = clampDevicePos(x + dx, y - ady, w, h, selfId);
+        if (!p && ady) p = clampDevicePos(x + dx, y + ady, w, h, selfId);
+        if (p) return p;
+      }
+    }
+    // 整幅画布都扫过还没有：退回首次落位用同一套
     if (state.layout) {
       var rects = [];
       Object.keys(state.layout.devs).forEach(function (id) {
@@ -1476,13 +1470,13 @@
     };
   }
 
-  // 松开拖动时若压在板框或别的设备上：就近挪到最近的空位，附近挤不下就退回原位
+  // 松开拖动时若压在板框或别的设备上：就近挪到最近的空位（整幅画布找），实在没有才退回原位
   function settleDevice(devId, origX, origY) {
     var dr = state.layout && state.layout.devs[devId];
     var pos = state.positions[devId];
     if (!dr || !pos) return;
     var ok = clampDevicePos(pos.x, pos.y, dr.w, dr.h, devId);
-    state.positions[devId] = ok || localFreePos(pos.x, pos.y, dr.w, dr.h, devId) || { x: origX, y: origY };
+    state.positions[devId] = ok || nearestFreePos(pos.x, pos.y, dr.w, dr.h, devId, Math.max(VB.w, VB.h)) || { x: origX, y: origY };
     updateSvgOnly();
   }
 
@@ -1511,7 +1505,7 @@
     var w = rot % 2 ? dr.bh : dr.bw;
     var h = rot % 2 ? dr.bw : dr.bh;
     var cx = dr.x + dr.w / 2, cy = dr.y + dr.h / 2;
-    var pos = nearestFreePos(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h, id);
+    var pos = nearestFreePos(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h, id, Math.max(VB.w, VB.h));
     state.rot[id] = rot;
     state.positions[id] = pos;
     updateSvgOnly();
