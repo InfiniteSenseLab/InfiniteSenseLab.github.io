@@ -1430,10 +1430,16 @@
     return { x: x, y: y };
   }
 
-  // 旋转会换宽高：先以原中心为准落位，压到板框或别的设备时在附近找最近的空位
-  function nearestFreePos(x, y, w, h, selfId) {
-    var direct = clampDevicePos(x, y, w, h, selfId);
-    if (direct) return direct;
+  // 拖动中设备跟着指针走，只在世界边界内夹紧；压到板框 / 别的设备等松手时再处理
+  function clampDeviceFree(x, y, w, h) {
+    return {
+      x: Math.round(Math.min(Math.max(x, 8), VB.w - w - 8)),
+      y: Math.round(Math.min(Math.max(y, 8), VB.h - h - 8))
+    };
+  }
+
+  // 在 (x, y) 附近 ±240 里找离它最近的空位（旋转、松手避让共用）
+  function localFreePos(x, y, w, h, selfId) {
     var best = null, bestD = Infinity;
     for (var dy = -240; dy <= 240; dy += 12) {
       for (var dx = -240; dx <= 240; dx += 12) {
@@ -1443,6 +1449,14 @@
         if (p) { best = p; bestD = d; }
       }
     }
+    return best;
+  }
+
+  // 旋转会换宽高：先以原中心为准落位，压到板框或别的设备时在附近找最近的空位
+  function nearestFreePos(x, y, w, h, selfId) {
+    var direct = clampDevicePos(x, y, w, h, selfId);
+    if (direct) return direct;
+    var best = localFreePos(x, y, w, h, selfId);
     if (best) return best;
     // 周围实在挤不下：退回整幅画布找空位（和首次落位用同一套）
     if (state.layout) {
@@ -1460,6 +1474,16 @@
       x: Math.round(Math.min(Math.max(x, 8), VB.w - w - 8)),
       y: Math.round(Math.min(Math.max(y, 8), VB.h - h - 8))
     };
+  }
+
+  // 松开拖动时若压在板框或别的设备上：就近挪到最近的空位，附近挤不下就退回原位
+  function settleDevice(devId, origX, origY) {
+    var dr = state.layout && state.layout.devs[devId];
+    var pos = state.positions[devId];
+    if (!dr || !pos) return;
+    var ok = clampDevicePos(pos.x, pos.y, dr.w, dr.h, devId);
+    state.positions[devId] = ok || localFreePos(pos.x, pos.y, dr.w, dr.h, devId) || { x: origX, y: origY };
+    updateSvgOnly();
   }
 
   function setSelectedDev(id) {
@@ -1671,8 +1695,7 @@
       var dy = p.y - dragState.start.y;
       if (!dragState.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
       dragState.moved = true;
-      var pos = clampDevicePos(dragState.origX + dx, dragState.origY + dy, dragState.w, dragState.h, dragState.devId);
-      if (!pos) return;
+      var pos = clampDeviceFree(dragState.origX + dx, dragState.origY + dy, dragState.w, dragState.h);
       state.positions[dragState.devId] = pos;
       if (!dragState.raf) {
         dragState.raf = requestAnimationFrame(function () {
@@ -1719,8 +1742,11 @@
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
       if (dragState.raf) cancelAnimationFrame(dragState.raf);
+      var dropDev = dragState.devId, dropMoved = dragState.moved;
+      var dropOrigX = dragState.origX, dropOrigY = dragState.origY;
       dragState = null;
       if (svg) svg.classList.remove("is-dragging");
+      if (dropMoved) settleDevice(dropDev, dropOrigX, dropOrigY);
     }
     canvasEl.addEventListener("pointerup", endDrag);
     canvasEl.addEventListener("pointercancel", endDrag);
