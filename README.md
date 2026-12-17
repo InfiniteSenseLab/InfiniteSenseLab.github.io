@@ -16,22 +16,24 @@
 │   └── simplesensorsync-v5/          # SimpleSensorSync V5（下一代，敬请期待，占位页）
 │       ├── index.html                # V5 产品页（定位 + 发布状态）
 │       ├── docs.html                 # V5 文档占位
-│       └── studio.html               # V5 配置工具占位
+│       ├── studio.html               # V5 配置工具占位
+│       └── wiring.html               # V5 接线指导（与 V4 共用同一个渲染器）
 ├── assets/
 │   ├── css/
 │   │   ├── base.css                  # 设计令牌 + 通用组件（header/footer/按钮/卡片/动效）
 │   │   ├── home.css                  # 首页
 │   │   ├── product.css               # 产品介绍页
 │   │   ├── docs.css                  # 文档页
-│   │   ├── wiring.css                # V4 接线图页（.wiring-* + SVG 线色变量）
+│   │   ├── wiring.css                # 接线图页（V4 / V5 共用：.wiring-* + SVG 线色变量）
 │   │   ├── studio.css                # 配置工具页（.studio 作用域内覆盖，不污染站点样式）
 │   │   └── v5.css                    # V5 占位页专用（.v5-* / .soon），其余沿用 base + product
 │   ├── js/
 │   │   ├── site.js                   # 主题 / 语言 / 吸顶 / 滚动动效 / 示波器组件
 │   │   ├── docs.js                   # 文档渲染 / 搜索 / 目录 / 灯箱 / 路由
-│   │   └── wiring.js                 # V4 接线图 SVG 渲染器（悬停高亮 / 场景切换 / 双语）
+│   │   └── wiring.js                 # 接线图 SVG 渲染器（V4 / V5 共用：数据驱动，悬停高亮 / 场景切换 / 双语）
 │   ├── data/
 │   │   ├── wiring-v4.json            # V4 接线结构化数据（板端接口 / 场景 / 引脚定义 / 须知）
+│   │   ├── wiring-v5.json            # V5 接线结构化数据（同上 + 板框尺寸 / 端口布局 / 槽位 / 默认预设）
 │   │   └── docs/                     # 文档数据（由 tools/build_docs.py 生成）
 │   │       ├── index.json            # 导航（分组 + 文档元信息）
 │   │       ├── <slug>.<lang>.json    # 单篇文档片段（html + toc）
@@ -115,6 +117,26 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
 - 口径：物理针脚顺序图上不保证，页面写明「以板面丝印和原理图为准」；接口定义与
   《硬件系统架构》一致，场景来自《传感器接线图鉴》。两篇文档顶部都会导流到本页。
 - 改 `wiring.js` / `wiring.css` 时记得同时 bump `wiring.html` 里的 `?v=`。
+
+## V5 接线指导（同一个渲染器，换一份数据）
+
+`products/simplesensorsync-v5/wiring.html` 是 V5 的接线工作台，版式与交互和 V4 完全一致，
+**`wiring.js` / `wiring.css` 由 V4、V5 共用**，两者只是 `assets/data/wiring-v*.json` 不同：
+
+- 数据源由页面 `<body data-wiring-data="../../assets/data/wiring-v5.json">` 指定（缺省回落到 wiring-v4.json），
+  所以加产品线不需要复制渲染器。
+- 布局也进了 JSON：`board`（`w/h/r` 板框尺寸）、`layout`（`top/bottom/left/right` 四边端子的
+  `dx` / `dy` 偏移）、`slots`（共享槽位，如 `{"io": ["io1"…"io8"]}`）、`defaultPreset`（`?p=` 缺省值）。
+  左边界面的端口（`layout.left`）是 V5 新增的能力，V4 的左列仍按旧逻辑。
+- V5 数据：13 个板端接口（8 路 6 针 IO 通道 + GNSS 授时输入 + UART0/PPS 输出 + KF301 电源 / Type-C / 网口）、
+  10 个设备模板（3 类相机、Livox Mid360、RS-232 雷达、GPS、外接 IMU、通用 IO 触发、电源、上位机）、
+  3 个预设（视觉惯性 / 激光视觉 / 测绘）。IO 路的三个电平脚是同一个 GPIO 的三种电平输出，
+  所以 `usb-camera` 等模板的 `slot` 是 `io`（每台设备自动占一路 IO），触发线用的是该路的 `io_3v3` 脚。
+- V5 仍在开发：文案只承诺原理图层面的事实（引脚、GPIO 编号、电源链路），
+  固件行为 / 配置键 / 时间报文格式一律写「以 V5 正式文档为准」（场景里的 `config` 是占位句）。
+- 新增线色 `--kw-p18`（1.8 V）以及图例里的 3.3 V / 1.8 V 短线（`.kw-line--p33` / `.kw-line--p18`）。
+- `#wiringPinouts` / `#wiringRules` 在 `init()` 里首屏渲染（之前 `renderAll()` 只在切换语言时跑，
+  首屏那两块是空的 —— V4 同样受影响，已一并修好）。
 
 ## 文档表格自适应
 

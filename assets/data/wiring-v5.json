@@ -1,0 +1,2733 @@
+{
+  "schema": 1,
+  "hardware": {
+    "zh": "SimpleSensorSync V5",
+    "en": "SimpleSensorSync V5"
+  },
+  "versionNote": {
+    "zh": "V5 是新一代硬件：8 路可选 1.8 V / 3.3 V / 5 V 电平的 IO、1 路 GNSS 授时输入、1 路 UART0（TTL + RS-232）与 1 Hz PPS 输出。V5 还在开发中，本页按 V5 原理图整理，功能与规格以 V5 正式文档为准。",
+    "en": "V5 is new hardware: 8 IO channels with 1.8 V / 3.3 V / 5 V outputs, a GNSS timing input, one UART0 (TTL + RS-232) and a 1 Hz PPS output. V5 is still in development; this page follows the V5 schematic and the official V5 documentation is the last word."
+  },
+  "disclaimer": {
+    "zh": "网页接线图按信号功能排布，不表示接口的物理针脚顺序；实际接线以板面丝印和原理图为准。",
+    "en": "This web wiring diagram is arranged by signal function, not physical pin order; trust the board silkscreen and schematic."
+  },
+  "defaultPreset": "vision",
+  "board": {
+    "w": 620,
+    "h": 380,
+    "r": 24
+  },
+  "layout": {
+    "top": [
+      {
+        "id": "io1",
+        "dx": 90
+      },
+      {
+        "id": "io2",
+        "dx": 240
+      },
+      {
+        "id": "io3",
+        "dx": 390
+      },
+      {
+        "id": "io4",
+        "dx": 540
+      }
+    ],
+    "bottom": [
+      {
+        "id": "io5",
+        "dx": 90
+      },
+      {
+        "id": "io6",
+        "dx": 240
+      },
+      {
+        "id": "io7",
+        "dx": 390
+      },
+      {
+        "id": "io8",
+        "dx": 540
+      }
+    ],
+    "left": [
+      {
+        "id": "gnss",
+        "dy": 60
+      },
+      {
+        "id": "uart0",
+        "dy": 210
+      }
+    ],
+    "right": [
+      {
+        "id": "pwr",
+        "dy": 40
+      },
+      {
+        "id": "eth",
+        "dy": 150
+      },
+      {
+        "id": "typec",
+        "dy": 250
+      }
+    ]
+  },
+  "slots": {
+    "io": [
+      "io1",
+      "io2",
+      "io3",
+      "io4",
+      "io5",
+      "io6",
+      "io7",
+      "io8"
+    ]
+  },
+  "groups": [
+    {
+      "id": "board",
+      "name": {
+        "zh": "板卡",
+        "en": "Board"
+      }
+    },
+    {
+      "id": "io",
+      "name": {
+        "zh": "IO 通道",
+        "en": "IO channels"
+      }
+    },
+    {
+      "id": "timing",
+      "name": {
+        "zh": "授时与串口",
+        "en": "Timing & serial"
+      }
+    },
+    {
+      "id": "power",
+      "name": {
+        "zh": "电源与通信",
+        "en": "Power & comms"
+      }
+    }
+  ],
+  "ports": [
+    {
+      "id": "io1",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 1",
+        "en": "IO channel 1"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_1_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 1 路 IO（GPIO18）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 1 (GPIO18)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_1_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 1 路 IO（GPIO18）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 1 (GPIO18) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_1_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 1 路 IO（GPIO18）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 1 (GPIO18)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io2",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 2",
+        "en": "IO channel 2"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_2_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 2 路 IO（GPIO19）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 2 (GPIO19)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_2_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 2 路 IO（GPIO19）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 2 (GPIO19) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_2_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 2 路 IO（GPIO19）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 2 (GPIO19)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io3",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 3",
+        "en": "IO channel 3"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_3_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 3 路 IO（GPIO20）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 3 (GPIO20)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_3_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 3 路 IO（GPIO20）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 3 (GPIO20) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_3_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 3 路 IO（GPIO20）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 3 (GPIO20)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io4",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 4",
+        "en": "IO channel 4"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_4_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 4 路 IO（GPIO21）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 4 (GPIO21)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_4_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 4 路 IO（GPIO21）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 4 (GPIO21) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_4_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 4 路 IO（GPIO21）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 4 (GPIO21)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io5",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 5",
+        "en": "IO channel 5"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_5_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 5 路 IO（GPIO22）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 5 (GPIO22)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_5_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 5 路 IO（GPIO22）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 5 (GPIO22) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_5_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 5 路 IO（GPIO22）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 5 (GPIO22)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io6",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 6",
+        "en": "IO channel 6"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_6_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 6 路 IO（GPIO23）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 6 (GPIO23)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_6_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 6 路 IO（GPIO23）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 6 (GPIO23) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_6_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 6 路 IO（GPIO23）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 6 (GPIO23)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io7",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 7",
+        "en": "IO channel 7"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_7_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 7 路 IO（GPIO24）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 7 (GPIO24)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_7_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 7 路 IO（GPIO24）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 7 (GPIO24) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_7_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 7 路 IO（GPIO24）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 7 (GPIO24)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "io8",
+      "group": "io",
+      "name": {
+        "zh": "IO 通道 8",
+        "en": "IO channel 8"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "vin",
+          "label": "VIN_O",
+          "kind": "p12",
+          "desc": {
+            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+          }
+        },
+        {
+          "id": "io_1v8",
+          "label": "IO_8_1V8",
+          "kind": "p18",
+          "desc": {
+            "zh": "第 8 路 IO（GPIO25）的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 8 (GPIO25)."
+          }
+        },
+        {
+          "id": "io_3v3",
+          "label": "IO_8_3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "第 8 路 IO（GPIO25）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
+            "en": "3.3 V level of IO channel 8 (GPIO25) — the three levels are the same GPIO, use one at a time."
+          }
+        },
+        {
+          "id": "io_5v",
+          "label": "IO_8_5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "第 8 路 IO（GPIO25）的 5 V 电平输出。",
+            "en": "5 V level of IO channel 8 (GPIO25)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gnss",
+      "group": "timing",
+      "name": {
+        "zh": "GNSS / 授时输入",
+        "en": "GNSS / timing input"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "v5",
+          "label": "5V",
+          "kind": "p5",
+          "desc": {
+            "zh": "5 V 输出，给 GNSS 模块供电（小功率）。",
+            "en": "5 V output for a GNSS module (low power)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        },
+        {
+          "id": "v33",
+          "label": "3V3",
+          "kind": "p33",
+          "desc": {
+            "zh": "3.3 V 输出，3.3 V 供电的模块用这个脚。",
+            "en": "3.3 V output for 3.3 V modules."
+          }
+        },
+        {
+          "id": "utx",
+          "label": "U1_TX",
+          "kind": "uart",
+          "desc": {
+            "zh": "UART1 发送（GPIO4，3.3 V TTL）。",
+            "en": "UART1 TX (GPIO4, 3.3 V TTL)."
+          }
+        },
+        {
+          "id": "urx",
+          "label": "U1_RX",
+          "kind": "uart",
+          "desc": {
+            "zh": "UART1 接收（GPIO5，3.3 V TTL），接 GNSS 模块的 TX。",
+            "en": "UART1 RX (GPIO5, 3.3 V TTL), goes to the GNSS module TX."
+          }
+        },
+        {
+          "id": "pps",
+          "label": "RTK_PPS_IN",
+          "kind": "pps",
+          "desc": {
+            "zh": "秒脉冲输入（GPIO9），直接接 GNSS 模块的 1PPS。",
+            "en": "Pulse input (GPIO9), wire to the GNSS module's 1PPS."
+          }
+        }
+      ]
+    },
+    {
+      "id": "uart0",
+      "group": "timing",
+      "name": {
+        "zh": "UART0 串口与 PPS 输出",
+        "en": "UART0 serial & PPS output"
+      },
+      "type": "GH1.25 · 6-pin",
+      "pins": [
+        {
+          "id": "r232",
+          "label": "U0_RX_232",
+          "kind": "uart",
+          "desc": {
+            "zh": "RS-232 接收输入，经 SP3232 转成 3.3 V TTL 给 U0_RX。",
+            "en": "RS-232 receive input, converted by the SP3232 to 3.3 V TTL for U0_RX."
+          }
+        },
+        {
+          "id": "rx",
+          "label": "U0_RX",
+          "kind": "uart",
+          "desc": {
+            "zh": "UART0 接收（GPIO1，3.3 V TTL）。",
+            "en": "UART0 RX (GPIO1, 3.3 V TTL)."
+          }
+        },
+        {
+          "id": "t232",
+          "label": "U0_TX_232",
+          "kind": "uart",
+          "desc": {
+            "zh": "RS-232 发送输出，由 SP3232 从 U0_TX 转换而来。",
+            "en": "RS-232 transmit output, converted by the SP3232 from U0_TX."
+          }
+        },
+        {
+          "id": "tx",
+          "label": "U0_TX",
+          "kind": "uart",
+          "desc": {
+            "zh": "UART0 发送（GPIO0，3.3 V TTL）。",
+            "en": "UART0 TX (GPIO0, 3.3 V TTL)."
+          }
+        },
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "信号参考地。",
+            "en": "Signal ground."
+          }
+        },
+        {
+          "id": "pps",
+          "label": "PPS_OUT",
+          "kind": "pps",
+          "desc": {
+            "zh": "1 Hz 秒脉冲输出（GPIO8），可给雷达授时。",
+            "en": "1 Hz pulse output (GPIO8) for LiDAR time sync."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pwr",
+      "group": "power",
+      "name": {
+        "zh": "宽压电源输入",
+        "en": "Wide-range power input"
+      },
+      "type": "KF301 · 2-pin",
+      "pins": [
+        {
+          "id": "gnd",
+          "label": "GND",
+          "kind": "gnd",
+          "desc": {
+            "zh": "电源地，与板卡 GND 共地。",
+            "en": "Power ground, tied to board GND."
+          }
+        },
+        {
+          "id": "vin",
+          "label": "VIN",
+          "kind": "p12",
+          "desc": {
+            "zh": "4.5–28 V 直流输入；经 D6（SMF30CA）与 U19（SK34）保护后进 TPS54302 降到 5 V。",
+            "en": "4.5–28 V DC input; protected by D6 (SMF30CA) and U19 (SK34), then bucked to 5 V by a TPS54302."
+          }
+        }
+      ]
+    },
+    {
+      "id": "typec",
+      "group": "power",
+      "name": {
+        "zh": "USB Type-C",
+        "en": "USB Type-C"
+      },
+      "type": "USB Type-C",
+      "pins": [
+        {
+          "id": "usb",
+          "label": "USB",
+          "kind": "data",
+          "desc": {
+            "zh": "RP2350 原生 USB（USB_D+/D− 经 27 Ω 电阻），同时供电。",
+            "en": "RP2350 native USB (USB_D+/D− via 27 Ω resistors); also supplies power."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eth",
+      "group": "power",
+      "name": {
+        "zh": "以太网",
+        "en": "Ethernet"
+      },
+      "type": "RJ45",
+      "pins": [
+        {
+          "id": "rj45",
+          "label": "RJ45",
+          "kind": "data",
+          "desc": {
+            "zh": "W5500（SPI1）+ HR911105A 网络变压器，百兆；网口不供电。",
+            "en": "W5500 (SPI1) + HR911105A magnetics, 100 Mbps; Ethernet does not power the board."
+          }
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "power",
+      "group": "board",
+      "short": {
+        "zh": "宽压供电",
+        "en": "Wide-range power"
+      },
+      "title": {
+        "zh": "宽压供电（KF301 端子）",
+        "en": "Wide-range power (KF301 terminal)"
+      },
+      "lead": {
+        "zh": "板卡从 KF301 端子接 4.5–28 V 直流：经 SK34 防反接后降到 5 V、3.3 V 与 1.8 V；也可以只插 USB Type-C。",
+        "en": "Feed the KF301 terminal with 4.5–28 V DC and the board derives 5 V, 3.3 V and 1.8 V; USB Type-C alone works too."
+      },
+      "devices": [
+        {
+          "id": "psu",
+          "type": "power",
+          "stage": 1,
+          "title": {
+            "zh": "直流电源 / 电池",
+            "en": "PSU / battery"
+          },
+          "sub": {
+            "zh": "4.5–28 V 直流",
+            "en": "4.5–28 V DC"
+          },
+          "pins": [
+            {
+              "id": "vin",
+              "label": "VIN+",
+              "kind": "p12",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "pwr",
+            "pin": "vin"
+          },
+          "to": {
+            "dev": "psu",
+            "pin": "vin"
+          },
+          "kind": "p12",
+          "net": "vin",
+          "dir": "out",
+          "label": {
+            "zh": "VIN 4.5–28 V",
+            "en": "VIN 4.5–28 V"
+          },
+          "note": {
+            "zh": "KF301 端子：1 脚 GND、2 脚 VIN；经 D6（SMF30CA）TVS 与 U19（SK34）防反接。",
+            "en": "KF301 terminal: pin 1 GND, pin 2 VIN; protected by D6 (SMF30CA) TVS and U19 (SK34) reverse blocking."
+          }
+        },
+        {
+          "from": {
+            "port": "pwr",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "psu",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "电源地，与板卡 GND 共地。",
+            "en": "Supply ground, tied to board GND."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "VIN 4.5–28 V 宽压输入：TPS54302 降到 5 V，AMS1117-3.3 出 3V3，TPME6214 出 1V8。",
+          "en": "VIN takes 4.5–28 V: a TPS54302 makes 5 V, an AMS1117-3.3 makes 3V3 and a TPME6214 makes 1V8."
+        },
+        {
+          "zh": "只插 USB Type-C 也能供电：VBUS 经 U48（SK34）接到 5 V 总线；网口不供电。",
+          "en": "USB Type-C alone can power the board: VBUS reaches the 5 V bus through U48 (SK34); Ethernet never powers it."
+        },
+        {
+          "zh": "每个 IO 口的 VIN_O 经 R58（0 Ω）直连 VIN，跟着输入电压走，不是稳压输出。",
+          "en": "VIN_O on every IO port is tied to VIN through R58 (0 Ω) — it follows the input voltage and is not regulated."
+        },
+        {
+          "zh": "3V3 与 1V8 的输出电流有限，只适合低功耗外设。",
+          "en": "The 3V3 and 1V8 rails are low power; use them for small accessories only."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "上电后 3V3 指示灯（TX_LED1）常亮；插上 Type-C 后上位机应能枚举到设备。",
+        "en": "After power-up the 3V3 LED (TX_LED1) stays lit; over Type-C the host should enumerate the board."
+      }
+    },
+    {
+      "id": "host",
+      "group": "board",
+      "short": {
+        "zh": "主机 / 上位机",
+        "en": "Host PC"
+      },
+      "title": {
+        "zh": "主机（上位机）连接",
+        "en": "Host PC connections"
+      },
+      "lead": {
+        "zh": "上位机通过 Type-C（RP2350 原生 USB）或网口（W5500）连板卡，同时用 USB / 网口 / 串口接收相机、雷达、IMU 的数据。",
+        "en": "The host links to the board over USB Type-C (RP2350 native USB) or Ethernet (W5500), and takes camera / LiDAR / IMU data over its own USB, Ethernet or serial ports."
+      },
+      "devices": [
+        {
+          "id": "host",
+          "type": "host",
+          "stage": 1,
+          "title": {
+            "zh": "上位机（主机）",
+            "en": "Host PC"
+          },
+          "sub": {
+            "zh": "SDK / 采集记录 / 配置工具",
+            "en": "SDK / recording / config studio"
+          },
+          "pins": [
+            {
+              "id": "usb1",
+              "label": "USB 1",
+              "kind": "data",
+              "row": 0,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb2",
+              "label": "USB 2",
+              "kind": "data",
+              "row": 1,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb3",
+              "label": "USB 3",
+              "kind": "data",
+              "row": 2,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb4",
+              "label": "USB 4",
+              "kind": "data",
+              "row": 3,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "eth1",
+              "label": "网口 1",
+              "kind": "data",
+              "row": 4,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth2",
+              "label": "网口 2",
+              "kind": "data",
+              "row": 5,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth3",
+              "label": "网口 3",
+              "kind": "data",
+              "row": 6,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth4",
+              "label": "网口 4",
+              "kind": "data",
+              "row": 7,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "uart1",
+              "label": "串口",
+              "kind": "uart",
+              "row": 8,
+              "side": "left",
+              "pool": "uart"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "typec",
+            "pin": "usb"
+          },
+          "to": {
+            "dev": "host",
+            "pin": "usb1"
+          },
+          "kind": "data",
+          "net": "usb",
+          "dir": "both",
+          "label": {
+            "zh": "USB",
+            "en": "USB"
+          },
+          "note": {
+            "zh": "RP2350 原生 USB（USB_D+/D− 经 27 Ω 电阻），兼供电。下载与虚拟串口的行为以 V5 固件为准。",
+            "en": "RP2350 native USB (USB_D+/D− via 27 Ω resistors), also supplies power; flashing and virtual-serial behaviour follows V5 firmware."
+          }
+        },
+        {
+          "from": {
+            "port": "eth",
+            "pin": "rj45"
+          },
+          "to": {
+            "dev": "host",
+            "pin": "eth1"
+          },
+          "kind": "data",
+          "net": "eth",
+          "dir": "both",
+          "label": {
+            "zh": "Ethernet",
+            "en": "Ethernet"
+          },
+          "note": {
+            "zh": "W5500（SPI1）经 HR911105A 网络变压器，百兆。",
+            "en": "W5500 (SPI1) through HR911105A magnetics, 100 Mbps."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "Type-C 直连 RP2350 的 USB；网口是 W5500 + HR911105A；网口不供电，需要 VIN 或 Type-C 供电。",
+          "en": "Type-C goes straight to the RP2350 USB; Ethernet is W5500 + HR911105A and does not power the board — use VIN or Type-C."
+        },
+        {
+          "zh": "相机、雷达、IMU 的数据线接到上位机自己的 USB / 网口 / 串口，不经过同步板。",
+          "en": "Camera, LiDAR and IMU data cables go to the host's own USB / Ethernet / serial ports, never through the sync board."
+        },
+        {
+          "zh": "V5 是独立产品线：配置键、协议与工具链都不沿用 V4。",
+          "en": "V5 is a product line of its own: config keys, protocol and tooling are not carried over from V4."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "上位机能枚举到板卡（虚拟串口以 V5 固件为准）；网口连接后可在浏览器访问 V5 配置工具。",
+        "en": "The host enumerates the board (virtual serial depends on V5 firmware); with Ethernet up the V5 studio becomes reachable in a browser."
+      }
+    },
+    {
+      "id": "usb-camera",
+      "group": "camera",
+      "short": {
+        "zh": "带触发的 USB 相机",
+        "en": "Triggered USB camera"
+      },
+      "title": {
+        "zh": "带触发的 USB 相机",
+        "en": "Triggered USB camera"
+      },
+      "lead": {
+        "zh": "相机用 USB 自己供电，只要把触发和地两根线接到一路 IO 的 3.3 V 电平脚。",
+        "en": "The camera is powered over USB; only the trigger and ground wires go to the 3.3 V pin of one IO channel."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "USB 相机",
+            "en": "USB camera"
+          },
+          "sub": {
+            "zh": "外触发输入（上升沿）",
+            "en": "External trigger input (rising edge)"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "USB",
+              "kind": "data",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "io1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "io_3v3"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "io_trig",
+          "dir": "out",
+          "label": {
+            "zh": "3.3 V 触发",
+            "en": "3.3 V trigger"
+          },
+          "note": {
+            "zh": "接该路 IO 的 3.3 V 电平脚（IO_n_3V3）；相机设为外触发、上升沿。",
+            "en": "Use the 3.3 V pin (IO_n_3V3) of that IO channel; set the camera to external trigger, rising edge."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "同一路 IO 的 1.8 V / 3.3 V / 5 V 三个脚是同一个 GPIO 的输出，一次只接一个。",
+          "en": "The 1.8 V / 3.3 V / 5 V pins of one IO channel are the same GPIO — wire only one of them."
+        },
+        {
+          "zh": "只接 GND 与 3.3 V 电平脚即可；外设需要板卡供电时才用 VIN_O 或 3V3。",
+          "en": "GND plus the 3.3 V level pin is all it takes; use VIN_O or 3V3 only if the device needs board power."
+        },
+        {
+          "zh": "多相机时每台相机各占一路 IO（IO 1–8）。",
+          "en": "With several cameras each one takes its own IO channel (IO 1–8)."
+        },
+        {
+          "zh": "触发的频率与占空比按路独立配置，具体键名与能力以 V5 文档为准。",
+          "en": "Trigger rate and duty cycle are configured per channel; keys and capabilities follow the V5 documentation."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "相机软件里的采集帧率应等于设定频率。",
+        "en": "The frame rate reported by the camera tool equals the configured rate."
+      }
+    },
+    {
+      "id": "gige-camera",
+      "group": "camera",
+      "short": {
+        "zh": "带触发的网口相机",
+        "en": "Triggered GigE camera"
+      },
+      "title": {
+        "zh": "带触发的网口相机",
+        "en": "Triggered GigE camera"
+      },
+      "lead": {
+        "zh": "网口相机由网线或独立电源供电；触发接一路 IO 的 3.3 V 电平脚，需要板卡供电时可接该路 VIN_O。",
+        "en": "A GigE camera is powered over Ethernet or its own supply; the trigger goes to the 3.3 V pin of one IO channel and VIN_O can power it if needed."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "网口相机",
+            "en": "GigE camera"
+          },
+          "sub": {
+            "zh": "外触发输入（上升沿）",
+            "en": "External trigger input (rising edge)"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "pwr",
+              "label": "VIN",
+              "kind": "p12",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "io1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "io_3v3"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "io_trig",
+          "dir": "out",
+          "label": {
+            "zh": "3.3 V 触发",
+            "en": "3.3 V trigger"
+          },
+          "note": {
+            "zh": "接该路 IO 的 3.3 V 电平脚（IO_n_3V3）；相机设为外触发、上升沿。",
+            "en": "Use the 3.3 V pin (IO_n_3V3) of that IO channel; set the camera to external trigger, rising edge."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "vin"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "pwr"
+          },
+          "kind": "p12",
+          "net": "io_vin",
+          "dir": "out",
+          "label": {
+            "zh": "VIN_O",
+            "en": "VIN_O"
+          },
+          "note": {
+            "zh": "VIN_O 等于 VIN 输入电压（4.5–28 V），先确认相机供电范围。",
+            "en": "VIN_O equals the 4.5–28 V VIN input; check the camera's supply range first."
+          },
+          "optional": true
+        }
+      ],
+      "notes": [
+        {
+          "zh": "网口相机常由网线（PoE）或独立电源供电，VIN_O 只在需要板卡供电时才接。",
+          "en": "GigE cameras are usually powered over Ethernet (PoE) or by their own supply; VIN_O is only for board-powered setups."
+        },
+        {
+          "zh": "VIN_O 与 VIN 同压（经 R58 0 Ω），不是稳压输出，接之前先核对相机输入范围。",
+          "en": "VIN_O tracks VIN through R58 (0 Ω) and is not regulated — check the camera input range first."
+        },
+        {
+          "zh": "相机数据线（网口）直接接上位机，不经过同步板。",
+          "en": "The camera's Ethernet cable goes straight to the host, not through the sync board."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "相机软件里的采集帧率应等于设定频率。",
+        "en": "The frame rate reported by the camera tool equals the configured rate."
+      }
+    },
+    {
+      "id": "realsense",
+      "group": "camera",
+      "short": {
+        "zh": "RealSense（硬件同步）",
+        "en": "RealSense (hardware sync)"
+      },
+      "title": {
+        "zh": "RealSense（硬件同步输入）",
+        "en": "RealSense (hardware sync input)"
+      },
+      "lead": {
+        "zh": "RealSense 由 USB 供电，硬件同步输入接一路 IO 的 3.3 V 电平脚。",
+        "en": "RealSense is powered over USB; its hardware sync input goes to the 3.3 V pin of one IO channel."
+      },
+      "devices": [
+        {
+          "id": "cam",
+          "type": "camera",
+          "stage": 1,
+          "title": {
+            "zh": "RealSense",
+            "en": "RealSense"
+          },
+          "sub": {
+            "zh": "硬件同步输入",
+            "en": "Hardware sync input"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "SYNC",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "USB",
+              "kind": "data",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "io1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "io_3v3"
+          },
+          "to": {
+            "dev": "cam",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "io_trig",
+          "dir": "out",
+          "label": {
+            "zh": "3.3 V 触发",
+            "en": "3.3 V trigger"
+          },
+          "note": {
+            "zh": "接该路 IO 的 3.3 V 电平脚（IO_n_3V3）；在相机配置里把同步模式设为外触发。",
+            "en": "Use the 3.3 V pin (IO_n_3V3) of that IO channel; set the camera's sync mode to external trigger."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "RealSense 的同步输入是 3.3 V 电平，避免接 5 V 电平脚。",
+          "en": "RealSense sync inputs are 3.3 V — avoid the 5 V level pin."
+        },
+        {
+          "zh": "同一路 IO 的三种电平是同一个 GPIO，一次只接一种。",
+          "en": "The three levels of one IO channel share one GPIO; wire one of them only."
+        },
+        {
+          "zh": "同步针脚定义以所用型号的手册为准。",
+          "en": "Pin definitions depend on the model — check its datasheet."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "相机工具里应能看到外部触发/同步状态，帧率等于设定频率。",
+        "en": "The camera tool should report external trigger/sync with a frame rate equal to the configured rate."
+      }
+    },
+    {
+      "id": "mid360",
+      "group": "lidar",
+      "short": {
+        "zh": "Livox Mid360（PPS 授时）",
+        "en": "Livox Mid360 (PPS time)"
+      },
+      "title": {
+        "zh": "Livox Mid360（PPS 授时）",
+        "en": "Livox Mid360 (PPS time)"
+      },
+      "lead": {
+        "zh": "雷达接 UART0 口的三根线：PPS_OUT、GND 与 U0_TX（时间报文）。",
+        "en": "Wire the LiDAR to three lines of the UART0 port: PPS_OUT, GND and U0_TX (time sentence)."
+      },
+      "devices": [
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 1,
+          "title": {
+            "zh": "Livox Mid360",
+            "en": "Livox Mid360"
+          },
+          "sub": {
+            "zh": "PPS + 时间报文授时",
+            "en": "PPS + time sentence"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx",
+              "label": "UART_RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "1 Hz 秒脉冲（GPIO8），雷达以它的上升沿对齐整秒。",
+            "en": "1 Hz pulse (GPIO8); the LiDAR aligns its second boundary to its rising edge."
+          }
+        },
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "tx"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx"
+          },
+          "kind": "uart",
+          "net": "uart0_tx",
+          "dir": "out",
+          "label": {
+            "zh": "时间报文",
+            "en": "Time sentence"
+          },
+          "note": {
+            "zh": "U0_TX（GPIO0，3.3 V TTL）在秒脉冲之后发送时间报文；格式与波特率以 V5 固件文档为准。",
+            "en": "U0_TX (GPIO0, 3.3 V TTL) sends the time sentence right after the pulse; format and baud rate follow the V5 firmware docs."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "PPS_OUT（GPIO8）输出 1 Hz 秒脉冲，时间报文走同一端子的 U0_TX（TTL 电平）。",
+          "en": "PPS_OUT (GPIO8) emits a 1 Hz pulse; the time sentence leaves on U0_TX of the same connector (TTL level)."
+        },
+        {
+          "zh": "雷达要 TTL 时用 U0_TX；RS-232 电平的是 U0_TX_232，别接错。",
+          "en": "Use U0_TX for TTL devices; U0_TX_232 is the RS-232 level — do not mix them up."
+        },
+        {
+          "zh": "时间报文的内容（如 GPRMC）与波特率以 V5 正式文档为准。",
+          "en": "Time-sentence content (e.g. GPRMC) and baud rate follow the official V5 documentation."
+        },
+        {
+          "zh": "雷达点云网线接上位机；同步板网口只接上位机。",
+          "en": "The LiDAR point-cloud cable goes to the host; the board's Ethernet port is for the host only."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "雷达软件里显示 GPS/时间同步正常，且时间差在正常范围内。",
+        "en": "The LiDAR tool reports GPS/time sync with a sane time offset."
+      }
+    },
+    {
+      "id": "rs232-lidar",
+      "group": "lidar",
+      "short": {
+        "zh": "RS-232 激光雷达",
+        "en": "RS-232 LiDAR"
+      },
+      "title": {
+        "zh": "RS-232 激光雷达（PPS + RS-232）",
+        "en": "RS-232 LiDAR (PPS + RS-232)"
+      },
+      "lead": {
+        "zh": "只吃 RS-232 的雷达用 UART0 口的 RS-232 引脚：PPS_OUT、GND、U0_TX_232 / U0_RX_232。",
+        "en": "LiDARs that want RS-232 use the RS-232 pins of the UART0 port: PPS_OUT, GND, U0_TX_232 and U0_RX_232."
+      },
+      "devices": [
+        {
+          "id": "lidar",
+          "type": "lidar",
+          "stage": 1,
+          "title": {
+            "zh": "RS-232 激光雷达",
+            "en": "RS-232 LiDAR"
+          },
+          "sub": {
+            "zh": "PPS + RS-232 授时",
+            "en": "PPS + RS-232 time"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "rx232",
+              "label": "RS-232 RX",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "tx",
+              "label": "RS-232 TX",
+              "kind": "uart",
+              "row": 3,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 4,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "pps",
+          "dir": "out",
+          "label": {
+            "zh": "PPS_OUT",
+            "en": "PPS_OUT"
+          },
+          "note": {
+            "zh": "1 Hz 秒脉冲（GPIO8，3.3 V TTL），先确认雷达 PPS 输入的电平要求。",
+            "en": "1 Hz pulse (GPIO8, 3.3 V TTL); check the LiDAR's PPS input level first."
+          }
+        },
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "t232"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "rx232"
+          },
+          "kind": "uart",
+          "net": "uart0_232_tx",
+          "dir": "out",
+          "label": {
+            "zh": "RS-232 TX",
+            "en": "RS-232 TX"
+          },
+          "note": {
+            "zh": "U0_TX_232 由 SP3232 从 U0_TX 转换而来，接雷达的 RS-232 接收。",
+            "en": "U0_TX_232 is converted from U0_TX by the SP3232; wire it to the LiDAR's RS-232 receive."
+          }
+        },
+        {
+          "from": {
+            "port": "uart0",
+            "pin": "r232"
+          },
+          "to": {
+            "dev": "lidar",
+            "pin": "tx"
+          },
+          "kind": "uart",
+          "net": "uart0_232_rx",
+          "dir": "in",
+          "label": {
+            "zh": "RS-232 RX",
+            "en": "RS-232 RX"
+          },
+          "note": {
+            "zh": "U0_RX_232 经 SP3232 进 U0_RX，接收雷达发出的数据。",
+            "en": "U0_RX_232 goes through the SP3232 to U0_RX and receives the LiDAR's output."
+          },
+          "optional": true
+        }
+      ],
+      "notes": [
+        {
+          "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232，经 SP3232）两套电平，按设备选一套。",
+          "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232 via the SP3232) — pick the one your device needs."
+        },
+        {
+          "zh": "不要把 TTL 脚（U0_TX）直接接到 RS-232 设备上。",
+          "en": "Never wire the TTL pin (U0_TX) straight into an RS-232 device."
+        },
+        {
+          "zh": "PPS_OUT 仍是 3.3 V TTL；雷达要求 RS-232 电平的 PPS 时需要外接转换。",
+          "en": "PPS_OUT stays 3.3 V TTL; add a converter if the LiDAR wants an RS-232 pulse."
+        },
+        {
+          "zh": "雷达点云网线接上位机；同步板网口只接上位机。",
+          "en": "The LiDAR point cloud goes to the host; the board's Ethernet port is for the host only."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "雷达软件里显示 GPS/时间同步正常。",
+        "en": "The LiDAR tool reports GPS/time sync."
+      }
+    },
+    {
+      "id": "gps",
+      "group": "gps",
+      "short": {
+        "zh": "GPS / GNSS（PPS 输入）",
+        "en": "GPS / GNSS (PPS input)"
+      },
+      "title": {
+        "zh": "GNSS 模块（UART1 + RTK_PPS_IN）",
+        "en": "GNSS module (UART1 + RTK_PPS_IN)"
+      },
+      "lead": {
+        "zh": "GNSS 模块的 1PPS 接 GNSS 口的 RTK_PPS_IN，TX 接 U1_RX，再共地；模块可用 5V / 3V3 供电。",
+        "en": "Wire the module's 1PPS to RTK_PPS_IN, its TX to U1_RX and share ground; the 5V / 3V3 pins can power the module."
+      },
+      "devices": [
+        {
+          "id": "gps",
+          "type": "gps",
+          "stage": 1,
+          "title": {
+            "zh": "GNSS 模块",
+            "en": "GNSS module"
+          },
+          "sub": {
+            "zh": "1PPS + UART · 3.3 V 电平",
+            "en": "1PPS + UART · 3.3 V levels"
+          },
+          "pins": [
+            {
+              "id": "pps",
+              "label": "PPS",
+              "kind": "pps",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "tx",
+              "label": "TX",
+              "kind": "uart",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "vcc",
+              "label": "VCC",
+              "kind": "p5",
+              "row": 3,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "gnss",
+            "pin": "pps"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "pps"
+          },
+          "kind": "pps",
+          "net": "gps_pps",
+          "dir": "in",
+          "label": {
+            "zh": "RTK_PPS_IN",
+            "en": "RTK_PPS_IN"
+          },
+          "note": {
+            "zh": "GNSS 模块的 1 Hz 秒脉冲输入到板卡（GPIO9）。",
+            "en": "The GNSS module's 1 Hz pulse goes into the board (GPIO9)."
+          }
+        },
+        {
+          "from": {
+            "port": "gnss",
+            "pin": "urx"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "tx"
+          },
+          "kind": "uart",
+          "net": "gps_rx",
+          "dir": "in",
+          "label": {
+            "zh": "U1_RX",
+            "en": "U1_RX"
+          },
+          "note": {
+            "zh": "板卡 UART1 接收（GPIO5，3.3 V TTL）接收 GNSS 模块的 TX。",
+            "en": "Board UART1 RX (GPIO5, 3.3 V TTL) receives the GNSS module's TX."
+          }
+        },
+        {
+          "from": {
+            "port": "gnss",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号与电源共用的参考地。",
+            "en": "Common reference ground."
+          }
+        },
+        {
+          "from": {
+            "port": "gnss",
+            "pin": "v5"
+          },
+          "to": {
+            "dev": "gps",
+            "pin": "vcc"
+          },
+          "kind": "p5",
+          "net": "gps_5v",
+          "dir": "out",
+          "label": {
+            "zh": "5 V",
+            "en": "5 V"
+          },
+          "note": {
+            "zh": "3.3 V 供电的模块改接 GNSS 口的 3V3 脚；两路输出功率都很小。",
+            "en": "Use the GNSS port's 3V3 pin for 3.3 V modules; both rails are low power."
+          },
+          "optional": true
+        }
+      ],
+      "notes": [
+        {
+          "zh": "GNSS 口六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口是 3.3 V TTL（GPIO4 / GPIO5）。",
+          "en": "The GNSS port is 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — a 3.3 V TTL serial pair (GPIO4 / GPIO5)."
+        },
+        {
+          "zh": "RTK_PPS_IN（GPIO9）直接接模块的 1PPS；U1_TX 预留，一般不用接。",
+          "en": "RTK_PPS_IN (GPIO9) takes the module's 1PPS; U1_TX is reserved and usually left open."
+        },
+        {
+          "zh": "协议（如 NMEA）与波特率以 V5 固件文档为准。",
+          "en": "Protocol support (e.g. NMEA) and baud rate follow the V5 firmware documentation."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "GNSS 锁定后 1PPS 指示灯（TX_LED13）按 1 Hz 闪烁，时间同步状态正常。",
+        "en": "Once the GNSS has a fix the 1PPS LED (TX_LED13) blinks at 1 Hz and time sync reports OK."
+      }
+    },
+    {
+      "id": "imu",
+      "group": "imu",
+      "short": {
+        "zh": "外接触发 IMU",
+        "en": "External trigger IMU"
+      },
+      "title": {
+        "zh": "外接触发 IMU（IO 通道）",
+        "en": "External trigger IMU (IO channel)"
+      },
+      "lead": {
+        "zh": "用一路 IO 的 3.3 V 电平脚触发外接 IMU：触发线接 IMU 触发输入，GND 共地。",
+        "en": "Trigger an external IMU from the 3.3 V pin of one IO channel: trigger to the IMU trigger input, GND shared."
+      },
+      "devices": [
+        {
+          "id": "imu",
+          "type": "imu",
+          "stage": 1,
+          "title": {
+            "zh": "外接 IMU",
+            "en": "External IMU"
+          },
+          "sub": {
+            "zh": "脉冲触发采样",
+            "en": "Pulse-triggered sampling"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "UART",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "io1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "imu",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "同步板 GND 接 IMU GND。",
+            "en": "Board GND to IMU GND."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "io_3v3"
+          },
+          "to": {
+            "dev": "imu",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "io_trig",
+          "dir": "out",
+          "label": {
+            "zh": "3.3 V 触发",
+            "en": "3.3 V trigger"
+          },
+          "note": {
+            "zh": "接该路 IO 的 3.3 V 电平脚（IO_n_3V3）；IMU 每收到一个脉冲采样一帧。",
+            "en": "Use the 3.3 V pin (IO_n_3V3) of that IO channel; each pulse makes the IMU capture one frame."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "IMU 每收到一个触发脉冲采样一帧，并经串口把数据送上位机。",
+          "en": "Each trigger pulse makes the IMU capture a frame and stream it to the host over serial."
+        },
+        {
+          "zh": "同一路 IO 的三种电平是同一个 GPIO，按 IMU 的输入电平选一个脚。",
+          "en": "The three levels of one IO channel are one GPIO — pick the pin matching the IMU's input level."
+        },
+        {
+          "zh": "验证时先用低频（如 1 Hz），确认帧率等于设定频率。",
+          "en": "Verify at a low rate (e.g. 1 Hz) and check the frame rate matches."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "IMU 反馈帧率等于设定频率，时间戳与触发时刻对齐。",
+        "en": "The IMU output rate equals the configured rate and timestamps line up with the trigger."
+      }
+    },
+    {
+      "id": "io-trigger",
+      "group": "io",
+      "short": {
+        "zh": "通用 IO 触发输出",
+        "en": "Generic IO trigger output"
+      },
+      "title": {
+        "zh": "通用 IO 触发输出（IO 通道）",
+        "en": "Generic IO trigger output (IO channel)"
+      },
+      "lead": {
+        "zh": "8 路 IO 都能当电平 / 触发输出：3.3 V 电平脚接外设触发输入，GND 共地。",
+        "en": "All 8 IO channels work as level / trigger outputs: the 3.3 V pin goes to the device trigger input, GND is shared."
+      },
+      "devices": [
+        {
+          "id": "dev",
+          "type": "converter",
+          "stage": 1,
+          "title": {
+            "zh": "外触发设备",
+            "en": "Triggered device"
+          },
+          "sub": {
+            "zh": "电平 / 脉冲触发输入",
+            "en": "Level / pulse trigger input"
+          },
+          "pins": [
+            {
+              "id": "gnd",
+              "label": "GND",
+              "kind": "gnd",
+              "row": 0,
+              "side": "left"
+            },
+            {
+              "id": "trig",
+              "label": "TRIG",
+              "kind": "trigger",
+              "row": 1,
+              "side": "left"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "from": {
+            "port": "io1",
+            "pin": "gnd"
+          },
+          "to": {
+            "dev": "dev",
+            "pin": "gnd"
+          },
+          "kind": "gnd",
+          "net": "gnd",
+          "dir": "none",
+          "label": {
+            "zh": "GND",
+            "en": "GND"
+          },
+          "note": {
+            "zh": "信号参考地，必须接。",
+            "en": "Signal reference ground, always connect."
+          }
+        },
+        {
+          "from": {
+            "port": "io1",
+            "pin": "io_3v3"
+          },
+          "to": {
+            "dev": "dev",
+            "pin": "trig"
+          },
+          "kind": "trigger",
+          "net": "io_trig",
+          "dir": "out",
+          "label": {
+            "zh": "3.3 V 触发",
+            "en": "3.3 V trigger"
+          },
+          "note": {
+            "zh": "接该路 IO 的 3.3 V 电平脚（IO_n_3V3）；外设是 1.8 V 或 5 V 输入时改接同路的对应电平脚。",
+            "en": "Use the 3.3 V pin (IO_n_3V3) of that IO channel; switch to the matching level pin for 1.8 V or 5 V devices."
+          }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "每路 IO 是 6 针：VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND；IO 1–8 对应 GPIO18–25。",
+          "en": "Each IO port has 6 pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND; IO 1–8 map to GPIO18–25."
+        },
+        {
+          "zh": "三路电平是同一 GPIO 的单向输出（SN74LVC1T45 方向固定向外），同时只能用一路。",
+          "en": "The three levels are one GPIO's unidirectional outputs (SN74LVC1T45, fixed outward); use one at a time."
+        },
+        {
+          "zh": "外设输入电平不同就换同路的另一个电平脚，不要外加串电阻降压。",
+          "en": "For a different input level use another level pin of the same channel instead of adding series resistors."
+        }
+      ],
+      "config": {
+        "zh": "V5 的配置键还没定稿，会随 V5 固件一起公布（与 V4 不通用）。",
+        "en": "V5 config keys are not final yet and will ship with the V5 firmware; they are not shared with V4."
+      },
+      "verify": {
+        "zh": "外设在每个触发沿都有响应（示波器或外设本身的计数界面上确认）。",
+        "en": "The device reacts to every trigger edge (check with a scope or the device's own counter)."
+      }
+    }
+  ],
+  "pinoutGroups": [
+    {
+      "id": "io",
+      "title": {
+        "zh": "IO 通道 × 8",
+        "en": "IO channels × 8"
+      },
+      "desc": {
+        "zh": "8 路 IO（GPIO18–25）各带 1.8 V / 3.3 V / 5 V 三路电平转换（SN74LVC1T45，方向固定向外）；六针依次为 VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND。三路电平是同一个 GPIO 的输出，同时只能接一种。",
+        "en": "Eight IO channels (GPIO18–25) each with 1.8 V / 3.3 V / 5 V level shifting (SN74LVC1T45, fixed outward direction); six pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND. The three levels are the same GPIO — use one at a time."
+      },
+      "ports": [
+        "io1",
+        "io2",
+        "io3",
+        "io4",
+        "io5",
+        "io6",
+        "io7",
+        "io8"
+      ]
+    },
+    {
+      "id": "gnss",
+      "title": {
+        "zh": "GNSS / 授时输入 × 1",
+        "en": "GNSS / timing input × 1"
+      },
+      "desc": {
+        "zh": "接 GNSS 模块的 1PPS 与串口：六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口与 PPS 都是 3.3 V TTL（GPIO4 / GPIO5 / GPIO9）。",
+        "en": "Takes the GNSS module's 1PPS and serial: 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — serial and PPS are 3.3 V TTL (GPIO4 / GPIO5 / GPIO9)."
+      },
+      "ports": [
+        "gnss"
+      ]
+    },
+    {
+      "id": "uart0",
+      "title": {
+        "zh": "UART0 串口与 PPS 输出 × 1",
+        "en": "UART0 serial & PPS output × 1"
+      },
+      "desc": {
+        "zh": "六针依次为 U0_RX_232、U0_RX、U0_TX_232、U0_TX、GND、PPS_OUT：TTL 与 RS-232（SP3232）两套电平同时引出，另带 1 Hz 秒脉冲输出（GPIO8）。",
+        "en": "Six pins: U0_RX_232, U0_RX, U0_TX_232, U0_TX, GND, PPS_OUT — TTL and RS-232 (SP3232) in parallel, plus a 1 Hz pulse output (GPIO8)."
+      },
+      "ports": [
+        "uart0"
+      ]
+    },
+    {
+      "id": "power",
+      "title": {
+        "zh": "电源、USB 与网口",
+        "en": "Power, USB & Ethernet"
+      },
+      "desc": {
+        "zh": "KF301 宽压输入（4.5–28 V）、USB Type-C（供电 + RP2350 原生 USB）与百兆网口（W5500）；网口不供电。",
+        "en": "KF301 wide-range input (4.5–28 V), USB Type-C (power + RP2350 native USB) and 100 Mbps Ethernet (W5500); Ethernet does not power the board."
+      },
+      "ports": [
+        "pwr",
+        "typec",
+        "eth"
+      ],
+      "perPort": true
+    }
+  ],
+  "rules": [
+    {
+      "title": {
+        "zh": "电平",
+        "en": "Voltage levels"
+      },
+      "body": {
+        "zh": "每路 IO 有 1.8 V / 3.3 V / 5 V 三种电平输出，是同一个 GPIO，同时只能接一种；接错电平可能直接损坏 1.8 V 器件。",
+        "en": "Each IO channel offers 1.8 V / 3.3 V / 5 V pins driven by one GPIO — wire one at a time; a wrong level can kill a 1.8 V device."
+      }
+    },
+    {
+      "title": {
+        "zh": "电源输入",
+        "en": "Power input"
+      },
+      "body": {
+        "zh": "VIN 支持 4.5–28 V，经 SK34 防反接 + SMF30CA TVS；USB Type-C 的 VBUS 也经肖特基接到 5 V 总线，可以只用 Type-C 供电。",
+        "en": "VIN takes 4.5–28 V with SK34 reverse blocking and an SMF30CA TVS; USB Type-C VBUS also reaches the 5 V bus through a Schottky, so Type-C alone can power the board."
+      }
+    },
+    {
+      "title": {
+        "zh": "供电能力",
+        "en": "Power budget"
+      },
+      "body": {
+        "zh": "VIN_O 经 R58（0 Ω）直连 VIN，不是稳压输出；3V3 与 1V8 只适合低功耗外设。",
+        "en": "VIN_O is tied to VIN through R58 (0 Ω) and is not regulated; 3V3 and 1V8 suit low-power accessories only."
+      }
+    },
+    {
+      "title": {
+        "zh": "串口电平",
+        "en": "Serial levels"
+      },
+      "body": {
+        "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232，SP3232）两套电平，按设备选一套，不要混接。",
+        "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232 via SP3232) — pick one set and never mix them."
+      }
+    },
+    {
+      "title": {
+        "zh": "GNSS 与 PPS",
+        "en": "GNSS & PPS"
+      },
+      "body": {
+        "zh": "RTK_PPS_IN（GPIO9）接 GNSS 模块的 1PPS，U1_RX（GPIO5）接模块 TX；PPS_OUT（GPIO8）是 1 Hz 秒脉冲输出。",
+        "en": "RTK_PPS_IN (GPIO9) takes the GNSS 1PPS and U1_RX (GPIO5) takes the module TX; PPS_OUT (GPIO8) is a 1 Hz pulse output."
+      }
+    },
+    {
+      "title": {
+        "zh": "V5 仍在开发中",
+        "en": "V5 is still in development"
+      },
+      "body": {
+        "zh": "本页按 V5 原理图整理：固件功能、配置键、时间报文格式与规格以 V5 正式文档为准。",
+        "en": "This page follows the V5 schematic: firmware features, config keys, time-sentence formats and specs follow the official V5 documentation."
+      }
+    }
+  ],
+  "templateGroups": [
+    {
+      "id": "camera",
+      "name": {
+        "zh": "相机",
+        "en": "Cameras"
+      }
+    },
+    {
+      "id": "lidar",
+      "name": {
+        "zh": "雷达",
+        "en": "LiDARs"
+      }
+    },
+    {
+      "id": "gps",
+      "name": {
+        "zh": "GPS",
+        "en": "GPS"
+      }
+    },
+    {
+      "id": "imu",
+      "name": {
+        "zh": "IMU",
+        "en": "IMU"
+      }
+    },
+    {
+      "id": "io",
+      "name": {
+        "zh": "通用 IO",
+        "en": "Generic IO"
+      }
+    },
+    {
+      "id": "system",
+      "name": {
+        "zh": "整机",
+        "en": "Host & power"
+      }
+    }
+  ],
+  "templates": [
+    {
+      "id": "usb-camera",
+      "scenario": "usb-camera",
+      "group": "camera",
+      "slot": "io",
+      "max": 8,
+      "label": {
+        "zh": "USB 相机",
+        "en": "USB camera"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "usb",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_data",
+        "label": {
+          "zh": "USB 数据",
+          "en": "USB data"
+        },
+        "note": {
+          "zh": "相机图像直接送上位机，同步板只给触发。",
+          "en": "The camera streams to the host; the sync board only supplies triggers."
+        }
+      }
+    },
+    {
+      "id": "gige-camera",
+      "scenario": "gige-camera",
+      "group": "camera",
+      "slot": "io",
+      "max": 8,
+      "label": {
+        "zh": "网口相机",
+        "en": "GigE camera"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_eth",
+        "label": {
+          "zh": "网口数据",
+          "en": "Ethernet data"
+        },
+        "note": {
+          "zh": "网口相机经网口把图像送到上位机。",
+          "en": "The GigE camera streams images to the host over Ethernet."
+        }
+      }
+    },
+    {
+      "id": "realsense",
+      "scenario": "realsense",
+      "group": "camera",
+      "slot": "io",
+      "max": 8,
+      "label": {
+        "zh": "RealSense",
+        "en": "RealSense"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "usb",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_data",
+        "label": {
+          "zh": "USB 数据",
+          "en": "USB data"
+        },
+        "note": {
+          "zh": "RealSense 的深度/图像流走 USB 送上位机。",
+          "en": "RealSense depth/image streams go to the host over USB."
+        }
+      }
+    },
+    {
+      "id": "imu",
+      "scenario": "imu",
+      "group": "imu",
+      "slot": "io",
+      "max": 8,
+      "label": {
+        "zh": "外接 IMU",
+        "en": "External IMU"
+      },
+      "hostLink": {
+        "dev": "imu",
+        "pin": "data",
+        "pool": "uart",
+        "kind": "uart",
+        "dir": "both",
+        "net": "imu_data",
+        "label": {
+          "zh": "IMU 数据",
+          "en": "IMU data"
+        },
+        "note": {
+          "zh": "每个触发脉冲采一帧，经串口送上位机。",
+          "en": "One frame per trigger pulse, streamed to the host over serial."
+        }
+      }
+    },
+    {
+      "id": "io-trigger",
+      "scenario": "io-trigger",
+      "group": "io",
+      "slot": "io",
+      "max": 8,
+      "label": {
+        "zh": "通用 IO 触发",
+        "en": "Generic IO trigger"
+      }
+    },
+    {
+      "id": "mid360",
+      "scenario": "mid360",
+      "group": "lidar",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "Livox Mid360",
+        "en": "Livox Mid360"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/时间报文只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/time only carry time."
+        }
+      }
+    },
+    {
+      "id": "rs232-lidar",
+      "scenario": "rs232-lidar",
+      "group": "lidar",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "RS-232 雷达",
+        "en": "RS-232 LiDAR"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/RS-232 只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/RS-232 only carry time."
+        }
+      }
+    },
+    {
+      "id": "gps",
+      "scenario": "gps",
+      "group": "gps",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "GPS / GNSS",
+        "en": "GPS / GNSS"
+      }
+    },
+    {
+      "id": "power",
+      "scenario": "power",
+      "group": "system",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "电源",
+        "en": "Power supply"
+      }
+    },
+    {
+      "id": "host",
+      "scenario": "host",
+      "group": "system",
+      "slot": "fixed",
+      "max": 1,
+      "label": {
+        "zh": "上位机",
+        "en": "Host PC"
+      },
+      "role": "host"
+    }
+  ],
+  "presets": [
+    {
+      "id": "vision",
+      "label": {
+        "zh": "视觉惯性",
+        "en": "Visual-inertial"
+      },
+      "items": [
+        {
+          "template": "usb-camera",
+          "count": 2
+        },
+        {
+          "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "host",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "lidar",
+      "label": {
+        "zh": "激光视觉",
+        "en": "LiDAR + cameras"
+      },
+      "items": [
+        {
+          "template": "usb-camera",
+          "count": 2
+        },
+        {
+          "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "mid360",
+          "count": 1
+        },
+        {
+          "template": "host",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "survey",
+      "label": {
+        "zh": "测绘 / 全配",
+        "en": "Survey / full rig"
+      },
+      "items": [
+        {
+          "template": "gige-camera",
+          "count": 2
+        },
+        {
+          "template": "mid360",
+          "count": 1
+        },
+        {
+          "template": "gps",
+          "count": 1
+        },
+        {
+          "template": "host",
+          "count": 1
+        },
+        {
+          "template": "power",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

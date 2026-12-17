@@ -1,5 +1,5 @@
 /* ==========================================================================
-   InfiniteSenseLab — V4 接线图页面
+   InfiniteSenseLab — 接线图页面（V4 / V5 共用）
    .wiring-* 页面版式 + SVG 接线渲染器（颜色全部走变量，深/浅主题自动切换）
    ========================================================================== */
 
@@ -11,6 +11,7 @@
   --kw-p12: #ff8a4c;
   --kw-p5: #ff6b6b;
   --kw-p33: #cfe35a;
+  --kw-p18: #ef87c4;
   --kw-gnd: #9aa7b8;
   --kw-data: #b79cff;
   --kw-nc: #6b7788;
@@ -46,6 +47,7 @@ html[data-theme="light"] {
   --kw-p12: #bd4d00;
   --kw-p5: #cf2f21;
   --kw-p33: #6b7600;
+  --kw-p18: #a0318b;
   --kw-gnd: #56657a;
   --kw-data: #6741bd;
   --kw-nc: #8793a3;
@@ -85,6 +87,7 @@ html[data-theme="light"] {
 .kw-p12 { background: var(--kw-p12); }
 .kw-p5 { background: var(--kw-p5); }
 .kw-p33 { background: var(--kw-p33); }
+.kw-p18 { background: var(--kw-p18); }
 .kw-gnd { background: var(--kw-gnd); }
 .kw-data { background: var(--kw-data); }
 .kw-nc { background: var(--kw-nc); }
@@ -554,6 +557,7 @@ html[data-theme="light"] {
 .pin--p12 .pin__dot { fill: var(--kw-p12); }
 .pin--p5 .pin__dot { fill: var(--kw-p5); }
 .pin--p33 .pin__dot { fill: var(--kw-p33); }
+.pin--p18 .pin__dot { fill: var(--kw-p18); }
 .pin--gnd .pin__dot { fill: var(--kw-gnd); }
 .pin--data .pin__dot { fill: var(--kw-data); }
 .pin--nc .pin__dot { fill: var(--kw-nc); }
@@ -607,6 +611,7 @@ html[data-theme="light"] {
 .wire--p12 .wire__base { stroke: var(--kw-p12); }
 .wire--p5 .wire__base { stroke: var(--kw-p5); }
 .wire--p33 .wire__base { stroke: var(--kw-p33); }
+.wire--p18 .wire__base { stroke: var(--kw-p18); }
 .wire--gnd .wire__base { stroke: var(--kw-gnd); }
 .wire--data .wire__base { stroke: var(--kw-data); }
 .wire--nc .wire__base { stroke: var(--kw-nc); }
@@ -685,6 +690,8 @@ html[data-theme="light"] {
 .kw-line--uart { border-color: var(--kw-uart); }
 .kw-line--p12 { border-color: var(--kw-p12); }
 .kw-line--p5 { border-color: var(--kw-p5); }
+.kw-line--p33 { border-color: var(--kw-p33); }
+.kw-line--p18 { border-color: var(--kw-p18); }
 .kw-line--gnd { border-color: var(--kw-gnd); }
 .kw-line--data { border-color: var(--kw-data); }
 .kw-line--dashed { border-top-style: dashed; }

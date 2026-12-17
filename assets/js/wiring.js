@@ -1,6 +1,7 @@
 /* ==========================================================================
-   InfiniteSenseLab — V4 接线图渲染器
-   - 数据：assets/data/wiring-v4.json（接口定义 / 设备模板 / 预设组合）
+   InfiniteSenseLab — 接线图渲染器（V4 / V5 共用）
+   - 数据：把 <body data-wiring-data="…json"> 指向的数据文件（V4 → wiring-v4.json，
+     V5 → wiring-v5.json）；板框尺寸 / 端子默认摆位 / 槽位 / 板内丝印都从数据读
    - 支持在同一个画布上放置多个设备（点设备面板或预设组合），设备可拖动
    - 线缆使用 A* 正交最短路（避让板框与设备框），拖动时实时重排
    - 主题走 CSS 变量，双语由 isl:lang 事件驱动重绘；无外部依赖
@@ -8,14 +9,15 @@
 (function () {
   "use strict";
 
-  var DATA_URL = "../../assets/data/wiring-v4.json";
+  var DATA_URL_FALLBACK = "../../assets/data/wiring-v4.json";
   var VIEW = { w: 1560, h: 860 };   // 初始视窗（与原画布比例一致）
   var VB = { w: 2600, h: 1500 };    // 可拖动 / 可平移的世界范围
   var BOARD_HOME = { x: 460, y: 260 };
   var BOARD = { x: BOARD_HOME.x, y: BOARD_HOME.y, w: 520, h: 340, r: 24 };
   var CONN_PIN_GAP = 15;
   var CONN_ROW = 14;
-  // 端子默认位置相对板框左上角的偏移（板框可整体拖动，坐标必须相对化）
+  // 端子默认位置相对板框左上角的偏移（板框可整体拖动，坐标必须相对化）。
+  // 这里的数组是 V4 的默认值，加载数据后会被 data.layout 覆盖（见 applyDataLayout）。
   var TOP_PORTS = [
     { id: "cam1", dx: 74 },
     { id: "cam2", dx: 161 },
@@ -28,6 +30,7 @@
     { id: "ppsout2", dx: 260 },
     { id: "ppsin", dx: 420 }
   ];
+  var LEFT_PORTS = [];
   var RIGHT_PORTS = [
     { id: "pwr12", dy: 50 },
     { id: "typec", dy: 110 },
@@ -45,11 +48,34 @@
       w: BOARD.w + 88, h: BOARD.h + 80
     };
   }
+  // 槽位 → 共享端子（多台设备轮流占用）。同样会被 data.slots 覆盖。
   var SLOT_PORTS = {
     pwm: ["cam1", "cam2", "cam3", "cam4"],
     pps: ["ppsout1", "ppsout2"],
     fixed: []
   };
+
+  // 板框尺寸、端子摆位、槽位都从数据读：换一块板（V5）不用改渲染器
+  function applyDataLayout(d) {
+    if (!d) return;
+    var b = d.board || {};
+    BOARD.w = b.w || BOARD.w;
+    BOARD.h = b.h || BOARD.h;
+    BOARD.r = b.r || BOARD.r;
+    BOARD.x = BOARD_HOME.x;
+    BOARD.y = BOARD_HOME.y;
+    var ly = d.layout || {};
+    if (ly.top) TOP_PORTS = ly.top;
+    if (ly.bottom) BOTTOM_PORTS = ly.bottom;
+    if (ly.left) LEFT_PORTS = ly.left;
+    if (ly.right) RIGHT_PORTS = ly.right;
+    if (d.slots) {
+      SLOT_PORTS = { fixed: [] };
+      Object.keys(d.slots).forEach(function (key) {
+        if (Array.isArray(d.slots[key])) SLOT_PORTS[key] = d.slots[key].slice();
+      });
+    }
+  }
 
   var ICONS = {
     camera: '<rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8.2 7l1.4-2.2h4.8L15.8 7"/>',
@@ -123,8 +149,17 @@
     return out;
   }
 
+  // 模板的 slot 若在 SLOT_PORTS 里（pwm / pps / io …）就是共享端子槽位，多台设备轮流占用；
+  // 否则（fixed）按场景里写死的端口。
+  function slotPortsOf(tpl) {
+    if (!tpl || !tpl.slot) return null;
+    var list = SLOT_PORTS[tpl.slot];
+    return list && list.length ? list : null;
+  }
+
   function slotPorts(tpl) {
-    if (tpl.slot === "pwm" || tpl.slot === "pps") return SLOT_PORTS[tpl.slot];
+    var shared = slotPortsOf(tpl);
+    if (shared) return shared;
     return scenarioPorts(scenarioById(tpl.scenario));
   }
 
@@ -142,8 +177,9 @@
 
   function templateAvailability(tpl) {
     var used = usedPortsFor(state.instances);
-    if (tpl.slot === "pwm" || tpl.slot === "pps") {
-      var free = slotPorts(tpl).filter(function (p) { return !used[p]; });
+    var shared = slotPortsOf(tpl);
+    if (shared) {
+      var free = shared.filter(function (p) { return !used[p]; });
       return { free: free.length, port: free[0] || null };
     }
     var req = slotPorts(tpl);
@@ -164,7 +200,7 @@
     var src = scenarioById(tpl.scenario);
     var req = scenarioPorts(src);
     var portMap = {};
-    if (tpl.slot === "pwm" || tpl.slot === "pps") {
+    if (slotPortsOf(tpl)) {
       var groupPorts = slotPorts(tpl);
       req.forEach(function (p) {
         if (groupPorts.indexOf(p) >= 0) portMap[p] = av.port;
@@ -290,6 +326,7 @@
     var i;
     for (i = 0; i < TOP_PORTS.length; i++) if (TOP_PORTS[i].id === id) return "top";
     for (i = 0; i < BOTTOM_PORTS.length; i++) if (BOTTOM_PORTS[i].id === id) return "bottom";
+    for (i = 0; i < LEFT_PORTS.length; i++) if (LEFT_PORTS[i].id === id) return "left";
     for (i = 0; i < RIGHT_PORTS.length; i++) if (RIGHT_PORTS[i].id === id) return "right";
     return null;
   }
@@ -313,6 +350,10 @@
     if (side === "bottom") {
       var bp = BOTTOM_PORTS.filter(function (x) { return x.id === id; })[0];
       return { x: BOARD.x + bp.dx, y: BOARD.y + BOARD.h - 38 + sz.h / 2 };
+    }
+    if (side === "left") {
+      var lp = LEFT_PORTS.filter(function (x) { return x.id === id; })[0];
+      return { x: BOARD.x + 10 + sz.w / 2, y: BOARD.y + lp.dy + sz.h / 2 };
     }
     var rp = RIGHT_PORTS.filter(function (x) { return x.id === id; })[0];
     return { x: BOARD.x + BOARD.w - 38 + sz.w / 2, y: BOARD.y + rp.dy + sz.h / 2 };
@@ -402,6 +443,7 @@
   function allPortIds() {
     return TOP_PORTS.map(function (t) { return t.id; })
       .concat(BOTTOM_PORTS.map(function (b) { return b.id; }))
+      .concat(LEFT_PORTS.map(function (l) { return l.id; }))
       .concat(RIGHT_PORTS.map(function (r) { return r.id; }));
   }
 
@@ -1023,7 +1065,7 @@
      [BOARD.x + 16, BOARD.y + BOARD.h - 16], [BOARD.x + BOARD.w - 16, BOARD.y + BOARD.h - 16]].forEach(function (c) {
       out += '<circle class="board__hole" cx="' + c[0] + '" cy="' + c[1] + '" r="5"/>';
     });
-    out += '<text class="pcb__brand" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 8) + '" text-anchor="middle">SimpleSensorSync V4</text>';
+    out += '<text class="pcb__brand" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 8) + '" text-anchor="middle">' + esc(data && data.hardware ? t(data.hardware) : "") + '</text>';
     Object.keys(layout.geom).forEach(function (id) {
       out += renderConnector(layout.geom[id].port, layout.geom[id], layout);
     });
@@ -1585,10 +1627,10 @@
       if (!ports.length) return;
       if (group.perPort) {
         ports.forEach(function (port) {
-          html += pinoutCard(t(port.name), port.type, t(group.desc), [port], false);
+          html += pinoutCard(t(port.name), t(port.type), t(group.desc), [port], false);
         });
       } else {
-        html += pinoutCard(t(group.title), ports[0].type + " × " + ports.length, t(group.desc), ports, true);
+        html += pinoutCard(t(group.title), t(ports[0].type) + " × " + ports.length, t(group.desc), ports, true);
       }
     });
     host.innerHTML = html;
@@ -1642,7 +1684,9 @@
     var params = new URLSearchParams(location.search);
     var p = params.get("p");
     if (p === "empty" || data.presets.some(function (x) { return x.id === p; })) return p;
-    return "vision";
+    var home = data.defaultPreset;
+    if (home && data.presets.some(function (x) { return x.id === home; })) return home;
+    return data.presets.length ? data.presets[0].id : "empty";
   }
 
   function bindToolbar() {
@@ -1670,18 +1714,28 @@
     }
   }
 
+  // 数据文件路径挂在 <body data-wiring-data>，缺省回退到 V4
+  function dataUrl() {
+    var attr = document.body && document.body.getAttribute("data-wiring-data");
+    return attr || DATA_URL_FALLBACK;
+  }
+
   function init() {
     locale = document.documentElement.dataset.lang || "zh";
     bindToolbar();
     bindCanvasPointer();
-    fetch(DATA_URL, { cache: "no-cache" })
+    fetch(dataUrl(), { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       })
       .then(function (json) {
         data = json;
+        applyDataLayout(data);
         applyPreset(initialPreset());
+        // 接口定义 / 接线须知只有这两块不进画布重排，首屏直接渲染（之前只在切换语言时才画）
+        renderPinouts();
+        renderRules();
       })
       .catch(function (err) {
         var host = document.getElementById("wiringCanvas");
