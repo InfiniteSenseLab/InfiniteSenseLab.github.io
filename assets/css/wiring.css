@@ -424,7 +424,12 @@ html[data-theme="light"] {
   min-width: 1120px;
   font-family: var(--font-sans);
   user-select: none;
+  cursor: grab;
 }
+.wiring-svg.is-panning { cursor: grabbing; }
+.wiring-canvas.is-panning .wiring-svg,
+.wiring-canvas.is-panning .wiring-svg .device.is-draggable { cursor: grabbing; }
+.wiring-svg.is-panning .wire { transition: none; }
 .wiring-svg text { fill: var(--text); }
 
 .board {
@@ -703,75 +708,6 @@ html[data-theme="light"] {
 .wiring-notecard--config { border-color: rgba(63, 166, 240, 0.32); }
 .wiring-notecard--verify { border-color: rgba(47, 214, 165, 0.32); }
 
-/* ---------- 接线表 ---------- */
-.wiring-table-wrap { margin-top: 20px; }
-.wiring-table-title {
-  margin: 0 0 8px;
-  font-size: 15px;
-}
-.wiring-table-scroll {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.wiring-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12.8px;
-}
-.wiring-table th {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-align: left;
-  white-space: nowrap;
-}
-.wiring-table td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-soft);
-  vertical-align: top;
-}
-.wiring-table tbody tr:last-child td { border-bottom: 0; }
-.wiring-table tbody tr {
-  cursor: pointer;
-  transition: background 0.15s var(--ease), opacity 0.15s var(--ease);
-}
-.wiring-table tbody tr:hover,
-.wiring-table tbody tr.is-hot { background: rgba(47, 214, 165, 0.08); }
-.wiring-table tbody tr.is-dim { opacity: 0.42; }
-.wiring-table tbody tr:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.wiring-ep {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.45;
-}
-.wiring-ep b {
-  color: var(--text);
-  font-size: 12.3px;
-  font-weight: 600;
-}
-.wiring-ep code { color: var(--muted); font-size: 11.5px; }
-.wiring-sig { color: var(--text); font-weight: 550; }
-.wiring-opt {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 1px 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  color: var(--muted);
-  font-size: 10.5px;
-}
-.wiring-dir { white-space: nowrap; color: var(--muted); font-size: 11.5px; }
-
 /* ---------- 接口定义 ---------- */
 .wiring-pinouts { padding-top: 8px; }
 .wiring-pinout-grid {
@@ -908,7 +844,7 @@ html[data-theme="light"] {
 
 @media (prefers-reduced-motion: reduce) {
   .wire__flow { animation: none !important; opacity: 0 !important; }
-  .wire, .wire__base, .pin__row, .wiring-tab, .wiring-table tbody tr { transition: none; }
+  .wire, .wire__base, .pin__row, .wiring-tab { transition: none; }
 }
 
 @media print {
@@ -916,5 +852,4 @@ html[data-theme="light"] {
   .wiring-canvas { overflow: visible; border: 0; }
   .wiring-svg { min-width: 0; }
   .wiring-panel { box-shadow: none; border: 0; padding: 0; }
-  .wiring-table-scroll { overflow: visible; }
 }

@@ -9,7 +9,8 @@
   "use strict";
 
   var DATA_URL = "../../assets/data/wiring-v4.json";
-  var VB = { w: 1560, h: 860 };
+  var VIEW = { w: 1560, h: 860 };   // 初始视窗（与原画布比例一致）
+  var VB = { w: 2600, h: 1500 };    // 可拖动 / 可平移的世界范围
   var BOARD = { x: 460, y: 260, w: 520, h: 340, r: 24 };
   var CONN_PIN_GAP = 15;
   var CONN_ROW = 14;
@@ -61,10 +62,12 @@
     instances: [],
     seqCounters: {},
     positions: {},
+    pan: { x: 0, y: 0 },
     sc: null,
     layout: null
   };
   var dragState = null;
+  var panState = null;
 
   function t(pair) {
     if (pair == null) return "";
@@ -851,7 +854,7 @@
   function buildSvg(sc, layout) {
     var aria = esc(t({ zh: "多设备接线画布", en: "Multi-device wiring canvas" }));
     return '<svg id="wiringSvg" class="wiring-svg' + (state.flow ? " is-flowing" : "") + (state.labels ? "" : " is-labels-off")
-      + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VB.w + " " + VB.h
+      + '" xmlns="http://www.w3.org/2000/svg" viewBox="' + panViewBox()
       + '" role="img" aria-label="' + aria + '">' + buildSvgInner(sc, layout) + "</svg>";
   }
 
@@ -912,10 +915,12 @@
     state.instances = [];
     state.seqCounters = {};
     state.positions = {};
+    state.pan = { x: 0, y: 0 };
     state.hoverNet = null;
     state.selectedNet = null;
     state.layout = null;
     dragState = null;
+    panState = null;
     if (presetId !== "empty") {
       var preset = data.presets.filter(function (p) { return p.id === presetId; })[0];
       if (preset) {
@@ -978,7 +983,6 @@
     if (canvasEl) canvasEl.innerHTML = buildSvg(sc, layout);
     bindSvgEvents();
     renderNotes(sc);
-    renderTable(sc, layout);
     syncToggles();
     updateFocusUI();
   }
@@ -1003,56 +1007,6 @@
     sc.notes.forEach(function (note) { html += "<li>" + esc(t(note)) + "</li>"; });
     html += "</ul></section>";
     host.innerHTML = html;
-  }
-
-  function endpointLabel(ep) {
-    var sc = currentScenario();
-    if (ep.port) {
-      var port = portById(ep.port);
-      var pin = pinOf(port, ep.pin);
-      return '<span class="wiring-ep"><b>' + esc(t(port.name)) + '</b><code class="mono">' + esc(pin.label) + "</code></span>";
-    }
-    var d = devOf(sc, ep.dev);
-    var dp = pinOf(d, ep.pin);
-    return '<span class="wiring-ep"><b>' + esc(t(d.title)) + '</b><code class="mono">' + esc(dp.label) + "</code></span>";
-  }
-
-  function renderTable(sc, layout) {
-    var host = document.getElementById("wiringTable");
-    if (!host) return;
-    var head = '<thead><tr>'
-      + "<th>" + esc(t({ zh: "色标", en: "Wire" })) + "</th>"
-      + "<th>" + esc(t({ zh: "信号", en: "Signal" })) + "</th>"
-      + "<th>" + esc(t({ zh: "端点 A", en: "Endpoint A" })) + "</th>"
-      + "<th>" + esc(t({ zh: "端点 B", en: "Endpoint B" })) + "</th>"
-      + "<th>" + esc(t({ zh: "方向", en: "Direction" })) + "</th>"
-      + "<th>" + esc(t({ zh: "说明", en: "Notes" })) + "</th>"
-      + "</tr></thead>";
-    var body = "<tbody>";
-    sc.links.forEach(function (link, i) {
-      var dir = link.dir === "out" ? "A → B" : link.dir === "in" ? "B → A" : link.dir === "both" ? "A ↔ B" : "—";
-      body += '<tr data-net="' + esc(link.net) + '" data-link="' + i + '">';
-      body += '<td><span class="kw-dot kw-' + esc(link.kind) + '"></span></td>';
-      body += '<td><span class="wiring-sig">' + esc(t(link.label)) + "</span>" + (link.optional ? ' <span class="wiring-opt">' + esc(t({ zh: "可选", en: "optional" })) + "</span>" : "") + "</td>";
-      body += "<td>" + endpointLabel(link.from) + "</td>";
-      body += "<td>" + endpointLabel(link.to) + "</td>";
-      body += '<td class="wiring-dir mono">' + dir + "</td>";
-      body += "<td>" + esc(t(link.note)) + "</td>";
-      body += "</tr>";
-    });
-    body += "</tbody>";
-    host.innerHTML = '<table class="wiring-table">' + head + body + "</table>";
-    Array.prototype.forEach.call(host.querySelectorAll("tbody tr"), function (tr) {
-      var net = tr.dataset.net;
-      tr.addEventListener("mouseenter", function () { state.hoverNet = net; updateFocusUI(); });
-      tr.addEventListener("mouseleave", function () { if (state.hoverNet === net) { state.hoverNet = null; updateFocusUI(); } });
-      tr.addEventListener("click", function () { toggleSelectedNet(net); });
-      tr.setAttribute("tabindex", "0");
-      tr.setAttribute("role", "button");
-      tr.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSelectedNet(net); }
-      });
-    });
   }
 
   function bindSvgEvents() {
@@ -1088,12 +1042,6 @@
         node.classList.toggle("is-hot", !!net && node.getAttribute("data-net") === net);
       });
     }
-    var rows = document.querySelectorAll("#wiringTable tbody tr");
-    Array.prototype.forEach.call(rows, function (tr) {
-      var on = !!net && tr.dataset.net === net;
-      tr.classList.toggle("is-hot", on);
-      tr.classList.toggle("is-dim", !!net && !on);
-    });
   }
 
   function syncToggles() {
@@ -1117,6 +1065,20 @@
     if (!ctm) return { x: 0, y: 0 };
     var out = pt.matrixTransform(ctm.inverse());
     return { x: out.x, y: out.y };
+  }
+
+  function clampPan(x, y) {
+    var maxX = Math.max(0, VB.w - VIEW.w);
+    var maxY = Math.max(0, VB.h - VIEW.h);
+    return {
+      x: Math.round(Math.min(Math.max(x, 0), maxX) * 100) / 100,
+      y: Math.round(Math.min(Math.max(y, 0), maxY) * 100) / 100
+    };
+  }
+
+  function panViewBox() {
+    var p = state.pan || { x: 0, y: 0 };
+    return p.x + " " + p.y + " " + VIEW.w + " " + VIEW.h;
   }
 
   function clampDevicePos(x, y, w, h, selfId) {
@@ -1145,24 +1107,51 @@
       var svg = document.getElementById("wiringSvg");
       if (!svg || !state.layout) return;
       var target = e.target.closest ? e.target.closest(".device[data-draggable='true']") : null;
-      if (!target) return;
-      var did = target.getAttribute("data-device");
-      var dr = state.layout.devs[did];
-      if (!dr) return;
-      var p = svgPoint(svg, e);
-      dragState = {
-        pointerId: e.pointerId, devId: did, start: p,
-        origX: dr.x, origY: dr.y, w: dr.w, h: dr.h, moved: false, raf: 0
+      if (target) {
+        var did = target.getAttribute("data-device");
+        var dr = state.layout.devs[did];
+        if (!dr) return;
+        var p = svgPoint(svg, e);
+        dragState = {
+          pointerId: e.pointerId, devId: did, start: p,
+          origX: dr.x, origY: dr.y, w: dr.w, h: dr.h, moved: false, raf: 0
+        };
+        try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+        svg.classList.add("is-dragging");
+        e.preventDefault();
+        return;
+      }
+      // 拖动画布空白处平移整个画布；线缆 / 引脚保留点击高亮，触屏保留原生横向滚动
+      if (e.target.closest && e.target.closest(".wire, .pin")) return;
+      if (e.pointerType === "touch") return;
+      var rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      panState = {
+        pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+        origX: state.pan.x, origY: state.pan.y,
+        scale: rect.width / VIEW.w, moved: false
       };
       try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
-      svg.classList.add("is-dragging");
       e.preventDefault();
     });
 
     canvasEl.addEventListener("pointermove", function (e) {
-      if (!dragState || e.pointerId !== dragState.pointerId) return;
       var svg = document.getElementById("wiringSvg");
       if (!svg) return;
+      if (panState && e.pointerId === panState.pointerId) {
+        var pdx = e.clientX - panState.startX;
+        var pdy = e.clientY - panState.startY;
+        if (!panState.moved && Math.abs(pdx) + Math.abs(pdy) < 3) return;
+        panState.moved = true;
+        var next = clampPan(panState.origX - pdx * panState.scale, panState.origY - pdy * panState.scale);
+        state.pan.x = next.x;
+        state.pan.y = next.y;
+        svg.setAttribute("viewBox", panViewBox());
+        svg.classList.add("is-panning");
+        canvasEl.classList.add("is-panning");
+        return;
+      }
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
       var p = svgPoint(svg, e);
       var dx = p.x - dragState.start.x;
       var dy = p.y - dragState.start.y;
@@ -1183,11 +1172,18 @@
     });
 
     function endDrag(e) {
+      var svg = document.getElementById("wiringSvg");
+      if (panState && e.pointerId === panState.pointerId) {
+        try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        panState = null;
+        if (svg) svg.classList.remove("is-panning");
+        canvasEl.classList.remove("is-panning");
+        return;
+      }
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
       if (dragState.raf) cancelAnimationFrame(dragState.raf);
       dragState = null;
-      var svg = document.getElementById("wiringSvg");
       if (svg) svg.classList.remove("is-dragging");
     }
     canvasEl.addEventListener("pointerup", endDrag);
@@ -1275,6 +1271,7 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         state.positions = {};
+        state.pan = { x: 0, y: 0 };
         state.hoverNet = null;
         state.selectedNet = null;
         renderStage();
