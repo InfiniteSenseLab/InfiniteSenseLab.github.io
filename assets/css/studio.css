@@ -654,22 +654,7 @@ html[data-theme="light"] .studio .import-file {
   color: #5af0b3;
 }
 
-/* ---------- 兼容性提示 ---------- */
-.studio .compat {
-  display: none;
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: var(--radius);
-  color: #f3c168;
-  font-size: 13px;
-}
-
-.studio[data-serial="unsupported"] .compat {
-  display: block;
-}
-
+/* ---------- 兼容性提示（HTML 已移除，仅保留不支持时的禁用态） ---------- */
 .studio[data-serial="unsupported"] .connection button,
 .studio[data-serial="unsupported"] .quick-send button {
   opacity: 0.45;
@@ -714,7 +699,7 @@ html[data-theme="light"] .studio .import-file {
    studio.html 只有一套外壳，面板按 data-fw 从 <template> 克隆进来，
    同一时刻 DOM 里只存在一个版本，避免 id 冲突。
    ========================================================================== */
-/* 外壳：版本切换 + 一句差异说明；开关本体来自 base.css 的 .fw-switch */
+/* 外壳：版本切换；开关本体来自 base.css 的 .fw-switch */
 .version-bar {
   display: flex;
   flex-wrap: wrap;
@@ -725,19 +710,6 @@ html[data-theme="light"] .studio .import-file {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md, 14px);
-}
-
-.version-bar__hint {
-  flex: 1 1 260px;
-  min-width: 0;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--faint);
-}
-
-.version-bar__hint code {
-  font-family: var(--font-mono);
-  color: var(--accent);
 }
 
 /* ---------- 触发通道（频率 + 占空比） ---------- */

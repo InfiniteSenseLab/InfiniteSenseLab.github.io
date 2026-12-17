@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
   <link rel="stylesheet" href="../../assets/css/base.css?v=20261216v" />
-  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261216v" />
+  <link rel="stylesheet" href="../../assets/css/studio.css?v=20261217a" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -147,12 +147,6 @@
               </button>
             </div>
           </div>
-          <span class="version-bar__hint">
-            <span class="i18n-zh">V4-2026 = SimpleSensorSync 固件（cam1_ms / uart_0_baud_rate / use_gps …）；
-              V4-2027 = 采集 / 分发板固件（duty_cam_1 / typc / gps_enable / boot_delay …），切换后表单与字段说明整体替换。</span>
-            <span class="i18n-en">V4-2026 = the SimpleSensorSync firmware (cam1_ms / uart_0_baud_rate / use_gps …);
-              V4-2027 = the capture / distribution board firmware (duty_cam_1 / typc / gps_enable / boot_delay …). Switching replaces the whole form.</span>
-          </span>
         </div>
       </div>
     </section>
@@ -160,17 +154,6 @@
     <!-- ======================= 工具本体 ======================= -->
     <section class="studio-wrap">
       <div class="container">
-<!-- 浏览器兼容提示（无 Web Serial 时显示） -->
-<div class="compat" role="status">
-  <span class="i18n-zh">
-    当前浏览器不支持 Web Serial API。请使用桌面版 Chrome 或 Edge（≥ 89）打开本页，并通过
-    <code>https://</code> 或 <code>localhost</code> 访问；Firefox 与 Safari 暂不支持串口。
-  </span>
-  <span class="i18n-en">
-    This browser does not support the Web Serial API. Please open this page in desktop Chrome or Edge
-    (≥ 89) over <code>https://</code> or <code>localhost</code>; Firefox and Safari do not expose serial ports.
-  </span>
-</div>
         <div class="studio-host" data-studio-host>
           <!-- 由 studio-shell.js 按 ?fw= 克隆对应 <template> 后挂载 -->
         </div>
