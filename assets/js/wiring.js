@@ -268,81 +268,132 @@
     return { x: BOARD.x + BOARD.w - 38 + sz.w / 2, y: rp.y + sz.h / 2 };
   }
 
-  function portCenter(id) {
+  function portState(id) {
     var p = state.portPositions[id];
-    if (p) return { x: p.x, y: p.y };
-    return defaultPortCenter(id);
+    if (p && p.side) return p;
+    var side = portSide(id);
+    var c = p ? { x: p.x, y: p.y } : defaultPortCenter(id);
+    if (!c || !side) return null;
+    return { side: side, x: c.x, y: c.y };
   }
 
+  function portSideOf(id) {
+    var p = state.portPositions[id];
+    return p && p.side ? p.side : portSide(id);
+  }
+
+  function portCenter(id) {
+    var st = portState(id);
+    return st ? { x: st.x, y: st.y } : null;
+  }
+
+  // 端子可以沿整个板框一周移动：把指针位置投影到最近的一条板边
   function clampPortCenter(id, cx, cy) {
     var port = portById(id);
-    var side = portSide(id);
-    if (!port || !side) return null;
-    var sz = portSize(port, side);
-    var pad = 18;
-    function cl(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
-    if (side === "top" || side === "bottom") {
-      var minX = BOARD.x + pad + sz.w / 2;
-      var maxX = BOARD.x + BOARD.w - pad - sz.w / 2;
-      return {
-        x: Math.round(cl(cx, minX, Math.max(minX, maxX)) * 10) / 10,
-        y: side === "top" ? BOARD.y + 10 + sz.h / 2 : BOARD.y + BOARD.h - 38 + sz.h / 2
-      };
+    if (!port) return null;
+    var curSide = portSideOf(id);
+    var hsz = portSize(port, "top");
+    var vsz = portSize(port, "right");
+    var yTop = BOARD.y + 10 + hsz.h / 2;
+    var yBot = BOARD.y + BOARD.h - 38 + hsz.h / 2;
+    var xLeft = BOARD.x + 38 - vsz.w / 2;
+    var xRight = BOARD.x + BOARD.w - 38 + vsz.w / 2;
+    var lx = BOARD.x + 18 + hsz.w / 2;
+    var rx = BOARD.x + BOARD.w - 18 - hsz.w / 2;
+    var ty = BOARD.y + 18 + vsz.h / 2;
+    var by = BOARD.y + BOARD.h - 18 - vsz.h / 2;
+    function cl(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
+    var best = null;
+    function consider(side, px, py) {
+      var d = Math.sqrt((cx - px) * (cx - px) + (cy - py) * (cy - py));
+      if (side === curSide) d -= 18; // 当前边优先，拐角处不来回跳
+      if (!best || d < best.d) best = { d: d, side: side, x: px, y: py };
     }
-    var minY = BOARD.y + pad + sz.h / 2;
-    var maxY = BOARD.y + BOARD.h - pad - sz.h / 2;
+    consider("top", cl(cx, lx, rx), yTop);
+    consider("bottom", cl(cx, lx, rx), yBot);
+    consider("left", xLeft, cl(cy, ty, by));
+    consider("right", xRight, cl(cy, ty, by));
+
+    // 同一条板边上的其它端子要避让，不允许叠在一起
+    var span = best.side === "top" || best.side === "bottom";
+    var myHalf = (span ? hsz.w : vsz.h) / 2;
+    var lo = span ? lx : ty;
+    var hi = span ? rx : by;
+    var occ = [];
+    allPortIds().forEach(function (oid) {
+      if (oid === id) return;
+      var ost = portState(oid);
+      if (!ost || ost.side !== best.side) return;
+      var oposz = portSize(portById(oid), best.side);
+      var ohalf = (span ? oposz.w : oposz.h) / 2;
+      var oc = span ? ost.x : ost.y;
+      occ.push({ lo: oc - ohalf - 12, hi: oc + ohalf + 12 });
+    });
+    var t = span ? best.x : best.y;
+    function hits(v) {
+      for (var i = 0; i < occ.length; i++) if (v + myHalf > occ[i].lo && v - myHalf < occ[i].hi) return true;
+      return false;
+    }
+    if (hits(t)) {
+      var cands = [];
+      occ.forEach(function (o) { cands.push(o.lo - myHalf); cands.push(o.hi + myHalf); });
+      cands = cands.filter(function (v) { return v >= lo && v <= hi && !hits(v); });
+      cands.sort(function (a, b) { return Math.abs(a - t) - Math.abs(b - t); });
+      if (cands.length) t = cands[0];
+    }
+    if (span) best.x = t; else best.y = t;
     return {
-      x: BOARD.x + BOARD.w - 38 + sz.w / 2,
-      y: Math.round(cl(cy, minY, Math.max(minY, maxY)) * 10) / 10
+      side: best.side,
+      x: Math.round(best.x * 10) / 10,
+      y: Math.round(best.y * 10) / 10
     };
+  }
+
+  function allPortIds() {
+    return TOP_PORTS.map(function (t) { return t.id; })
+      .concat(BOTTOM_PORTS.map(function (b) { return b.id; }))
+      .concat(RIGHT_PORTS.map(function (r) { return r.id; }));
   }
 
   function buildPortGeom() {
     var geom = {};
-    function horizontalPort(id, side) {
+    allPortIds().forEach(function (id) {
       var port = portById(id);
       if (!port) return;
-      var n = port.pins.length;
+      var st = portState(id);
+      if (!st) return;
+      var side = st.side;
       var sz = portSize(port, side);
-      var w = sz.w, h = sz.h;
-      var c = portCenter(id);
-      if (!c) return;
-      var cx = c.x;
-      var y = side === "top" ? BOARD.y + 10 : BOARD.y + BOARD.h - 38;
-      var pinY = y + 14;
-      var startX = cx - (n - 1) * CONN_PIN_GAP / 2;
+      var n = port.pins.length;
+      if (side === "top" || side === "bottom") {
+        var w = sz.w, h = sz.h;
+        var cx = st.x;
+        var y = side === "top" ? BOARD.y + 10 : BOARD.y + BOARD.h - 38;
+        var pinY = y + 14;
+        var startX = cx - (n - 1) * CONN_PIN_GAP / 2;
+        geom[id] = {
+          id: id, port: port, side: side,
+          x: cx - w / 2, y: y, w: w, h: h,
+          pins: port.pins.map(function (pin, idx) {
+            return { id: pin.id, pin: pin, x: startX + idx * CONN_PIN_GAP, y: pinY };
+          }),
+          nameX: cx,
+          nameY: side === "top" ? y + h + 14 : y - 8,
+          nameAnchor: "middle"
+        };
+        return;
+      }
+      var vx = st.x - sz.w / 2;
+      var vy = st.y - sz.h / 2;
       geom[id] = {
         id: id, port: port, side: side,
-        x: cx - w / 2, y: y, w: w, h: h,
+        x: vx, y: vy, w: sz.w, h: sz.h,
         pins: port.pins.map(function (pin, idx) {
-          return { id: pin.id, pin: pin, x: startX + idx * CONN_PIN_GAP, y: pinY };
+          return { id: pin.id, pin: pin, x: vx + 14, y: vy + 13 + idx * CONN_ROW };
         }),
-        nameX: cx,
-        nameY: side === "top" ? y + h + 14 : y - 8,
-        nameAnchor: "middle"
-      };
-    }
-    TOP_PORTS.forEach(function (tp) { horizontalPort(tp.id, "top"); });
-    BOTTOM_PORTS.forEach(function (bp) { horizontalPort(bp.id, "bottom"); });
-    RIGHT_PORTS.forEach(function (rp) {
-      var port = portById(rp.id);
-      if (!port) return;
-      var n = port.pins.length;
-      var sz = portSize(port, "right");
-      var w = sz.w, h = sz.h;
-      var c = portCenter(rp.id);
-      if (!c) return;
-      var x = c.x - w / 2;
-      var y = c.y - h / 2;
-      geom[rp.id] = {
-        id: rp.id, port: port, side: "right",
-        x: x, y: y, w: w, h: h,
-        pins: port.pins.map(function (pin, idx) {
-          return { id: pin.id, pin: pin, x: x + 14, y: y + 13 + idx * CONN_ROW };
-        }),
-        nameX: BOARD.x + BOARD.w - 8,
-        nameY: y - 6,
-        nameAnchor: "end"
+        nameX: side === "left" ? BOARD.x + 8 : BOARD.x + BOARD.w - 8,
+        nameY: vy - 6,
+        nameAnchor: side === "left" ? "start" : "end"
       };
     });
     return geom;
@@ -874,6 +925,11 @@
           out += '<text class="conn__pinlabel mono" text-anchor="start" x="' + (pp.x + 5) + '" y="' + yBottom
             + '" transform="rotate(-90 ' + (pp.x + 5) + ' ' + yBottom + ')">' + esc(pp.pin.label) + "</text>";
         });
+      } else if (gm.side === "left") {
+        gm.pins.forEach(function (pp) {
+          out += '<text class="conn__pinlabel conn__pinlabel--left mono" text-anchor="start" x="' + (pp.x + 15)
+            + '" y="' + (pp.y + 3.4) + '">' + esc(pp.pin.label) + "</text>";
+        });
       } else {
         gm.pins.forEach(function (pp) {
           out += '<text class="conn__pinlabel conn__pinlabel--right mono" text-anchor="end" x="' + (pp.x - 15)
@@ -894,8 +950,7 @@
      [BOARD.x + 16, BOARD.y + BOARD.h - 16], [BOARD.x + BOARD.w - 16, BOARD.y + BOARD.h - 16]].forEach(function (c) {
       out += '<circle class="board__hole" cx="' + c[0] + '" cy="' + c[1] + '" r="5"/>';
     });
-    out += '<text class="pcb__brand" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 2) + '" text-anchor="middle">SimpleSensorSync</text>';
-    out += '<text class="pcb__brand-sub mono" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 20) + '" text-anchor="middle">V4 · SYNC BOARD · 5 PWM / 2 PPS OUT / 1 PPS IN</text>';
+    out += '<text class="pcb__brand" x="' + (BOARD.x + BOARD.w / 2) + '" y="' + (BOARD.y + BOARD.h / 2 + 8) + '" text-anchor="middle">SimpleSensorSync V4</text>';
     Object.keys(layout.geom).forEach(function (id) {
       out += renderConnector(layout.geom[id].port, layout.geom[id], layout);
     });

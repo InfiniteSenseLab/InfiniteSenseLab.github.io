@@ -461,12 +461,6 @@ html[data-theme="light"] {
   fill-opacity: 0.72;
   letter-spacing: 0.01em;
 }
-.pcb__brand-sub {
-  font-size: 9.6px;
-  fill: var(--text-soft);
-  fill-opacity: 0.55;
-  letter-spacing: 0.04em;
-}
 .pcb__chip-body {
   fill: var(--w-chip);
   stroke: var(--w-chip-edge);
@@ -537,6 +531,7 @@ html[data-theme="light"] {
   touch-action: none;
 }
 .conn__pinlabel--right { font-size: 10px; }
+.conn__pinlabel--left { font-size: 10px; }
 
 .pin__row { fill: transparent; transition: fill 0.12s var(--ease); }
 .pin__hit { fill: transparent; pointer-events: all; transition: fill 0.12s var(--ease); }
