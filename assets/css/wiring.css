@@ -209,6 +209,11 @@ html[data-theme="light"] {
 /* ---------- 工作台 ---------- */
 .wiring-workbench, .wiring-pinouts, .wiring-rules { padding-block: clamp(44px, 5vw, 72px); }
 .wiring-workbench { padding-top: 12px; }
+/* 工作台画布突破全站 1180px 文本栏，尽量占满视口宽度 */
+.wiring-workbench > .container {
+  max-width: none;
+  padding-inline: clamp(12px, 2vw, 28px);
+}
 .wiring-panel {
   margin-top: 26px;
   padding: 18px;
