@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#07090d" />
   <link rel="icon" href="../../assets/img/brand/logo-mark.png" />
   <link rel="stylesheet" href="../../assets/css/base.css?v=20261216v" />
-  <link rel="stylesheet" href="../../assets/css/product.css?v=20261216v" />
+  <link rel="stylesheet" href="../../assets/css/product.css?v=20261217a" />
   <script>
     // 在首帧前应用主题与语言，避免闪烁
     (function () {
@@ -22,7 +22,7 @@
     })();
   </script>
 </head>
-<body data-title-zh="SimpleSensorSync · 多传感器时间同步方案" data-title-en="SimpleSensorSync · Multi-sensor time synchronization">
+<body data-title-zh="SimpleSensorSync · 多传感器时间同步方案 · InfiniteSenseLab" data-title-en="SimpleSensorSync · Multi-sensor time synchronization · InfiniteSenseLab">
   <a class="sr-only" href="#main">Skip to content</a>
 
   <!-- ======================= Header（复用首页结构） ======================= -->
@@ -35,12 +35,14 @@
       <span class="brand__product">Sensing, Synchronized</span>
 
       <nav class="nav" aria-label="Main">
-        <a href="../../index.html#products" class="i18n-zh is-active" aria-current="page">产品</a>
-        <a href="../../index.html#products" class="i18n-en is-active" aria-current="page">Products</a>
+        <a href="../../index.html#products" class="i18n-zh" aria-current="page">产品</a>
+        <a href="../../index.html#products" class="i18n-en" aria-current="page">Products</a>
         <a href="../../index.html#capabilities" class="i18n-zh">技术能力</a>
         <a href="../../index.html#capabilities" class="i18n-en">Capabilities</a>
         <a href="docs.html" class="i18n-zh">文档</a>
         <a href="docs.html" class="i18n-en">Docs</a>
+        <a href="studio.html" class="i18n-zh">配置工具</a>
+        <a href="studio.html" class="i18n-en">Studio</a>
         <a href="../../index.html#about" class="i18n-zh">关于</a>
         <a href="../../index.html#about" class="i18n-en">About</a>
       </nav>
@@ -64,9 +66,10 @@
     </div>
 
     <nav class="mobile-nav" data-mobile-nav aria-label="Mobile">
-      <a href="../../index.html#products"><span class="i18n-zh">产品</span><span class="i18n-en">Products</span></a>
+      <a href="../../index.html#products" aria-current="page"><span class="i18n-zh">产品</span><span class="i18n-en">Products</span></a>
       <a href="../../index.html#capabilities"><span class="i18n-zh">技术能力</span><span class="i18n-en">Capabilities</span></a>
-      <a href="docs.html"><span class="i18n-zh">SimpleSensorSync 文档中心</span><span class="i18n-en">SimpleSensorSync Docs</span></a>
+      <a href="docs.html"><span class="i18n-zh">文档</span><span class="i18n-en">Docs</span></a>
+      <a href="studio.html"><span class="i18n-zh">配置工具</span><span class="i18n-en">Studio</span></a>
       <a href="../../index.html#about"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
     </nav>
   </header>
@@ -105,15 +108,10 @@
           </h1>
 
           <p class="product-hero__lead i18n-zh">
-            一块板把相机、IMU、激光雷达和 GPS 放进同一条时间轴：五路同源 PWM 触发相位锁定，两路 PPS 为雷达与工业 IMU 授时，
-            一路 PPS 从 GNSS 取基准秒。每个触发上升沿由板载微控制器打上微秒级时间戳回传上位机，
-            融合算法拿到的每一帧都自带可对齐的时间。
+            一块板把相机、IMU、激光雷达和 GPS 放进同一条时间轴：五路同源 PWM 触发相位锁定，两路 PPS 为雷达与工业 IMU 授时，一路 PPS 从 GNSS 取基准秒。每个触发上升沿由板载微控制器打上微秒级时间戳回传上位机，融合算法拿到的每一帧都自带可对齐的时间。
           </p>
           <p class="product-hero__lead i18n-en">
-            One board puts cameras, IMUs, LiDARs and GPS on a single timeline: five phase-locked PWM triggers,
-            two PPS outputs disciplining LiDARs and industrial IMUs, one PPS input taking the second from GNSS.
-            Every trigger edge is timestamped on-board to the microsecond and reported to the host, so each frame
-            arrives ready to align.
+            One board puts cameras, IMUs, LiDARs and GPS on a single timeline: five phase-locked PWM triggers, two PPS outputs disciplining LiDARs and industrial IMUs, one PPS input taking the second from GNSS. Every trigger edge is timestamped on-board to the microsecond and reported to the host, so each frame arrives ready to align.
           </p>
 
           <div class="product-kpis">
@@ -195,14 +193,10 @@
           <h2 class="section-title i18n-zh">同步不是“对表”，而是让所有触发共用一个相位</h2>
           <h2 class="section-title i18n-en">Sync is not clock correction — it is one shared phase for every trigger</h2>
           <p class="section-desc i18n-zh">
-            SimpleSensorSync 把时间问题拆成两件事：板卡与上位机的时钟对齐（t_pc == t_sys），
-            以及板内向所有传感器分发的同源触发。前者决定时间戳属于哪条时间轴，后者决定不同频率的传感器
-            是否真的在同一时刻采样。
+            SimpleSensorSync 把时间问题拆成两件事：板卡与上位机的时钟对齐（t_pc == t_sys），以及板内向所有传感器分发的同源触发。前者决定时间戳属于哪条时间轴，后者决定不同频率的传感器是否真的在同一时刻采样。
           </p>
           <p class="section-desc i18n-en">
-            SimpleSensorSync splits the timing problem in two: aligning the board clock with the host
-            (t_pc == t_sys), and distributing one homologous trigger to every sensor. The first decides which
-            timeline a timestamp belongs to; the second decides whether differently-rated sensors sample the same instant.
+            SimpleSensorSync splits the timing problem in two: aligning the board clock with the host (t_pc == t_sys), and distributing one homologous trigger to every sensor. The first decides which timeline a timestamp belongs to; the second decides whether differently-rated sensors sample the same instant.
           </p>
         </div>
 
@@ -210,8 +204,8 @@
           <div class="scope reveal" data-scope aria-label="同源 PWM 与 PPS 输出的同步时序">
             <div class="scope__bar">
               <div class="scope__lights" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="scope__title">sync_timing · window 1.0 s</span>
-              <span class="scope__live"><span class="dot"></span>PPS LOCKED</span>
+              <span class="scope__title"><span class="i18n-zh">同步时序 · 时间窗口 1.0 s</span><span class="i18n-en">sync timing · 1.0 s window</span></span>
+              <span class="scope__live"><span class="dot"></span><span class="i18n-zh">PPS 已锁定</span><span class="i18n-en">PPS locked</span></span>
             </div>
             <div class="scope__body"></div>
             <div class="scope__foot">
@@ -228,14 +222,10 @@
                 <h3 class="sync-step__title i18n-zh">上位机与板卡时钟对齐</h3>
                 <h3 class="sync-step__title i18n-en">Align the host and board clocks</h3>
                 <p class="i18n-zh">
-                  SDK 与固件之间周期性交换时间戳，估计链路单向时延与晶振偏差（<code class="mono">xtal_diff</code>），
-                  把上位机时间 t_pc 与系统时间 t_sys 校到同一参考；GPS 接入时再用 1PPS + GPRMC 估计
-                  t_sys = t_gps + Δt。
+                  SDK 与固件之间周期性交换时间戳，估计链路单向时延与晶振偏差（<code class="mono">xtal_diff</code>），把上位机时间 t_pc 与系统时间 t_sys 校到同一参考；GPS 接入时再用 1PPS + GPRMC 估计 t_sys = t_gps + Δt。
                 </p>
                 <p class="i18n-en">
-                  The SDK and firmware exchange timestamps periodically to estimate one-way delay and crystal
-                  deviation (<code class="mono">xtal_diff</code>), pulling t_pc and t_sys onto one reference. With
-                  a GNSS receiver attached, t_sys = t_gps + Δt is estimated from 1PPS + GPRMC.
+                  The SDK and firmware exchange timestamps periodically to estimate one-way delay and crystal deviation (<code class="mono">xtal_diff</code>), pulling t_pc and t_sys onto one reference. With a GNSS receiver attached, t_sys = t_gps + Δt is estimated from 1PPS + GPRMC.
                 </p>
               </div>
             </li>
@@ -245,13 +235,10 @@
                 <h3 class="sync-step__title i18n-zh">下发配置</h3>
                 <h3 class="sync-step__title i18n-en">Push the configuration</h3>
                 <p class="i18n-zh">
-                  一条 JSON 同时声明每路触发频率、网口 IP 与端口、三路串口波特率、是否启用 GPS 与 PPS 输出。
-                  配置写入后可掉电保持，也可以用出厂重置固件回到默认值。
+                  一条 JSON 同时声明每路触发频率、网口 IP 与端口、三路串口波特率、是否启用 GPS 与 PPS 输出。配置写入后可掉电保持，也可以用出厂重置固件回到默认值。
                 </p>
                 <p class="i18n-en">
-                  A single JSON frame declares every trigger rate, the IP and port, three UART baud rates, and
-                  whether GPS and PPS output are enabled. Settings survive power cycles and can be reset by the
-                  factory-reset firmware.
+                  A single JSON frame declares every trigger rate, the IP and port, three UART baud rates, and whether GPS and PPS output are enabled. Settings survive power cycles and can be reset by the factory-reset firmware.
                 </p>
               </div>
             </li>
@@ -261,13 +248,10 @@
                 <h3 class="sync-step__title i18n-zh">同源 PWM 触发</h3>
                 <h3 class="sync-step__title i18n-en">Trigger with homologous PWM</h3>
                 <p class="i18n-zh">
-                  五路 PWM 由同一时钟分频派生，频率不同但相位锁定。因此 10 Hz 的相机帧一定落在 100 Hz IMU
-                  采样的整数倍位置上——不是“大致同时”，而是结构上必然对齐。
+                  五路 PWM 由同一时钟分频派生，频率不同但相位锁定。因此 10 Hz 的相机帧一定落在 100 Hz IMU 采样的整数倍位置上——不是“大致同时”，而是结构上必然对齐。
                 </p>
                 <p class="i18n-en">
-                  All five PWM channels are divided from one clock, so different rates keep a locked phase. A
-                  10 Hz camera frame therefore always lands on an integer multiple of the 100 Hz IMU grid — not
-                  approximately together, but aligned by construction.
+                  All five PWM channels are divided from one clock, so different rates keep a locked phase. A 10 Hz camera frame therefore always lands on an integer multiple of the 100 Hz IMU grid — not approximately together, but aligned by construction.
                 </p>
               </div>
             </li>
@@ -278,13 +262,10 @@
                 <h3 class="sync-step__title i18n-en">Timestamp feedback and interpolation</h3>
                 <p class="i18n-zh">
                   每个触发上升沿由板卡打上微秒级时间戳，连同 8 位设备状态掩码回传（如
-                  <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>）。上位机按时间戳插值，
-                  即可把不同延迟的传感器数据归到同一时刻。
+                  <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>）。上位机按时间戳插值，即可把不同延迟的传感器数据归到同一时刻。
                 </p>
                 <p class="i18n-en">
-                  Every rising edge is stamped on-board to the microsecond and reported together with an 8-bit
-                  device mask (e.g. <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>). The host
-                  interpolates by timestamp and folds sensors with different latencies onto one instant.
+                  Every rising edge is stamped on-board to the microsecond and reported together with an 8-bit device mask (e.g. <code class="mono">{"f":"t","t":1234567890123456,"s":255}</code>). The host interpolates by timestamp and folds sensors with different latencies onto one instant.
                 </p>
               </div>
             </li>
@@ -293,7 +274,7 @@
 
         <figure class="align-fig reveal">
           <div class="align-fig__head">
-            <span class="mono">phase_lock · 1.000 s</span>
+            <span><span class="i18n-zh">相位锁定 · 1.000 s</span><span class="i18n-en">phase lock · 1.000 s</span></span>
             <span class="chip chip--accent"><span class="dot"></span>CAM_1 10 Hz / IMU_2 100 Hz</span>
           </div>
           <div class="align-fig__canvas">
@@ -369,7 +350,7 @@
             <h3 class="i18n-en">Homologous triggering</h3>
             <p class="i18n-zh">五路 PWM 由同一时钟派生，各自可编程频率，相位天然锁定；相机、IMU、外部设备可以按整数倍关系组合。</p>
             <p class="i18n-en">Five PWM channels divided from one clock, independently programmable, inherently phase-locked — mix cameras and IMUs in integer multiples.</p>
-            <span class="cap-card__tag mono">PWM × 5 · 1 Hz–10 kHz</span>
+            <span class="cap-card__tag"><span class="i18n-zh">五路同源触发，频率任配</span><span class="i18n-en">Five phase-locked triggers, any rate</span></span>
           </article>
 
           <article class="cap-card card--glow reveal">
@@ -382,7 +363,7 @@
             <h3 class="i18n-en">PPS / GPS time transfer</h3>
             <p class="i18n-zh">两路 PPS 输出以 1 Hz 秒脉冲加串口时间信息模拟 GPS，为雷达与工业 IMU 授时；一路 PPS 输入从 GNSS 取基准秒与 GPRMC。</p>
             <p class="i18n-en">Two PPS outputs emit a 1 Hz second pulse plus serial time-of-day, acting as a GPS to LiDARs and industrial IMUs; one PPS input takes the reference second and GPRMC from GNSS.</p>
-            <span class="cap-card__tag mono">PPS OUT × 2 · PPS IN × 1</span>
+            <span class="cap-card__tag"><span class="i18n-zh">两路授时输出，一路基准输入</span><span class="i18n-en">Two timing outputs, one reference input</span></span>
           </article>
 
           <article class="cap-card card--glow reveal">
@@ -396,7 +377,7 @@
             <h3 class="i18n-en">LiDAR + camera + IMU, mixed</h3>
             <p class="i18n-zh">8 个设备通道位（IMU_1/2、CAM_1–4、LASER、GPS）随触发帧一起上报状态掩码，任何组合都可追溯哪一帧在何时被触发。</p>
             <p class="i18n-en">Eight channel bits (IMU_1/2, CAM_1–4, LASER, GPS) ride along with every trigger frame, so any combination stays traceable to the instant it fired.</p>
-            <span class="cap-card__tag mono">BIT0–BIT7 status mask</span>
+            <span class="cap-card__tag"><span class="i18n-zh">每帧回传都写明触发了哪几路</span><span class="i18n-en">Each frame reports which channels fired</span></span>
           </article>
 
           <article class="cap-card card--glow reveal">
@@ -409,7 +390,7 @@
             <h3 class="i18n-en">C++ / Python SDK</h3>
             <p class="i18n-zh">C++ SDK 提供 Synchronizer 与 Messenger 订阅接口，Python 包 <code class="mono">infinite_sense_core</code> 提供同一套语义映射，覆盖 ROS1 / ROS2 场景。</p>
             <p class="i18n-en">The C++ SDK exposes Synchronizer plus Messenger subscriptions; the <code class="mono">infinite_sense_core</code> Python package mirrors the same semantics for ROS1 / ROS2 workflows.</p>
-            <span class="cap-card__tag mono">C++17 · PyPI 0.2.0</span>
+            <span class="cap-card__tag"><span class="i18n-zh">C++ 与 Python 同一套接口</span><span class="i18n-en">One API in C++ and Python</span></span>
           </article>
 
           <article class="cap-card card--glow reveal">
@@ -422,7 +403,7 @@
             <h3 class="i18n-en">Browser configuration tool</h3>
             <p class="i18n-zh">不装驱动、不写脚本，在浏览器里连上板卡即可改触发频率、IP、波特率并下发，适合现场快速换传感器组合。</p>
             <p class="i18n-en">No drivers, no scripts: connect the board in a browser, change trigger rates, IP and baud rates, and push. Built for swapping sensor rigs on site.</p>
-            <span class="cap-card__tag mono">WebSerial / 免安装</span>
+            <span class="cap-card__tag"><span class="i18n-zh">打开网页即用，不装驱动</span><span class="i18n-en">Plug &amp; play in the browser</span></span>
           </article>
 
           <article class="cap-card card--glow reveal">
@@ -435,7 +416,7 @@
             <h3 class="i18n-en">Logging and verification</h3>
             <p class="i18n-zh">分级日志记录同步状态与配置变更，四类 LED 分别指示系统、同步、触发、传输；GUI 实时画出 8 路触发节拍，异常一眼可辨。</p>
             <p class="i18n-en">Levelled logs capture sync state and configuration changes; four LEDs report system, sync, trigger and transfer. The GUI plots all eight trigger streams live.</p>
-            <span class="cap-card__tag mono">sys · sync · trig · link</span>
+            <span class="cap-card__tag"><span class="i18n-zh">四颗指示灯看清同步状态</span><span class="i18n-en">Four LEDs show the sync state</span></span>
           </article>
         </div>
       </div>
@@ -449,12 +430,10 @@
           <h2 class="section-title i18n-zh">所有会影响时间戳的参数，都写在明面上</h2>
           <h2 class="section-title i18n-en">Every parameter that touches a timestamp is stated up front</h2>
           <p class="section-desc i18n-zh">
-            下表以 V4 板为准，V3 与 MINI 在接口数量与结构上略有差异。带“详见文档”的条目指向对应章节，
-            含接线定义、时序图与电源注意事项。
+            下表以 V4 板为准，V3 与 MINI 在接口数量与结构上略有差异。带“详见文档”的条目指向对应章节，含接线定义、时序图与电源注意事项。
           </p>
           <p class="section-desc i18n-en">
-            The table describes the V4 board; V3 and MINI differ slightly in connector count and mechanical layout.
-            Rows marked with a documentation link point to connector pinouts, timing diagrams and power notes.
+            The table describes the V4 board; V3 and MINI differ slightly in connector count and mechanical layout. Rows marked with a documentation link point to connector pinouts, timing diagrams and power notes.
           </p>
         </div>
 
@@ -613,12 +592,11 @@
             下列型号已在示例工程与接线图鉴中验证。驱动侧的差异留给 SDK 示例层，硬件层始终是同五路触发与两路 PPS。
           </p>
           <p class="section-desc i18n-en">
-            The models below are covered by tested examples and wiring diagrams. Driver differences stay in the
-            example layer; the hardware layer is always the same five triggers and two PPS outputs.
+            The models below are covered by tested examples and wiring diagrams. Driver differences stay in the example layer; the hardware layer is always the same five triggers and two PPS outputs.
           </p>
         </div>
 
-        <!-- ===== 同步扇出时序图（纯 SVG + CSS 动画，无外部资源） ===== -->
+        <!-- ===== 同步扇出时序图 ===== -->
         <figure class="sync-anim card reveal" data-sync-anim>
           <div class="sync-anim__head">
             <span class="chip chip--accent sync-anim__tag"><span class="dot"></span><span class="i18n-zh">同步时序</span><span class="i18n-en">Sync timing</span></span>
@@ -859,7 +837,7 @@
               <li><strong>Livox</strong><span class="i18n-zh">Mid-360 / Mid-70 / Hub / Converter 1.0</span><span class="i18n-en">Mid-360 / Mid-70 / Hub / Converter 1.0</span></li>
               <li><strong>RoboSense</strong><span class="i18n-zh">速腾 · RS 系列</span><span class="i18n-en">RS series</span></li>
               <li><strong>Ouster</strong><span class="i18n-zh">OS 系列，PPS + 时间报文</span><span class="i18n-en">OS series, PPS + time packet</span></li>
-              <li><strong>Horizon / Tele-15</strong><span class="i18n-zh">先锋 / 泰览 系列</span><span class="i18n-en">Horizon / Tele-15 units</span></li>
+              <li><strong>Horizon / Tele-15</strong><span class="i18n-zh">先锋 / 泰览系列</span><span class="i18n-en">Horizon / Tele-15 units</span></li>
             </ul>
           </section>
 
@@ -1126,12 +1104,10 @@ python gui_main.py</pre>
             <h2 class="i18n-zh">把同步问题交给底板，把时间留给算法</h2>
             <h2 class="i18n-en">Hand synchronisation to the board, keep the time for your algorithms</h2>
             <p class="i18n-zh">
-              从产品概览读到系统解析，接线、烧录、SDK 与日志都能在同一份手册里查到。
-              遇到特定传感器组合或适配需求，直接在 Issues 里开一条就行。
+              从产品概览读到系统解析，接线、烧录、SDK 与日志都能在同一份手册里查到。遇到特定传感器组合或适配需求，直接在 Issues 里开一条就行。
             </p>
             <p class="i18n-en">
-              From the overview down to system internals, wiring, flashing, SDK and logging live in one manual.
-              For a specific sensor combination or a porting request, just open an issue.
+              From the overview down to system internals, wiring, flashing, SDK and logging live in one manual. For a specific sensor combination or a porting request, just open an issue.
             </p>
           </div>
           <div class="product-cta__actions">
@@ -1164,16 +1140,18 @@ python gui_main.py</pre>
         <div class="footer-col">
           <h4 class="i18n-zh">产品</h4>
           <h4 class="i18n-en">Product</h4>
-          <a href="index.html">SimpleSensorSync</a>
+          <a href="index.html" aria-current="page">SimpleSensorSync</a>
           <a href="../simplesensorsync-v5/index.html"><span class="i18n-zh">SimpleSensorSync V5（敬请期待）</span><span class="i18n-en">SimpleSensorSync V5 (coming soon)</span></a>
           <a href="docs.html"><span class="i18n-zh">文档中心</span><span class="i18n-en">Documentation</span></a>
+          <a href="studio.html"><span class="i18n-zh">配置工具</span><span class="i18n-en">Config studio</span></a>
           <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync" target="_blank" rel="noopener">GitHub</a>
         </div>
         <div class="footer-col">
           <h4 class="i18n-zh">资源</h4>
           <h4 class="i18n-en">Resources</h4>
           <a href="https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware" target="_blank" rel="noopener"><span class="i18n-zh">固件下载</span><span class="i18n-en">Firmware</span></a>
-          <a href="studio.html"><span class="i18n-zh">网页配置工具</span><span class="i18n-en">Config studio</span></a>
+          <a href="docs.html?doc=firmware"><span class="i18n-zh">配置文档</span><span class="i18n-en">Config manual</span></a>
+          <a href="wiring.html"><span class="i18n-zh">接线指导</span><span class="i18n-en">Wiring guide</span></a>
         </div>
         <div class="footer-col">
           <h4 class="i18n-zh">联系</h4>

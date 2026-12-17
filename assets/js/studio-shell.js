@@ -92,12 +92,16 @@
     });
   }
 
+  function setTitle(fw) {
+    // 标签页标题跟着固件版本走，收藏/多开时能分清是哪个版本
+    document.title = (isEnglish() ? "SimpleSensorSync Config Studio " : "SimpleSensorSync 配置工具 ") + fw + " · InfiniteSenseLab";
+  }
+
   function go(fw) {
     if (FIRMWARES.indexOf(fw) < 0) fw = DEFAULT_FW;
     syncBar(fw);
     mountFw(fw);
-    // 标签页标题跟着固件版本走，收藏/多开时能分清是哪个版本
-    document.title = "SimpleSensorSync Studio " + fw + " · InfiniteSenseLab";
+    setTitle(fw);
     try {
       window.history.replaceState({ fw: fw }, "", window.location.pathname + "?fw=" + fw + (window.location.hash || ""));
     } catch (e) { /* file:// 下 replaceState 可能被拒，忽略 */ }
@@ -117,6 +121,7 @@
 
     document.addEventListener("isl:lang", function () {
       applyI18n(panelRoot);
+      if (current) setTitle(current);
     });
 
     window.addEventListener("popstate", function () { go(readFw()); });

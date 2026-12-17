@@ -650,12 +650,13 @@
   word-break: break-word;
 }
 
+/* 卡片底部的一句话说明（面向用户，中英成对） */
 .cap-card__tag {
   margin-top: auto;
   padding-top: 8px;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
   color: var(--faint);
 }
 

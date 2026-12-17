@@ -1365,9 +1365,10 @@
           return;
         }
       }
-      // 拖动画布空白处平移整个画布；线缆 / 引脚保留点击高亮，触屏保留原生横向滚动
+      // 拖动画布空白处平移整个画布（鼠标与触屏都走 viewBox 平移）；
+      // 线缆 / 引脚保留点击高亮。触屏横向手势交给容器原生滚动，
+      // 纵向手势由这里接管——见 wiring.css 里 .wiring-svg 的 touch-action: pan-x。
       if (e.target.closest && e.target.closest(".wire, .pin")) return;
-      if (e.pointerType === "touch") return;
       var rect = svg.getBoundingClientRect();
       if (!rect.width) return;
       panState = {

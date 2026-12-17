@@ -402,6 +402,8 @@ html[data-theme="light"] {
   background: var(--w-canvas);
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  /* 触屏：横向手势留给容器原生滚动，纵向手势交给 JS 平移 viewBox */
+  touch-action: pan-x;
 }
 .wiring-canvas__hint {
   display: none;
@@ -425,6 +427,7 @@ html[data-theme="light"] {
   font-family: var(--font-sans);
   user-select: none;
   cursor: grab;
+  touch-action: pan-x;
 }
 .wiring-svg.is-panning { cursor: grabbing; }
 .wiring-canvas.is-panning .wiring-svg,
