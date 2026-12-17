@@ -586,6 +586,8 @@ html[data-theme="light"] {
 .device__sub { font-size: 12px; fill: var(--muted); }
 .device.is-draggable { cursor: grab; touch-action: none; }
 .device.is-draggable:hover .device__box { stroke: var(--accent); }
+.device.is-selected .device__box { stroke: var(--accent); stroke-width: 2.2; }
+.device.is-selected .device__title { fill: var(--accent); }
 .wiring-svg.is-dragging .device.is-draggable { cursor: grabbing; }
 .wiring-svg.is-dragging .wire { transition: none; }
 

@@ -99,6 +99,8 @@
     seqCounters: {},
     positions: {},
     portPositions: {},
+    rot: {},              // 设备旋转（顺时针 90° 的步数 0..3）
+    selectedDev: null,    // 画布里选中的设备（选中后按 Tab 旋转）
     pan: { x: 0, y: 0 },
     sc: null,
     layout: null
@@ -127,6 +129,21 @@
     var maxRow = 0;
     dev.pins.forEach(function (p) { maxRow = Math.max(maxRow, p.row || 0); });
     return DEV_HEADER + (maxRow + 1) * DEV_ROW + DEV_PAD;
+  }
+  /* 设备旋转：state.rot[devId] = 顺时针 90° 的步数（0..3）。
+     卡片竖版尺寸固定为 DEV_W × devHeight()，旋转后宽高互换，内容整体绕中心转。 */
+  var SIDE_CW = { left: "top", top: "right", right: "bottom", bottom: "left" };
+  function rotOf(id) { return ((state.rot[id] || 0) % 4 + 4) % 4; }
+  function rotateSide(side, rot) {
+    var s = side;
+    for (var i = 0; i < rot; i++) s = SIDE_CW[s] || s;
+    return s;
+  }
+  // 把竖版卡片坐标里的点绕中心顺时针转 rot 个 90°，换算到旋转后（可能横版）的框内
+  function rotateLocal(px, py, bw, bh, rot) {
+    var dx = px - bw / 2, dy = py - bh / 2;
+    for (var i = 0; i < rot; i++) { var nx = -dy; dy = dx; dx = nx; }
+    return { x: dx + (rot % 2 ? bh : bw) / 2, y: dy + (rot % 2 ? bw : bh) / 2 };
   }
   function rectsIntersect(a, b) {
     return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -574,13 +591,15 @@
     var devs = {};
     var placedRects = [];
     sc.devices.forEach(function (dev) {
-      var w = DEV_W, h = devHeight(dev);
+      var bw = DEV_W, bh = devHeight(dev);
+      var rot = rotOf(dev.id);
+      var w = rot % 2 ? bh : bw, h = rot % 2 ? bw : bh;
       var pos = state.positions[dev.id];
       if (!pos) {
         pos = findFreeSpot(w, h, placedRects, devPref[dev.id]);
         state.positions[dev.id] = pos;
       }
-      devs[dev.id] = { id: dev.id, dev: dev, x: pos.x, y: pos.y, w: w, h: h };
+      devs[dev.id] = { id: dev.id, dev: dev, x: pos.x, y: pos.y, w: w, h: h, bw: bw, bh: bh, rot: rot };
       placedRects.push(devs[dev.id]);
     });
 
@@ -596,14 +615,16 @@
     var devPins = {};
     Object.keys(devs).forEach(function (id) {
       var dr = devs[id];
+      var rot = dr.rot || 0;
       dr.dev.pins.forEach(function (pin) {
-        var side = devSides[id] || pin.side || "left";
-        var py = dr.y + DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
+        var baseSide = devSides[id] || pin.side || "left";
+        var by = DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
+        var p = rotateLocal(baseSide === "left" ? 0 : dr.bw, by, dr.bw, dr.bh, rot);
         devPins["d:" + id + "." + pin.id] = {
           key: "d:" + id + "." + pin.id,
-          x: side === "left" ? dr.x : dr.x + dr.w,
-          y: py,
-          side: side,
+          x: dr.x + p.x,
+          y: dr.y + p.y,
+          side: rotateSide(baseSide, rot),
           devId: id
         };
       });
@@ -1091,26 +1112,33 @@
       var dr = layout.devs[did];
       var dev = dr.dev;
       var draggable = Object.prototype.hasOwnProperty.call(layout.devSides, did);
-      devices += '<g class="device device--' + esc(dev.type) + (draggable ? " is-draggable" : "") + '" data-device="' + esc(did) + '"'
-        + (draggable ? ' data-draggable="true"' : "") + '>';
-      devices += '<rect class="device__box" x="' + dr.x + '" y="' + dr.y + '" width="' + dr.w + '" height="' + dr.h + '" rx="12"/>';
-      devices += '<rect class="device__iconbox" x="' + (dr.x + 12) + '" y="' + (dr.y + 12) + '" width="30" height="30" rx="8"/>';
-      devices += '<g transform="translate(' + (dr.x + 17) + ',' + (dr.y + 17) + ') scale(0.83)" class="device__glyph">' + icon(dev.type) + "</g>";
-      devices += '<text class="device__title" x="' + (dr.x + 52) + '" y="' + (dr.y + 23) + '">' + esc(t(dev.title)) + "</text>";
-      devices += '<text class="device__sub" x="' + (dr.x + 52) + '" y="' + (dr.y + 39) + '">' + esc(t(dev.sub)) + "</text>";
+      var rot = dr.rot || 0;
+      // 卡片内容始终按竖版（bw × bh）排版，再整体绕框心旋转；bx/by 是竖版框的左上角
+      var bx = dr.x + (dr.w - dr.bw) / 2;
+      var by = dr.y + (dr.h - dr.bh) / 2;
+      var cx = dr.x + dr.w / 2, cy = dr.y + dr.h / 2;
+      devices += '<g class="device device--' + esc(dev.type) + (draggable ? " is-draggable" : "")
+        + (state.selectedDev === did ? " is-selected" : "") + '" data-device="' + esc(did) + '" data-rot="' + rot + '"'
+        + (draggable ? ' data-draggable="true"' : "")
+        + (rot ? ' transform="rotate(' + (rot * 90) + ' ' + cx + ' ' + cy + ')"' : '') + '>';
+      devices += '<rect class="device__box" x="' + bx + '" y="' + by + '" width="' + dr.bw + '" height="' + dr.bh + '" rx="12"/>';
+      devices += '<rect class="device__iconbox" x="' + (bx + 12) + '" y="' + (by + 12) + '" width="30" height="30" rx="8"/>';
+      devices += '<g transform="translate(' + (bx + 17) + ',' + (by + 17) + ') scale(0.83)" class="device__glyph">' + icon(dev.type) + "</g>";
+      devices += '<text class="device__title" x="' + (bx + 52) + '" y="' + (by + 23) + '">' + esc(t(dev.title)) + "</text>";
+      devices += '<text class="device__sub" x="' + (bx + 52) + '" y="' + (by + 39) + '">' + esc(t(dev.sub)) + "</text>";
       dev.pins.forEach(function (pin) {
         var side = layout.devSides[did] || pin.side || "left";
         var key = "d:" + did + "." + pin.id;
         var nets = layout.pinNets[key] || [];
         var net = nets.length ? nets[0] : "";
-        var py = dr.y + DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
-        var x = side === "left" ? dr.x : dr.x + dr.w;
-        var textX = side === "left" ? dr.x + 14 : dr.x + dr.w - 14;
+        var py = by + DEV_HEADER + (pin.row || 0) * DEV_ROW + DEV_ROW / 2;
+        var x = side === "left" ? bx : bx + dr.bw;
+        var textX = side === "left" ? bx + 14 : bx + dr.bw - 14;
         var anchor = side === "left" ? "start" : "end";
         devices += '<g class="pin pin--' + pin.kind + '" data-net="' + esc(net) + '">';
         devices += "<title>" + esc(pin.label) + "</title>";
-        devices += '<rect class="pin__row" x="' + (dr.x + 4) + '" y="' + (py - DEV_ROW / 2) + '" width="' + (dr.w - 8) + '" height="' + (DEV_ROW - 2) + '" rx="4"/>';
-        devices += '<rect class="pin__swatch" x="' + (side === "left" ? dr.x + 7 : dr.x + dr.w - 10) + '" y="' + (py - 5) + '" width="3.2" height="10" rx="1.6" fill="var(--kw-' + pin.kind + ')"/>';
+        devices += '<rect class="pin__row" x="' + (bx + 4) + '" y="' + (py - DEV_ROW / 2) + '" width="' + (dr.bw - 8) + '" height="' + (DEV_ROW - 2) + '" rx="4"/>';
+        devices += '<rect class="pin__swatch" x="' + (side === "left" ? bx + 7 : bx + dr.bw - 10) + '" y="' + (py - 5) + '" width="3.2" height="10" rx="1.6" fill="var(--kw-' + pin.kind + ')"/>';
         devices += '<text class="pin__label mono" x="' + textX + '" y="' + (py + 3.6) + '" text-anchor="' + anchor + '">' + esc(pin.label) + "</text>";
         devices += '<circle class="pin__dot" cx="' + x + '" cy="' + py + '" r="' + (net ? 3.6 : 2.4) + '"/>';
         devices += "</g>";
@@ -1213,9 +1241,11 @@
     state.seqCounters = {};
     state.positions = {};
     state.portPositions = {};
+    state.rot = {};
     state.pan = { x: 0, y: 0 };
     state.hoverNet = null;
     state.selectedNet = null;
+    state.selectedDev = null;
     state.layout = null;
     dragState = null;
     panState = null;
@@ -1243,6 +1273,7 @@
   function configChanged() {
     state.hoverNet = null;
     state.selectedNet = null;
+    state.selectedDev = null;
     state.sc = buildCanvasScenario();
     renderPalette();
     renderStage();
@@ -1399,6 +1430,82 @@
     return { x: x, y: y };
   }
 
+  // 旋转会换宽高：先以原中心为准落位，压到板框或别的设备时在附近找最近的空位
+  function nearestFreePos(x, y, w, h, selfId) {
+    var direct = clampDevicePos(x, y, w, h, selfId);
+    if (direct) return direct;
+    var best = null, bestD = Infinity;
+    for (var dy = -240; dy <= 240; dy += 12) {
+      for (var dx = -240; dx <= 240; dx += 12) {
+        var d = Math.abs(dx) + Math.abs(dy);
+        if (d >= bestD) continue;
+        var p = clampDevicePos(x + dx, y + dy, w, h, selfId);
+        if (p) { best = p; bestD = d; }
+      }
+    }
+    if (best) return best;
+    // 周围实在挤不下：退回整幅画布找空位（和首次落位用同一套）
+    if (state.layout) {
+      var rects = [];
+      Object.keys(state.layout.devs).forEach(function (id) {
+        if (id === selfId) return;
+        var r = state.layout.devs[id];
+        rects.push({ x: r.x, y: r.y, w: r.w, h: r.h });
+      });
+      var pref = (x + w / 2) < BOARD.x + BOARD.w / 2 ? "left" : "right";
+      var spot = findFreeSpot(w, h, rects, pref);
+      if (spot) return spot;
+    }
+    return {
+      x: Math.round(Math.min(Math.max(x, 8), VB.w - w - 8)),
+      y: Math.round(Math.min(Math.max(y, 8), VB.h - h - 8))
+    };
+  }
+
+  function setSelectedDev(id) {
+    state.selectedDev = id || null;
+    if (state.selectedDev) {
+      // 把焦点从按钮上挪开，否则 Tab 会被留给键盘导航而不是旋转设备
+      var ae = document.activeElement;
+      if (ae && ae !== document.body && ae.blur) ae.blur();
+    }
+    var svg = document.getElementById("wiringSvg");
+    if (!svg) return;
+    Array.prototype.forEach.call(svg.querySelectorAll(".device"), function (node) {
+      node.classList.toggle("is-selected", node.getAttribute("data-device") === state.selectedDev);
+    });
+  }
+
+  // 选中设备后按 Tab 旋转 90°（Shift+Tab 反向）；双面出线的固定设备不转
+  function rotateSelectedDev(dir) {
+    var id = state.selectedDev;
+    if (!id || !state.layout) return false;
+    var dr = state.layout.devs[id];
+    if (!dr) return false;
+    if (!Object.prototype.hasOwnProperty.call(state.layout.devSides, id)) return false;
+    var rot = ((dr.rot || 0) + (dir < 0 ? 3 : 1)) % 4;
+    var w = rot % 2 ? dr.bh : dr.bw;
+    var h = rot % 2 ? dr.bw : dr.bh;
+    var cx = dr.x + dr.w / 2, cy = dr.y + dr.h / 2;
+    var pos = nearestFreePos(Math.round(cx - w / 2), Math.round(cy - h / 2), w, h, id);
+    state.rot[id] = rot;
+    state.positions[id] = pos;
+    updateSvgOnly();
+    return true;
+  }
+
+  function bindKeyboard() {
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { if (state.selectedDev) setSelectedDev(null); return; }
+      if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey || !state.selectedDev) return;
+      // 焦点还在按钮 / 链接上时，把 Tab 留给键盘导航
+      var ae = document.activeElement;
+      if (ae && ae !== document.body && ae.closest && ae.closest("button, a[href], input, select, textarea, [tabindex]")) return;
+      e.preventDefault();
+      rotateSelectedDev(e.shiftKey ? -1 : 1);
+    });
+  }
+
   // 板框整块可拖：端子位置是绝对坐标，板动时一起平移（连在板上的触点才不会脱开）
   function setBoardPos(x, y) {
     var dx = x - BOARD.x, dy = y - BOARD.y;
@@ -1440,10 +1547,12 @@
       var svg = document.getElementById("wiringSvg");
       if (!svg || !state.layout) return;
       var target = e.target.closest ? e.target.closest(".device[data-draggable='true']") : null;
+      if (!target && state.selectedDev) setSelectedDev(null);
       if (target) {
         var did = target.getAttribute("data-device");
         var dr = state.layout.devs[did];
         if (!dr) return;
+        if (state.selectedDev !== did) setSelectedDev(did);
         var p = svgPoint(svg, e);
         dragState = {
           pointerId: e.pointerId, devId: did, start: p,
@@ -1701,9 +1810,11 @@
       resetBtn.addEventListener("click", function () {
         state.positions = {};
         state.portPositions = {};
+        state.rot = {};
         state.pan = { x: 0, y: 0 };
         state.hoverNet = null;
         state.selectedNet = null;
+        state.selectedDev = null;
         dragState = null;
         portDragState = null;
         boardDragState = null;
@@ -1724,6 +1835,7 @@
     locale = document.documentElement.dataset.lang || "zh";
     bindToolbar();
     bindCanvasPointer();
+    bindKeyboard();
     fetch(dataUrl(), { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
