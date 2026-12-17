@@ -89,15 +89,13 @@
             <span class="i18n-en">Configure the sync board in your browser &mdash; nothing to install</span>
           </h1>
           <p class="studio-hero__lede i18n-zh">
-            用 Web Serial 直连 Type-C 串口，读取设备当前的 IP、触发频率与占空比、串口波特率、功能开关，
-            改完一键写回。两版固件的配置键完全不同，页面顶部的版本开关会整套替换表单与说明——
-            选错版本时，设备只会忽略不认识的键并保留原值，不会写坏配置。
+            用 Web Serial 直连 Type-C 串口，读取并一键写回设备配置（IP、触发频率与占空比、波特率、功能开关）。
+            顶部可切换 V4-2026 / V4-2027 两版固件，配置键不同，选错版本不会写坏配置。
           </p>
           <p class="studio-hero__lede i18n-en">
-            Connect the Type-C serial port over Web Serial, read back the board's IP, trigger rates and duties,
-            UART baud rates and feature switches, then write the whole set back in one click. The two firmware
-            builds use different config keys, so the version switch at the top of the page replaces the entire form
-            and its documentation; a key the firmware does not know is ignored and the previous value is kept.
+            Connect over Web Serial to read and write the board's config (IP, trigger rates and duties, baud rates,
+            feature switches) in one click. Switch firmware V4-2026 / V4-2027 at the top — keys differ, but a wrong
+            choice cannot corrupt the config.
           </p>
           <div class="studio-hero__chips">
             <span class="chip chip--accent i18n-zh">Chrome / Edge 桌面版</span>
