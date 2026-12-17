@@ -104,7 +104,9 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
   触屏上横向手势仍走容器的原生横向滚动，纵向手势由 `viewBox` 平移接管（`.wiring-svg` / `.wiring-canvas`
   用 `touch-action: pan-x`，设备与端子本身是 `touch-action: none`，所以拖拽不受影响）；
   引脚自动朝向板卡；连线用 A* 正交最短路（带启发式；板框、设备框为障碍，障碍外侧留分层车道，
-  弯折、重复线段、交叉都有惩罚，端点先垂直出线再入轨），拖动时实时重排；
+  弯折、重复线段、交叉都有惩罚，端点先垂直出线再入轨；弯折成本还按「距这条线的设备端多远」加权
+  ——`gridRoute(start, goal, obstacles, usedSegs, far, startDir, endDir)`，越靠近设备端拐越便宜
+  （0.3 倍 BEND）、越靠近板端拐越贵（1.7 倍），起止方向也计入，所以走线会尽量晚拐），拖动时实时重排；
   标签做成线上的胶囊小标，动态选位并避让设备、板框与已有标签；工具条「重置位置」恢复默认摆位。
   默认摆位按设备接入的板边放置（顶边器件在板上方、底边器件在下方、右侧器件在右边）。
   线色由 `kind` 映射到 `--kw-*` 变量（`trigger/pps/uart/p12/p5/p33/gnd/data/nc`），深/浅主题自动换色。

@@ -724,7 +724,9 @@
     return top;
   }
 
-  function gridRoute(start, goal, obstacles, usedSegs) {
+  // far：这条线的「设备端」端点——拐弯越靠近设备端越好（贴板子的拐弯很丑，尽量晚拐）
+  // startDir / endDir：出板段、进设备段的走向（1 横 2 竖），用来给两端拐弯也计费
+  function gridRoute(start, goal, obstacles, usedSegs, far, startDir, endDir) {
     var xsSet = {}, ysSet = {};
     function addX(v) { xsSet[Math.round(v * 100) / 100] = true; }
     function addY(v) { ysSet[Math.round(v * 100) / 100] = true; }
@@ -748,26 +750,34 @@
     var sx = idx(X, start.x), sy = idx(Y, start.y), gx = idx(X, goal.x), gy = idx(Y, goal.y);
     if (sx < 0 || sy < 0 || gx < 0 || gy < 0) return null;
     var nx = X.length, ny = Y.length;
-    var total = nx * ny * 3;
+    var total = nx * ny * 3 + 1; // 末尾多一格：虚拟终点（用于结算进设备段的拐弯）
+    var goalNode = nx * ny * 3;
     var dist = new Float64Array(total); dist.fill(Infinity);
     var prev = new Int32Array(total); prev.fill(-1);
     var dirs = new Int8Array(total); // 0 none, 1 H, 2 V
     var heap = [];
-    var startId = ((sy * nx + sx) * 3);
+    var startId = ((sy * nx + sx) * 3) + (startDir || 0);
     dist[startId] = 0;
     var BEND = 48;
+    var farPt = far || goal;
+    var span = Math.abs(goal.x - start.x) + Math.abs(goal.y - start.y) || 1;
+    // 拐弯成本随「离设备端越来越远」线性上升：贴着设备端拐最便宜（0.3 倍），贴着另一端拐最贵（1.7 倍）
+    function turnCost(x, y) {
+      var d = Math.abs(x - farPt.x) + Math.abs(y - farPt.y);
+      var f = Math.min(1, d / span);
+      return BEND * (0.3 + 1.4 * f);
+    }
     function hcost(xi, yi) {
       return Math.abs(X[gx] - X[xi]) + Math.abs(Y[gy] - Y[yi]);
     }
     heapPush(heap, startId, hcost(sx, sy), 0);
-    var goalIds = [((gy * nx + gx) * 3), ((gy * nx + gx) * 3) + 1, ((gy * nx + gx) * 3) + 2];
+    var goalCell = gy * nx + gx;
     var found = -1;
     while (heap.length) {
       var top = heapPop(heap);
       var id = top.node;
       if (top.g > dist[id] + 1e-6) continue;
-      for (var gi = 0; gi < 3; gi++) if (id === goalIds[gi]) { found = id; break; }
-      if (found >= 0) break;
+      if (id === goalNode) { found = id; break; }
       var dir = id % 3;
       var cell = (id - dir) / 3;
       var xi = cell % nx, yi = (cell - xi) / nx;
@@ -782,7 +792,7 @@
         var x1 = X[xi], y1 = Y[yi], x2 = X[nxi], y2 = Y[nyi];
         if (segmentBlocked(x1, y1, x2, y2, obstacles)) continue;
         var len = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-        var cost = len + (dir !== 0 && dir !== mv.d ? BEND : 0) + wirePenalty(x1, y1, x2, y2, usedSegs);
+        var cost = len + (dir !== 0 && dir !== mv.d ? turnCost(x1, y1) : 0) + wirePenalty(x1, y1, x2, y2, usedSegs);
         var nid = ((nyi * nx + nxi) * 3) + mv.d;
         var nd = dist[id] + cost;
         if (nd < dist[nid] - 1e-6) {
@@ -790,11 +800,20 @@
           prev[nid] = id;
           heapPush(heap, nid, nd + hcost(nxi, nyi), nd);
         }
+        if (nyi * nx + nxi === goalCell) {
+          // 到达设备端逃生点后，如果走向与进设备段不一致，还要再拐一次（贴设备端，便宜）
+          var fcost = nd + (endDir && mv.d !== endDir ? turnCost(x2, y2) : 0);
+          if (fcost < dist[goalNode] - 1e-6) {
+            dist[goalNode] = fcost;
+            prev[goalNode] = nid;
+            heapPush(heap, goalNode, fcost, fcost);
+          }
+        }
       }
     }
     if (found < 0) return null;
     var cells = [];
-    var cur = found;
+    var cur = found === goalNode ? prev[found] : found;
     while (cur >= 0) {
       var cdir = cur % 3;
       var ccell = (cur - cdir) / 3;
@@ -812,7 +831,11 @@
     var pinB = { x: b.x, y: b.y };
     var escA = endpointEscape(pinA, a);
     var escB = endpointEscape(pinB, b);
-    var grid = gridRoute(escA, escB, obstacles, usedSegs);
+    // 板端 → 设备端时，设备端才是「远端」；设备 ↔ 设备时以终点（如主机）为远端
+    var farEsc = (a.key.charAt(0) === "b" && b.key.charAt(0) !== "b") ? escB : (b.key.charAt(0) === "b" ? escA : escB);
+    var dirA = (a.side === "left" || a.side === "right") ? 1 : 2;
+    var dirB = (b.side === "left" || b.side === "right") ? 1 : 2;
+    var grid = gridRoute(escA, escB, obstacles, usedSegs, farEsc, dirA, dirB);
     var path;
     if (grid && grid.length) {
       path = [pinA];
