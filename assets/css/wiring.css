@@ -494,7 +494,13 @@ html[data-theme="light"] {
   fill: var(--w-conn);
   stroke: var(--w-conn-edge);
   stroke-width: 1.1;
+  cursor: grab;
+  touch-action: none;
+  transition: stroke 0.15s var(--ease), stroke-width 0.15s var(--ease);
 }
+.conn:hover .conn__body { stroke: var(--accent); stroke-width: 1.5; }
+.wiring-svg.is-port-dragging .conn__body { cursor: grabbing; }
+.wiring-svg.is-port-dragging .wire { transition: none; }
 .conn.is-active .conn__body {
   fill: var(--w-conn-active);
   stroke: var(--accent);
@@ -505,6 +511,7 @@ html[data-theme="light"] {
   fill: var(--text-soft);
   fill-opacity: 0.72;
   letter-spacing: 0.01em;
+  pointer-events: none;
 }
 .conn.is-active .conn__name {
   fill: var(--text);
@@ -519,6 +526,7 @@ html[data-theme="light"] {
   stroke-width: 2.8px;
   stroke-linejoin: round;
   letter-spacing: 0.01em;
+  pointer-events: none;
 }
 .conn__pinlabel--right { font-size: 10px; }
 
@@ -619,19 +627,24 @@ html[data-theme="light"] {
 .wire.is-hot .wire__base { stroke-width: 3.4; }
 .wire.is-hot .wire__label { fill: var(--text); font-weight: 600; }
 
+.wire__label-bg {
+  fill: var(--w-label-halo);
+  stroke: var(--border);
+  stroke-width: 1;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease);
+}
 .wire__label {
   font-family: var(--font-mono);
   font-size: 12px;
   fill: var(--text-soft);
   text-anchor: middle;
-  paint-order: stroke;
-  stroke: var(--w-label-halo);
-  stroke-width: 4px;
-  stroke-linejoin: round;
   pointer-events: none;
   transition: opacity 0.15s var(--ease);
 }
-.wiring-svg.is-labels-off .wire__label { opacity: 0; }
+.wire.is-hot .wire__label-bg { stroke: var(--accent); }
+.wiring-svg.is-labels-off .wire__label,
+.wiring-svg.is-labels-off .wire__label-bg { opacity: 0; }
 
 /* ---------- 图例 / 提示 ---------- */
 .wiring-legend {

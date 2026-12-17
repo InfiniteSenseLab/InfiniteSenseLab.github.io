@@ -14,8 +14,13 @@
   var BOARD = { x: 460, y: 260, w: 520, h: 340, r: 24 };
   var CONN_PIN_GAP = 15;
   var CONN_ROW = 14;
-  var TOP_PWM = ["cam1", "cam2", "cam3", "cam4", "imu2"];
-  var TOP_CENTERS = [534, 621, 708, 795, 882];
+  var TOP_PORTS = [
+    { id: "cam1", cx: 534 },
+    { id: "cam2", cx: 621 },
+    { id: "cam3", cx: 708 },
+    { id: "cam4", cx: 795 },
+    { id: "imu2", cx: 882 }
+  ];
   var BOTTOM_PORTS = [
     { id: "ppsout1", cx: 590 },
     { id: "ppsout2", cx: 720 },
@@ -62,11 +67,13 @@
     instances: [],
     seqCounters: {},
     positions: {},
+    portPositions: {},
     pan: { x: 0, y: 0 },
     sc: null,
     layout: null
   };
   var dragState = null;
+  var portDragState = null;
   var panState = null;
 
   function t(pair) {
@@ -229,14 +236,78 @@
   }
 
   /* ------------------------------------------------------------------ layout */
+  function portSide(id) {
+    var i;
+    for (i = 0; i < TOP_PORTS.length; i++) if (TOP_PORTS[i].id === id) return "top";
+    for (i = 0; i < BOTTOM_PORTS.length; i++) if (BOTTOM_PORTS[i].id === id) return "bottom";
+    for (i = 0; i < RIGHT_PORTS.length; i++) if (RIGHT_PORTS[i].id === id) return "right";
+    return null;
+  }
+
+  function portSize(port, side) {
+    if (side === "top" || side === "bottom") {
+      return { w: port.pins.length * CONN_PIN_GAP + 16, h: 28 };
+    }
+    return { w: 28, h: port.pins.length * CONN_ROW + 12 };
+  }
+
+  function defaultPortCenter(id) {
+    var port = portById(id);
+    var side = portSide(id);
+    if (!port || !side) return null;
+    var sz = portSize(port, side);
+    if (side === "top") {
+      var tp = TOP_PORTS.filter(function (x) { return x.id === id; })[0];
+      return { x: tp.cx, y: BOARD.y + 10 + sz.h / 2 };
+    }
+    if (side === "bottom") {
+      var bp = BOTTOM_PORTS.filter(function (x) { return x.id === id; })[0];
+      return { x: bp.cx, y: BOARD.y + BOARD.h - 38 + sz.h / 2 };
+    }
+    var rp = RIGHT_PORTS.filter(function (x) { return x.id === id; })[0];
+    return { x: BOARD.x + BOARD.w - 38 + sz.w / 2, y: rp.y + sz.h / 2 };
+  }
+
+  function portCenter(id) {
+    var p = state.portPositions[id];
+    if (p) return { x: p.x, y: p.y };
+    return defaultPortCenter(id);
+  }
+
+  function clampPortCenter(id, cx, cy) {
+    var port = portById(id);
+    var side = portSide(id);
+    if (!port || !side) return null;
+    var sz = portSize(port, side);
+    var pad = 18;
+    function cl(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
+    if (side === "top" || side === "bottom") {
+      var minX = BOARD.x + pad + sz.w / 2;
+      var maxX = BOARD.x + BOARD.w - pad - sz.w / 2;
+      return {
+        x: Math.round(cl(cx, minX, Math.max(minX, maxX)) * 10) / 10,
+        y: side === "top" ? BOARD.y + 10 + sz.h / 2 : BOARD.y + BOARD.h - 38 + sz.h / 2
+      };
+    }
+    var minY = BOARD.y + pad + sz.h / 2;
+    var maxY = BOARD.y + BOARD.h - pad - sz.h / 2;
+    return {
+      x: BOARD.x + BOARD.w - 38 + sz.w / 2,
+      y: Math.round(cl(cy, minY, Math.max(minY, maxY)) * 10) / 10
+    };
+  }
+
   function buildPortGeom() {
     var geom = {};
-    function horizontalPort(id, cx, side) {
+    function horizontalPort(id, side) {
       var port = portById(id);
       if (!port) return;
       var n = port.pins.length;
-      var w = n * CONN_PIN_GAP + 16;
-      var h = 28;
+      var sz = portSize(port, side);
+      var w = sz.w, h = sz.h;
+      var c = portCenter(id);
+      if (!c) return;
+      var cx = c.x;
       var y = side === "top" ? BOARD.y + 10 : BOARD.y + BOARD.h - 38;
       var pinY = y + 14;
       var startX = cx - (n - 1) * CONN_PIN_GAP / 2;
@@ -251,23 +322,26 @@
         nameAnchor: "middle"
       };
     }
-    TOP_PWM.forEach(function (id, i) { horizontalPort(id, TOP_CENTERS[i], "top"); });
-    BOTTOM_PORTS.forEach(function (bp) { horizontalPort(bp.id, bp.cx, "bottom"); });
+    TOP_PORTS.forEach(function (tp) { horizontalPort(tp.id, "top"); });
+    BOTTOM_PORTS.forEach(function (bp) { horizontalPort(bp.id, "bottom"); });
     RIGHT_PORTS.forEach(function (rp) {
       var port = portById(rp.id);
       if (!port) return;
       var n = port.pins.length;
-      var w = 28;
-      var h = n * CONN_ROW + 12;
-      var x = BOARD.x + BOARD.w - 38;
+      var sz = portSize(port, "right");
+      var w = sz.w, h = sz.h;
+      var c = portCenter(rp.id);
+      if (!c) return;
+      var x = c.x - w / 2;
+      var y = c.y - h / 2;
       geom[rp.id] = {
         id: rp.id, port: port, side: "right",
-        x: x, y: rp.y, w: w, h: h,
+        x: x, y: y, w: w, h: h,
         pins: port.pins.map(function (pin, idx) {
-          return { id: pin.id, pin: pin, x: x + 14, y: rp.y + 13 + idx * CONN_ROW };
+          return { id: pin.id, pin: pin, x: x + 14, y: y + 13 + idx * CONN_ROW };
         }),
         nameX: BOARD.x + BOARD.w - 8,
-        nameY: rp.y - 6,
+        nameY: y - 6,
         nameAnchor: "end"
       };
     });
@@ -460,12 +534,12 @@
 
   function endpointEscape(pin, ep) {
     if (ep.key.charAt(0) === "b") {
-      if (ep.side === "top") return { x: pin.x, y: BOARD.y - 16 };
-      if (ep.side === "bottom") return { x: pin.x, y: BOARD.y + BOARD.h + 16 };
-      if (ep.side === "right") return { x: BOARD.x + BOARD.w + 16, y: pin.y };
-      if (ep.side === "left") return { x: BOARD.x - 16, y: pin.y };
+      if (ep.side === "top") return { x: pin.x, y: BOARD.y - 18 };
+      if (ep.side === "bottom") return { x: pin.x, y: BOARD.y + BOARD.h + 18 };
+      if (ep.side === "right") return { x: BOARD.x + BOARD.w + 18, y: pin.y };
+      if (ep.side === "left") return { x: BOARD.x - 18, y: pin.y };
     }
-    return escapePoint(pin, ep.side, 14);
+    return escapePoint(pin, ep.side, 16);
   }
 
   function buildObstacles(layout) {
@@ -492,29 +566,42 @@
     return false;
   }
 
-  function overlapPenalty(x1, y1, x2, y2, used) {
+  function wirePenalty(x1, y1, x2, y2, used) {
     var eps = 0.5, total = 0;
+    var isH = Math.abs(y1 - y2) < eps;
     for (var i = 0; i < used.length; i++) {
       var s = used[i];
-      if (Math.abs(y1 - y2) < eps && Math.abs(s.y1 - s.y2) < eps && Math.abs(y1 - s.y1) < eps) {
+      var sH = Math.abs(s.y1 - s.y2) < eps;
+      if (isH && sH && Math.abs(y1 - s.y1) < eps) {
         var lo = Math.max(Math.min(x1, x2), Math.min(s.x1, s.x2));
         var hi = Math.min(Math.max(x1, x2), Math.max(s.x1, s.x2));
         if (hi > lo + eps) total += 50 + (hi - lo) * 4;
-      } else if (Math.abs(x1 - x2) < eps && Math.abs(s.x1 - s.x2) < eps && Math.abs(x1 - s.x1) < eps) {
+      } else if (!isH && !sH && Math.abs(x1 - s.x1) < eps) {
         var lo2 = Math.max(Math.min(y1, y2), Math.min(s.y1, s.y2));
         var hi2 = Math.min(Math.max(y1, y2), Math.max(s.y1, s.y2));
         if (hi2 > lo2 + eps) total += 50 + (hi2 - lo2) * 4;
+      } else if (isH !== sH) {
+        // 垂直交叉：优先减少交叉点
+        var hx1, hx2, hy, vx, vy1, vy2;
+        if (isH) {
+          hx1 = Math.min(x1, x2); hx2 = Math.max(x1, x2); hy = y1;
+          vx = s.x1; vy1 = Math.min(s.y1, s.y2); vy2 = Math.max(s.y1, s.y2);
+        } else {
+          hx1 = Math.min(s.x1, s.x2); hx2 = Math.max(s.x1, s.x2); hy = s.y1;
+          vx = x1; vy1 = Math.min(y1, y2); vy2 = Math.max(y1, y2);
+        }
+        if (vx > hx1 + eps && vx < hx2 - eps && hy > vy1 + eps && hy < vy2 - eps) total += 22;
       }
     }
     return total;
   }
 
-  function heapPush(heap, node, cost) {
-    heap.push({ node: node, cost: cost });
+  function heapPush(heap, node, f, g) {
+    heap.push({ node: node, f: f, g: g });
     var i = heap.length - 1;
     while (i > 0) {
       var p = (i - 1) >> 1;
-      if (heap[p].cost <= heap[i].cost) break;
+      if (heap[p].f <= heap[i].f) break;
       var tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp;
       i = p;
     }
@@ -526,8 +613,8 @@
       var i = 0;
       for (;;) {
         var l = i * 2 + 1, r = l + 1, sm = i;
-        if (l < heap.length && heap[l].cost < heap[sm].cost) sm = l;
-        if (r < heap.length && heap[r].cost < heap[sm].cost) sm = r;
+        if (l < heap.length && heap[l].f < heap[sm].f) sm = l;
+        if (r < heap.length && heap[r].f < heap[sm].f) sm = r;
         if (sm === i) break;
         var tmp = heap[sm]; heap[sm] = heap[i]; heap[i] = tmp;
         i = sm;
@@ -543,6 +630,8 @@
     addX(start.x); addX(goal.x); addY(start.y); addY(goal.y);
     obstacles.forEach(function (o) {
       addX(o.x); addX(o.x + o.w); addY(o.y); addY(o.y + o.h);
+      // 障碍外侧再加一圈走线车道，让绕行线整齐分层
+      addX(o.x - 8); addX(o.x + o.w + 8); addY(o.y - 8); addY(o.y + o.h + 8);
     });
     [14, 22, 30, 38, 46].forEach(function (off) {
       addX(BOARD.x - off); addX(BOARD.x + BOARD.w + off);
@@ -565,14 +654,17 @@
     var heap = [];
     var startId = ((sy * nx + sx) * 3);
     dist[startId] = 0;
-    heapPush(heap, startId, 0);
-    var BEND = 20;
+    var BEND = 48;
+    function hcost(xi, yi) {
+      return Math.abs(X[gx] - X[xi]) + Math.abs(Y[gy] - Y[yi]);
+    }
+    heapPush(heap, startId, hcost(sx, sy), 0);
     var goalIds = [((gy * nx + gx) * 3), ((gy * nx + gx) * 3) + 1, ((gy * nx + gx) * 3) + 2];
     var found = -1;
     while (heap.length) {
       var top = heapPop(heap);
       var id = top.node;
-      if (top.cost > dist[id] + 1e-6) continue;
+      if (top.g > dist[id] + 1e-6) continue;
       for (var gi = 0; gi < 3; gi++) if (id === goalIds[gi]) { found = id; break; }
       if (found >= 0) break;
       var dir = id % 3;
@@ -589,13 +681,13 @@
         var x1 = X[xi], y1 = Y[yi], x2 = X[nxi], y2 = Y[nyi];
         if (segmentBlocked(x1, y1, x2, y2, obstacles)) continue;
         var len = Math.abs(x2 - x1) + Math.abs(y2 - y1);
-        var cost = len + (dir !== 0 && dir !== mv.d ? BEND : 0) + overlapPenalty(x1, y1, x2, y2, usedSegs);
+        var cost = len + (dir !== 0 && dir !== mv.d ? BEND : 0) + wirePenalty(x1, y1, x2, y2, usedSegs);
         var nid = ((nyi * nx + nxi) * 3) + mv.d;
         var nd = dist[id] + cost;
         if (nd < dist[nid] - 1e-6) {
           dist[nid] = nd;
           prev[nid] = id;
-          heapPush(heap, nid, nd);
+          heapPush(heap, nid, nd + hcost(nxi, nyi), nd);
         }
       }
     }
@@ -641,46 +733,74 @@
     return layout.links.map(function (item) {
       var path = routeLink(item, obstacles, usedSegs);
       var drawPts = item.link.dir === "in" ? path.slice().reverse() : path;
-      var cands = [];
-      for (var i = path.length - 1; i > 0; i--) {
-        var p = path[i - 1], q = path[i];
-        if (Math.abs(q.y - p.y) < 0.5 && Math.abs(q.x - p.x) >= 20) {
-          var xa = Math.min(p.x, q.x), xb = Math.max(p.x, q.x);
-          var len = xb - xa;
-          var count = Math.max(0, Math.floor((len - 20) / 14));
-          var spots = [];
-          if (count === 0) spots.push((xa + xb) / 2);
-          else for (var k = 0; k <= count; k++) spots.push(xa + 10 + (len - 20) * (k / count));
-          spots.forEach(function (cx) {
-            cands.push({ x: cx, y: q.y - 8 });
-            cands.push({ x: cx, y: q.y + 16 });
-          });
-        } else if (Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) >= 30) {
-          var ya = Math.min(p.y, q.y), yb = Math.max(p.y, q.y);
-          var vlen = yb - ya;
-          var vcount = Math.max(0, Math.floor((vlen - 30) / 14));
-          var vspots = [];
-          if (vcount === 0) vspots.push((ya + yb) / 2);
-          else for (var k2 = 0; k2 <= vcount; k2++) vspots.push(ya + 16 + (vlen - 32) * (k2 / vcount));
-          vspots.forEach(function (cy) {
-            cands.push({ x: q.x, y: cy, vertical: true, side: "right" });
-            cands.push({ x: q.x, y: cy, vertical: true, side: "left" });
-          });
-        }
-      }
+      var cands = buildLabelCandidates(path);
       if (!cands.length) {
         var mx = (item.a.x + item.b.x) / 2, my = (item.a.y + item.b.y) / 2;
-        cands.push({ x: mx, y: my - 8 });
-        cands.push({ x: mx, y: my + 16 });
+        cands.push({ x: mx, y: my });
       }
-      return { d: roundedPath(drawPts, 10), candidates: cands };
+      return { d: roundedPath(drawPts, 12), candidates: cands };
     });
+  }
+
+  // 标签候选点：优先放在最长直线的中线，再向两端铺开；标签整体压在线上（带胶囊底）
+  function buildLabelCandidates(path) {
+    var segs = [];
+    for (var i = 1; i < path.length; i++) {
+      var p = path[i - 1], q = path[i];
+      var len = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+      if (len < 26) continue;
+      segs.push({
+        horiz: Math.abs(q.y - p.y) < 0.5,
+        x1: p.x, y1: p.y, x2: q.x, y2: q.y, len: len
+      });
+    }
+    segs.sort(function (a, b) { return b.len - a.len; });
+    var cands = [];
+    var fracs = [0.5, 0.32, 0.68, 0.18, 0.82, 0.24, 0.4, 0.6, 0.76];
+    segs.forEach(function (s) {
+      var margin = Math.min(22, s.len / 4);
+      var span = s.len - margin * 2;
+      fracs.forEach(function (f) {
+        if (s.horiz) {
+          cands.push({
+            x: Math.min(s.x1, s.x2) + margin + span * f,
+            y: s.y1
+          });
+        } else {
+          cands.push({
+            x: s.x1,
+            y: Math.min(s.y1, s.y2) + margin + span * f
+          });
+        }
+      });
+    });
+    // 线旁候选（离线条一小段距离），线上放不下时退而求其次
+    segs.forEach(function (s) {
+      var margin = Math.min(22, s.len / 4);
+      var span = s.len - margin * 2;
+      [0.5, 0.3, 0.7].forEach(function (f) {
+        if (s.horiz) {
+          var x = Math.min(s.x1, s.x2) + margin + span * f;
+          cands.push({ x: x, y: s.y1 - 18 });
+          cands.push({ x: x, y: s.y1 + 18 });
+        } else {
+          var y = Math.min(s.y1, s.y2) + margin + span * f;
+          cands.push({ x: s.x1 + 30, y: y });
+          cands.push({ x: s.x1 - 30, y: y });
+        }
+      });
+    });
+    return cands;
   }
 
   function estimateLabelWidth(text) {
     var w = 0;
     for (var i = 0; i < text.length; i++) w += text.charCodeAt(i) > 255 ? 12 : 7.2;
-    return w + 4;
+    return w;
+  }
+
+  function labelBox(text) {
+    return { w: Math.ceil(estimateLabelWidth(text)) + 16, h: 18 };
   }
 
   function overlapArea(a, b) {
@@ -690,33 +810,33 @@
   }
 
   function chooseLabelPos(candidates, text, layout, labelRects) {
-    var w = estimateLabelWidth(text);
+    var sz = labelBox(text);
+    var w = sz.w, h = sz.h;
     var obstacles = [{ x: BOARD.x - 2, y: BOARD.y - 2, w: BOARD.w + 4, h: BOARD.h + 4 }];
     Object.keys(layout.devs).forEach(function (id) {
       var r = layout.devs[id];
       obstacles.push({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 });
     });
-    var best = null, bestRect = null, bestScore = Infinity;
+    var bestRect = null, bestScore = Infinity;
     for (var i = 0; i < candidates.length; i++) {
       var c = candidates[i];
-      var rect;
-      if (c.vertical) {
-        rect = { x: c.side === "right" ? c.x + 8 : c.x - w - 8, y: c.y - 7.5, w: w, h: 15 };
-      } else {
-        rect = { x: c.x - w / 2, y: c.y - 12, w: w, h: 15 };
-      }
+      var rect = { x: c.x - w / 2, y: c.y - h / 2, w: w, h: h };
       var score = 0;
-      if (rect.x < 4 || rect.x + w > VB.w - 4 || rect.y < 4 || rect.y + 15 > VB.h - 4) score += 8000;
+      if (rect.x < 4 || rect.x + w > VB.w - 4 || rect.y < 4 || rect.y + h > VB.h - 4) score += 9000;
       for (var j = 0; j < obstacles.length; j++) score += overlapArea(rect, obstacles[j]) * 10;
-      for (var k = 0; k < labelRects.length; k++) score += overlapArea(rect, labelRects[k]) * 10;
+      for (var k = 0; k < labelRects.length; k++) score += overlapArea(rect, labelRects[k]) * 40;
       if (score === 0) {
-        labelRects.push({ x: rect.x - 4, y: rect.y - 2, w: rect.w + 8, h: rect.h + 4 });
-        return { x: rect.x + w / 2, y: rect.y + 12 };
+        labelRects.push({ x: rect.x - 4, y: rect.y - 3, w: rect.w + 8, h: rect.h + 6 });
+        return rect;
       }
-      if (score < bestScore) { bestScore = score; best = c; bestRect = rect; }
+      if (score < bestScore) { bestScore = score; bestRect = rect; }
     }
-    labelRects.push({ x: bestRect.x - 4, y: bestRect.y - 2, w: bestRect.w + 8, h: bestRect.h + 4 });
-    return { x: bestRect.x + w / 2, y: bestRect.y + 12 };
+    if (!bestRect) {
+      var c0 = candidates[0] || { x: BOARD.x + BOARD.w / 2, y: BOARD.y + BOARD.h / 2 };
+      bestRect = { x: c0.x - w / 2, y: c0.y - h / 2, w: w, h: h };
+    }
+    labelRects.push({ x: bestRect.x - 4, y: bestRect.y - 3, w: bestRect.w + 8, h: bestRect.h + 6 });
+    return bestRect;
   }
 
   function icon(type) {
@@ -843,7 +963,12 @@
       wires += '<path class="wire__hit" d="' + geo.d + '"/>';
       wires += '<path class="wire__base" d="' + geo.d + '"' + startMarker + endMarker + "/>";
       wires += '<path class="wire__flow" d="' + geo.d + '"/>';
-      wires += '<text class="wire__label" x="' + labelPos.x.toFixed(1) + '" y="' + labelPos.y.toFixed(1) + '">' + esc(label) + "</text>";
+      wires += '<g class="wire__tag">';
+      wires += '<rect class="wire__label-bg" x="' + labelPos.x.toFixed(1) + '" y="' + labelPos.y.toFixed(1)
+        + '" width="' + labelPos.w + '" height="' + labelPos.h + '" rx="9"/>';
+      wires += '<text class="wire__label" x="' + (labelPos.x + labelPos.w / 2).toFixed(1)
+        + '" y="' + (labelPos.y + labelPos.h / 2 + 4.2).toFixed(1) + '">' + esc(label) + "</text>";
+      wires += "</g>";
       wires += "</g>";
     });
     wires += "</g>";
@@ -915,6 +1040,7 @@
     state.instances = [];
     state.seqCounters = {};
     state.positions = {};
+    state.portPositions = {};
     state.pan = { x: 0, y: 0 };
     state.hoverNet = null;
     state.selectedNet = null;
@@ -1121,6 +1247,23 @@
         e.preventDefault();
         return;
       }
+      // 拖动板卡端子（连接器）调整位置，连线与标签随动
+      var connEl = e.target.closest ? e.target.closest(".conn") : null;
+      if (connEl && !(e.target.closest && e.target.closest(".pin"))) {
+        var pid = connEl.getAttribute("data-port");
+        var cur = pid ? portCenter(pid) : null;
+        if (cur) {
+          var pp = svgPoint(svg, e);
+          portDragState = {
+            pointerId: e.pointerId, portId: pid, start: pp,
+            origX: cur.x, origY: cur.y, moved: false, raf: 0
+          };
+          try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+          svg.classList.add("is-port-dragging");
+          e.preventDefault();
+          return;
+        }
+      }
       // 拖动画布空白处平移整个画布；线缆 / 引脚保留点击高亮，触屏保留原生横向滚动
       if (e.target.closest && e.target.closest(".wire, .pin")) return;
       if (e.pointerType === "touch") return;
@@ -1151,6 +1294,26 @@
         canvasEl.classList.add("is-panning");
         return;
       }
+      if (portDragState && e.pointerId === portDragState.pointerId) {
+        var psvg = svgPoint(svg, e);
+        var pdx2 = psvg.x - portDragState.start.x;
+        var pdy2 = psvg.y - portDragState.start.y;
+        if (!portDragState.moved && Math.abs(pdx2) + Math.abs(pdy2) < 3) return;
+        portDragState.moved = true;
+        var c = clampPortCenter(portDragState.portId, portDragState.origX + pdx2, portDragState.origY + pdy2);
+        if (!c) return;
+        state.portPositions[portDragState.portId] = c;
+        if (!portDragState.raf) {
+          portDragState.raf = requestAnimationFrame(function () {
+            if (!portDragState) return;
+            portDragState.raf = 0;
+            updateSvgOnly();
+            var s3 = document.getElementById("wiringSvg");
+            if (s3) s3.classList.add("is-port-dragging");
+          });
+        }
+        return;
+      }
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       var p = svgPoint(svg, e);
       var dx = p.x - dragState.start.x;
@@ -1178,6 +1341,17 @@
         panState = null;
         if (svg) svg.classList.remove("is-panning");
         canvasEl.classList.remove("is-panning");
+        return;
+      }
+      if (portDragState && e.pointerId === portDragState.pointerId) {
+        try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (portDragState.raf) cancelAnimationFrame(portDragState.raf);
+        var portMoved = portDragState.moved;
+        portDragState = null;
+        if (svg) {
+          svg.classList.remove("is-port-dragging");
+          if (portMoved) updateSvgOnly();
+        }
         return;
       }
       if (!dragState || e.pointerId !== dragState.pointerId) return;
@@ -1271,6 +1445,7 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", function () {
         state.positions = {};
+        state.portPositions = {};
         state.pan = { x: 0, y: 0 };
         state.hoverNet = null;
         state.selectedNet = null;
