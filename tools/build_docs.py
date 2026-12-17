@@ -646,14 +646,12 @@ class Renderer:
             src = attrs.get("src", "").strip()
             alt = attrs.get("alt", "")
             if is_dead_image(src):
-                # 永久 404 的图：换成一行说明，避免站点上出现死图占位
+                # 永久 404 的图：整段不留，直接删掉这个图片占位。
+                # （早先会渲染一行「示意图已从上游仓库移除」的说明文字，
+                #   现在站点不展示任何占位文案；外层 <p></p> 由 finalize_document
+                #   的清洗步骤收走。）
                 self.missing_images.append((slug, src + " [dropped:dead]"))
-                note = (
-                    "示意图已从上游仓库移除"
-                    if self.current_lang == "zh"
-                    else "This figure has been removed from the upstream repository"
-                )
-                return f'<p class="doc-figure-missing">{htmllib.escape(note)}</p>'
+                return ""
             local_url, local_path = self._localize(src)
             if local_url:
                 final_src = local_url
@@ -1207,7 +1205,7 @@ def restructure_paragraphs(html_text: str) -> str:
     wiki 源常见两种写法：
     1. 引导句与配图写在同一段（`类似下图：<img …>`），图片被当行内元素插进句子
        中间，中文没有词间空格，图会紧贴文字；拆成「文字段 + doc-figure」。
-    2. `<p><p class="doc-figure-missing">…</p></p>`：`<p>` 不能嵌套，浏览器会
+    2. `<p><p class="doc-figure">…</p></p>`：`<p>` 不能嵌套，浏览器会
        提前闭合外层，留下空段落并吞掉后续兄弟节点；把内层提成同级段落。
     纯图片段落不动（`<p><img></p>`、`<p class="doc-figure">…</p>` 保持原状），
     避免无谓的 diff。

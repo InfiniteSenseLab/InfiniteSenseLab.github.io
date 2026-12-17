@@ -1159,17 +1159,6 @@ img.doc-img.is-broken {
   word-break: break-all;
 }
 
-/* 上游已删除的图：保留一行克制的说明，不留空洞 */
-.doc-figure-missing {
-  margin: 1.5em 0;
-  padding: 11px 16px;
-  border-left: 2px solid color-mix(in srgb, var(--accent-3) 55%, transparent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
-  color: var(--muted);
-  font-size: 13.2px;
-}
-
 /* ---------- 文档脚 ---------- */
 .doc-foot {
   display: flex;

@@ -73,7 +73,7 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
 
 补图脚本都只处理 `tools/image-map.json` 里登记为「本地缺失」的条目，可反复运行。
 上游已删除文件、或带过期签名的私有图床链接（永久 404）不会留下死图：
-`build_docs.py` 会把它们替换成一行「示意图已从上游仓库移除」的说明。
+`build_docs.py` 会把整段图片占位直接删掉，页面上不留任何说明文字。
 
 `build_docs.py` 负责：GitHub 风格标题锚点（保留中文）、内部 wiki 链接改写为站内路由、图片本地化、代码块包裹、目录树、全文检索索引、中英回退标记。
 
