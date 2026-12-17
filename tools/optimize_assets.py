@@ -2,43 +2,66 @@
 """品牌图处理：抠白底、生成 WebP 多尺寸版本，减小页面体积。"""
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 BRAND = ROOT / "assets" / "img" / "brand"
 
 
-def drop_white_background(src: Path, dest: Path, threshold: int = 242) -> None:
-    """把与图像边界连通的近白色区域变透明，保留内部的白色细节。"""
-    im = Image.open(src).convert("RGBA")
+def drop_white_background(src: Path, dest: Path, core_thresh: int = 160, floor: int = 2) -> None:
+    """把白底抠成连续软边 alpha（做完会去掉白边）。
+
+    旧做法是阈值 + floodfill + MinFilter：alpha 只有 0/255 两档，边缘留着
+    半白过渡像素，缩小后就是毛刺 + 白晕。这里改成两步：
+    1) 多源 BFS 距离变换：每个像素取最近「实心像素」的颜色当纯前景色 F
+       （实心 = 255 - min(r,g,b) >= core_thresh，本图实心区在 170 以上，干净分离）；
+    2) 白色 W -> F 连线上的最小二乘投影求覆盖率 a，输出 (F, a*255)。
+    于是边缘拿到 0..1 的连续 alpha，且颜色是纯前景色，贴任何底色都没有白边。
+    """
+    im = Image.open(src).convert("RGB")
     w, h = im.size
-    # 近白掩码：白底为 255，其它为 0
-    gray = im.convert("L")
-    mask = gray.point(lambda v: 255 if v >= threshold else 0)
-    # 从四边向内扩散，标记背景
-    flood = mask.copy()
-    for x in range(w):
-        for y in (0, h - 1):
-            if flood.getpixel((x, y)) == 255:
-                ImageDraw.floodfill(flood, (x, y), 128, thresh=1)
-    for y in range(h):
-        for x in (0, w - 1):
-            if flood.getpixel((x, y)) == 255:
-                ImageDraw.floodfill(y and (0, y) or (x, y), (x, y), 128, thresh=1)
-    alpha = im.getchannel("A")
-    px = alpha.load()
-    fp = flood.load()
+    px = im.load()
+    dist = [[255 - min(px[x, y]) for x in range(w)] for y in range(h)]
+    owner: list[list[tuple[int, int] | None]] = [[None] * w for _ in range(h)]
+    q: deque[tuple[int, int]] = deque()
     for y in range(h):
         for x in range(w):
-            if fp[x, y] == 128:
-                px[x, y] = 0
-    # 轻微收缩边缘，去掉白边毛刺
-    alpha = alpha.filter(ImageFilter.MinFilter(3))
-    im.putalpha(alpha)
-    im.save(dest)
-
+            if dist[y][x] >= core_thresh:
+                owner[y][x] = (x, y)
+                q.append((x, y))
+    neighbours = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
+    while q:
+        x, y = q.popleft()
+        sx, sy = owner[y][x]  # type: ignore[misc]
+        for dx, dy in neighbours:
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h and owner[ny][nx] is None:
+                owner[ny][nx] = (sx, sy)
+                q.append((nx, ny))
+    out = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            if dist[y][x] <= floor:
+                continue
+            sx, sy = owner[y][x]  # type: ignore[misc]
+            fr, fg, fb = px[sx, sy]
+            vr, vg, vb = 255 - fr, 255 - fg, 255 - fb
+            den = vr * vr + vg * vg + vb * vb
+            if den == 0:
+                continue
+            r, g, b = px[x, y]
+            a = ((255 - r) * vr + (255 - g) * vg + (255 - b) * vb) / den
+            a = 0.0 if a < 0 else 1.0 if a > 1 else a
+            alpha = round(a * 255)
+            if alpha <= 0:
+                continue
+            op[x, y] = (fr, fg, fb, alpha)
+    out.save(dest)
+    print(f"{dest.relative_to(ROOT)}  {w}x{h}  soft-edge px {sum(1 for y in range(h) for x in range(w) if 0 < out.getpixel((x, y))[3] < 250)}")
 
 def responsive(src: Path, stem: str, widths: tuple[int, ...]) -> None:
     im = Image.open(src).convert("RGBA")
