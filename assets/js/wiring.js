@@ -848,6 +848,8 @@
   function renderConnector(port, gm, layout) {
     var active = !!layout.activePorts[port.id];
     var out = '<g class="conn conn--' + gm.side + (active ? " is-active" : "") + '" data-port="' + esc(port.id) + '">';
+    out += '<rect class="conn__hit" x="' + (gm.x - 6) + '" y="' + (gm.y - 6) + '" width="' + (gm.w + 12)
+      + '" height="' + (gm.h + 12) + '" rx="8"/>';
     out += '<rect class="conn__body" x="' + gm.x + '" y="' + gm.y + '" width="' + gm.w + '" height="' + gm.h + '" rx="5"/>';
     out += '<text class="conn__name" x="' + gm.nameX + '" y="' + gm.nameY + '" text-anchor="' + gm.nameAnchor + '">' + esc(t(port.name)) + "</text>";
     gm.pins.forEach(function (pp) {

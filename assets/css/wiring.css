@@ -490,6 +490,12 @@ html[data-theme="light"] {
 }
 .pcb__btn-label { font-size: 7.5px; fill: var(--muted); letter-spacing: 0.05em; }
 
+.conn__hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
 .conn__body {
   fill: var(--w-conn);
   stroke: var(--w-conn-edge);
@@ -511,7 +517,8 @@ html[data-theme="light"] {
   fill: var(--text-soft);
   fill-opacity: 0.72;
   letter-spacing: 0.01em;
-  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
 }
 .conn.is-active .conn__name {
   fill: var(--text);
@@ -526,7 +533,8 @@ html[data-theme="light"] {
   stroke-width: 2.8px;
   stroke-linejoin: round;
   letter-spacing: 0.01em;
-  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
 }
 .conn__pinlabel--right { font-size: 10px; }
 
