@@ -11,35 +11,40 @@
   var DATA_URL = "../../assets/data/wiring-v4.json";
   var VIEW = { w: 1560, h: 860 };   // 初始视窗（与原画布比例一致）
   var VB = { w: 2600, h: 1500 };    // 可拖动 / 可平移的世界范围
-  var BOARD = { x: 460, y: 260, w: 520, h: 340, r: 24 };
+  var BOARD_HOME = { x: 460, y: 260 };
+  var BOARD = { x: BOARD_HOME.x, y: BOARD_HOME.y, w: 520, h: 340, r: 24 };
   var CONN_PIN_GAP = 15;
   var CONN_ROW = 14;
+  // 端子默认位置相对板框左上角的偏移（板框可整体拖动，坐标必须相对化）
   var TOP_PORTS = [
-    { id: "cam1", cx: 534 },
-    { id: "cam2", cx: 621 },
-    { id: "cam3", cx: 708 },
-    { id: "cam4", cx: 795 },
-    { id: "imu2", cx: 882 }
+    { id: "cam1", dx: 74 },
+    { id: "cam2", dx: 161 },
+    { id: "cam3", dx: 248 },
+    { id: "cam4", dx: 335 },
+    { id: "imu2", dx: 422 }
   ];
   var BOTTOM_PORTS = [
-    { id: "ppsout1", cx: 590 },
-    { id: "ppsout2", cx: 720 },
-    { id: "ppsin", cx: 880 }
+    { id: "ppsout1", dx: 130 },
+    { id: "ppsout2", dx: 260 },
+    { id: "ppsin", dx: 420 }
   ];
   var RIGHT_PORTS = [
-    { id: "pwr12", y: BOARD.y + 50 },
-    { id: "typec", y: BOARD.y + 110 },
-    { id: "eth", y: BOARD.y + 150 }
+    { id: "pwr12", dy: 50 },
+    { id: "typec", dy: 110 },
+    { id: "eth", dy: 150 }
   ];
 
   var DEV_HEADER = 48;
   var DEV_ROW = 26;
   var DEV_PAD = 10;
   var DEV_W = 280;
-  var DRAG_EXCLUDE = {
-    x: BOARD.x - 44, y: BOARD.y - 40,
-    w: BOARD.w + 88, h: BOARD.h + 80
-  };
+  // 设备不能压在板框上的禁放区（板框可移动，所以每次现算）
+  function dragExclude() {
+    return {
+      x: BOARD.x - 44, y: BOARD.y - 40,
+      w: BOARD.w + 88, h: BOARD.h + 80
+    };
+  }
   var SLOT_PORTS = {
     pwm: ["cam1", "cam2", "cam3", "cam4"],
     pps: ["ppsout1", "ppsout2"],
@@ -74,6 +79,7 @@
   };
   var dragState = null;
   var portDragState = null;
+  var boardDragState = null;
   var panState = null;
 
   function t(pair) {
@@ -302,14 +308,14 @@
     var sz = portSize(port, side);
     if (side === "top") {
       var tp = TOP_PORTS.filter(function (x) { return x.id === id; })[0];
-      return { x: tp.cx, y: BOARD.y + 10 + sz.h / 2 };
+      return { x: BOARD.x + tp.dx, y: BOARD.y + 10 + sz.h / 2 };
     }
     if (side === "bottom") {
       var bp = BOTTOM_PORTS.filter(function (x) { return x.id === id; })[0];
-      return { x: bp.cx, y: BOARD.y + BOARD.h - 38 + sz.h / 2 };
+      return { x: BOARD.x + bp.dx, y: BOARD.y + BOARD.h - 38 + sz.h / 2 };
     }
     var rp = RIGHT_PORTS.filter(function (x) { return x.id === id; })[0];
-    return { x: BOARD.x + BOARD.w - 38 + sz.w / 2, y: rp.y + sz.h / 2 };
+    return { x: BOARD.x + BOARD.w - 38 + sz.w / 2, y: BOARD.y + rp.dy + sz.h / 2 };
   }
 
   function portState(id) {
@@ -448,7 +454,7 @@
       x = Math.round(x); y = Math.round(y);
       if (x < 8 || y < 8 || x + w > VB.w - 8 || y + h > VB.h - 8) return null;
       var r = { x: x, y: y, w: w, h: h };
-      if (rectsIntersect(r, DRAG_EXCLUDE)) return null;
+      if (rectsIntersect(r, dragExclude())) return null;
       for (var i = 0; i < placed.length; i++) {
         var p = placed[i];
         if (rectsIntersect(r, { x: p.x - 36, y: p.y - 36, w: p.w + 72, h: p.h + 72 })) return null;
@@ -1148,6 +1154,9 @@
     state.layout = null;
     dragState = null;
     panState = null;
+    boardDragState = null;
+    BOARD.x = BOARD_HOME.x;
+    BOARD.y = BOARD_HOME.y;
     if (presetId !== "empty") {
       var preset = data.presets.filter(function (p) { return p.id === presetId; })[0];
       if (preset) {
@@ -1313,13 +1322,45 @@
     x = Math.round(clamp(x, 8, VB.w - w - 8));
     y = Math.round(clamp(y, 8, VB.h - h - 8));
     var rect = { x: x, y: y, w: w, h: h };
-    if (rectsIntersect(rect, DRAG_EXCLUDE)) return null;
+    if (rectsIntersect(rect, dragExclude())) return null;
     if (state.layout) {
       var ids = Object.keys(state.layout.devs);
       for (var i = 0; i < ids.length; i++) {
         if (ids[i] === selfId) continue;
         var r = state.layout.devs[ids[i]];
         if (rectsIntersect(rect, { x: r.x - 10, y: r.y - 10, w: r.w + 20, h: r.h + 20 })) return null;
+      }
+    }
+    return { x: x, y: y };
+  }
+
+  // 板框整块可拖：端子位置是绝对坐标，板动时一起平移（连在板上的触点才不会脱开）
+  function setBoardPos(x, y) {
+    var dx = x - BOARD.x, dy = y - BOARD.y;
+    if (!dx && !dy) return;
+    BOARD.x = x;
+    BOARD.y = y;
+    Object.keys(state.portPositions).forEach(function (id) {
+      var p = state.portPositions[id];
+      if (!p) return;
+      state.portPositions[id] = {
+        side: p.side,
+        x: Math.round((p.x + dx) * 10) / 10,
+        y: Math.round((p.y + dy) * 10) / 10
+      };
+    });
+  }
+
+  // 板框不能压到设备上：沿用设备避让板框的同一块禁放区，保证两者互不冲突
+  function clampBoardPos(x, y) {
+    function clamp(val, lo, hi) { return Math.min(Math.max(val, lo), hi); }
+    x = Math.round(clamp(x, 8, VB.w - BOARD.w - 8));
+    y = Math.round(clamp(y, 8, VB.h - BOARD.h - 8));
+    var rect = { x: x - 44, y: y - 40, w: BOARD.w + 88, h: BOARD.h + 80 };
+    if (state.layout) {
+      var ids = Object.keys(state.layout.devs);
+      for (var i = 0; i < ids.length; i++) {
+        if (rectsIntersect(rect, state.layout.devs[ids[i]])) return null;
       }
     }
     return { x: x, y: y };
@@ -1369,6 +1410,18 @@
       // 线缆 / 引脚保留点击高亮。触屏横向手势交给容器原生滚动，
       // 纵向手势由这里接管——见 wiring.css 里 .wiring-svg 的 touch-action: pan-x。
       if (e.target.closest && e.target.closest(".wire, .pin")) return;
+      // 拖动板卡本体：整块板（含上面的端子）一起走，设备与连线随动重排
+      if (e.target.closest && e.target.closest(".board-group")) {
+        var bp = svgPoint(svg, e);
+        boardDragState = {
+          pointerId: e.pointerId, start: bp,
+          origX: BOARD.x, origY: BOARD.y, moved: false, raf: 0
+        };
+        try { canvasEl.setPointerCapture(e.pointerId); } catch (err) {}
+        svg.classList.add("is-board-dragging");
+        e.preventDefault();
+        return;
+      }
       var rect = svg.getBoundingClientRect();
       if (!rect.width) return;
       panState = {
@@ -1416,6 +1469,28 @@
         }
         return;
       }
+
+      if (boardDragState && e.pointerId === boardDragState.pointerId) {
+        var bp2 = svgPoint(svg, e);
+        var bdx = bp2.x - boardDragState.start.x;
+        var bdy = bp2.y - boardDragState.start.y;
+        if (!boardDragState.moved && Math.abs(bdx) + Math.abs(bdy) < 3) return;
+        boardDragState.moved = true;
+        var nb = clampBoardPos(boardDragState.origX + bdx, boardDragState.origY + bdy);
+        if (nb) {
+          setBoardPos(nb.x, nb.y);
+          if (!boardDragState.raf) {
+            boardDragState.raf = requestAnimationFrame(function () {
+              if (!boardDragState) return;
+              boardDragState.raf = 0;
+              updateSvgOnly();
+              var s5 = document.getElementById("wiringSvg");
+              if (s5) s5.classList.add("is-board-dragging");
+            });
+          }
+        }
+        return;
+      }
       if (!dragState || e.pointerId !== dragState.pointerId) return;
       var p = svgPoint(svg, e);
       var dx = p.x - dragState.start.x;
@@ -1453,6 +1528,17 @@
         if (svg) {
           svg.classList.remove("is-port-dragging");
           if (portMoved) updateSvgOnly();
+        }
+        return;
+      }
+      if (boardDragState && e.pointerId === boardDragState.pointerId) {
+        try { canvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (boardDragState.raf) cancelAnimationFrame(boardDragState.raf);
+        var boardMoved = boardDragState.moved;
+        boardDragState = null;
+        if (svg) {
+          svg.classList.remove("is-board-dragging");
+          if (boardMoved) updateSvgOnly();
         }
         return;
       }
@@ -1551,6 +1637,11 @@
         state.pan = { x: 0, y: 0 };
         state.hoverNet = null;
         state.selectedNet = null;
+        dragState = null;
+        portDragState = null;
+        boardDragState = null;
+        BOARD.x = BOARD_HOME.x;
+        BOARD.y = BOARD_HOME.y;
         renderStage();
       });
     }

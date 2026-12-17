@@ -504,6 +504,12 @@ html[data-theme="light"] {
 .conn:hover .conn__body { stroke: var(--accent); stroke-width: 1.5; }
 .wiring-svg.is-port-dragging .conn__body { cursor: grabbing; }
 .wiring-svg.is-port-dragging .wire { transition: none; }
+/* 板卡本体可整块拖动（贴着板框的手势不再触发画布平移或原生滚动） */
+.board-group { touch-action: none; }
+.wiring-svg.is-board-dragging,
+.wiring-svg.is-board-dragging .board-group,
+.wiring-svg.is-board-dragging .board-group .conn__body { cursor: grabbing; }
+.wiring-svg.is-board-dragging .wire { transition: none; }
 .conn.is-active .conn__body {
   fill: var(--w-conn-active);
   stroke: var(--accent);
