@@ -80,16 +80,21 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
 `products/simplesensorsync/wiring.html` 用可交互的 SVG 画 V4 接线，替代原来散在 wiki 里的手绘照片：
 
 - 数据在 `assets/data/wiring-v4.json`：`ports`（板端 11 个接口，每个引脚的 `label/kind/desc`）、
-  `scenarios`（10 个设备模板：供电与上位机、3 类相机、4 类雷达、GPS、外接 IMU）、`templates` / `templateGroups`
-  （设备面板：槽位类型 pwm/pps/fixed 与最大数量）、`presets`（视觉惯性 / 激光视觉 / 测绘全配 / 清空）、`pinoutGroups`、`rules`。
-  文案是 `{zh,en}` 成对对象；加设备模板只改 JSON，不改渲染器。
+  `scenarios`（11 个设备模板：12 V 供电、主机（上位机）、3 类相机、4 类雷达、GPS、外接 IMU）、`templates` / `templateGroups`
+  （设备面板：槽位类型 pwm/pps/fixed 与最大数量；带 `role:"host"` 的模板是主机）、`presets`（视觉惯性 / 激光视觉 / 测绘全配 / 清空）、
+  `pinoutGroups`、`rules`。文案是 `{zh,en}` 成对对象；加设备模板只改 JSON，不改渲染器。
 - 渲染在 `assets/js/wiring.js`：板卡画成 V4 的 PCB 外形（板框、安装孔、丝印，**不画芯片/网络芯片/IMU**）；
   端子默认贴着板边：顶边 5 路 PWM 横排、向上出线，底边 PPS 输出/输入横排、向下出线，右边 12V / USB-C / 网口竖排、
   向右出线（端子可拖动换边）。用到的端子高亮，引脚名随端子方向旋转（顶边向下读、底边向上读、右侧/左侧横排）。
   板内丝印只留一行 `SimpleSensorSync V4`。
-- **多设备同画布**：上方设备面板可连续添加多台相机/雷达/GPS/IMU/电源上位机（按空闲接口自动分配 CAM 1–4、
+- **多设备同画布**：上方设备面板可连续添加多台相机/雷达/GPS/IMU/主机/电源（按空闲接口自动分配 CAM 1–4、
   PPS OUT 1/2 等槽位，满了禁用；每个模板可 `−` 移除最后一个），或直接点预设组合。`?p=vision|lidar|survey|empty`
   可深链；清空后仍可在同一画布重新添加。
+- **主机（上位机）与数据线**：`host` 模板带 `usb1–4` / `eth1–4` / `uart1` 三组端口（引脚 `pool: usb|eth|uart`），
+  模板里若写 `hostLink`（`dev/pin/pool/kind/net/label/note`），`buildCanvasScenario()` 第二遍会为该实例的对应引脚
+  连一条数据线到主机上空闲的同类端口（已被板卡 Type-C / 网口占用的端口会跳过，一组用完则复用同组最后一个端口），
+  设备侧引脚是场景里新增的 `data` 引脚（USB / ETH / UART）。因此画布上相机、雷达、IMU 都是「触发/授时接板卡、
+  数据线接主机」；`hostLink` 只在画布模式生效，主机没添加时不画这些线。
 - **设备 / 端子可拖动 + 最短路**：设备框（双面转换器除外）可拖到板卡四周任意位置（世界范围比初始视窗大），
   板卡端子（接口）可沿整个板框拖动——拖到另一条边附近即吸附换边（端子横竖与引脚名方向随之转向），
   同一条边上的端子自动避让不重叠；拖动画布空白处可平移整个画布（线缆/引脚仍保留点击高亮）；

@@ -225,6 +225,50 @@
         });
       }
     });
+
+    // 第二遍：各设备 → 上位机（主机）的数据连线。
+    var hostInst = null;
+    state.instances.forEach(function (inst) {
+      var tpl = templateById(inst.templateId);
+      if (tpl && tpl.role === "host") hostInst = inst;
+    });
+    if (hostInst) {
+      var hostTpl = templateById(hostInst.templateId);
+      var hostSrc = scenarioById(hostTpl.scenario);
+      var hostDef = hostSrc && hostSrc.devices.length ? hostSrc.devices[0] : null;
+      if (hostDef) {
+        var hostDevId = hostInst.uid + ":" + hostDef.id;
+        var usedHostPins = {};
+        links.forEach(function (l) {
+          if (l.to.dev === hostDevId) usedHostPins[l.to.pin] = true;
+          if (l.from.dev === hostDevId) usedHostPins[l.from.pin] = true;
+        });
+        state.instances.forEach(function (inst) {
+          if (inst === hostInst) return;
+          var tpl = templateById(inst.templateId);
+          var hl = tpl && tpl.hostLink;
+          if (!hl) return;
+          var pool = (hostDef.pins || []).filter(function (p) { return p.pool === hl.pool; });
+          if (!pool.length) return;
+          var chosen = null, i;
+          for (i = 0; i < pool.length; i++) {
+            if (!usedHostPins[pool[i].id]) { chosen = pool[i]; break; }
+          }
+          if (!chosen) chosen = pool[pool.length - 1];
+          usedHostPins[chosen.id] = true;
+          links.push({
+            from: { dev: inst.uid + ":" + hl.dev, pin: hl.pin },
+            to: { dev: hostDevId, pin: chosen.id },
+            kind: hl.kind || "data",
+            net: inst.uid + ":" + (hl.net || "host_data"),
+            dir: hl.dir || "both",
+            label: hl.label,
+            note: hl.note,
+            optional: !!hl.optional
+          });
+        });
+      }
+    }
     return {
       id: "canvas",
       title: { zh: "多设备接线画布", en: "Multi-device wiring canvas" },

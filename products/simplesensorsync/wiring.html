@@ -142,14 +142,16 @@
           <h2 class="section-title i18n-zh">一个画布放多台设备，连线自动走最短路</h2>
           <h2 class="section-title i18n-en">Several devices, one canvas, shortest-path wires</h2>
           <p class="section-desc i18n-zh">
-            上方设备面板可以连续添加多台相机、雷达、GPS、IMU、电源与上位机，也可以一键套用预设组合；一个画布同时显示所有设备与接线。
+            上方设备面板可以连续添加多台相机、雷达、GPS、IMU、电源与主机（上位机），也可以一键套用预设组合；一个画布同时显示所有设备与接线。
             用到的端子会高亮，引脚名沿端子方向标出；设备框可拖到板卡四周任意位置，连线自动走最短路并避让板框和设备。
+            相机、雷达、IMU 等的数据线会单独接到主机上的 USB / 网口 / 串口，同步板只负责触发与授时。
           </p>
           <p class="section-desc i18n-en">
-            Add as many cameras, LiDARs, GPS, IMU, PSU and host devices as you need, or apply a preset — all devices
-            and wires share one canvas. Used terminals are highlighted with pin labels along each terminal; drag any
-            device to any side of the board and the wires take the shortest orthogonal path around the board and
-            other devices.
+            Add as many cameras, LiDARs, GPS, IMU, PSU and host PC instances as you need, or apply a preset — all
+            devices and wires share one canvas. Used terminals are highlighted with pin labels along each terminal;
+            drag any device to any side of the board and the wires take the shortest orthogonal path around the board
+            and other devices. Camera, LiDAR and IMU data cables land on the host's own USB / Ethernet / serial ports;
+            the sync board only handles triggers and time.
           </p>
         </div>
 
@@ -200,14 +202,16 @@
 
           <p class="wiring-hint i18n-zh">
             <b>怎么读：</b>悬停或点击线缆、引脚，会高亮同一根网络（点击可固定高亮）；
-            设备框可以拖到板卡四周任意位置，板卡上的端子（接口）可以沿整个板框拖动、绕到任意一条边，拖动画布空白处可平移整个画布，
+            设备框可以拖到板卡四周任意位置，板卡上的端子（接口）可以沿整个板框拖动、绕到任意一条边，拖动画布空白处可平移整个画布；
+            主机（上位机）的 USB / 网口 / 串口按需自动分给接入的数据线，
             连线与标签会实时重排。
             板卡按 V4 外形示意绘制，<b>不表示接口的物理针脚顺序</b>，实际接线以板面丝印和原理图为准。
           </p>
           <p class="wiring-hint i18n-en">
             <b>How to read:</b> hover or click a wire or pin to highlight one net (click to pin it);
             drag a device box to any side of the board, drag a board connector anywhere around the board frame, or
-            drag empty canvas to pan the whole diagram; wires and labels re-route live.
+            drag empty canvas to pan the whole diagram; the host hands out its USB / Ethernet / serial ports to the
+            data links automatically; wires and labels re-route live.
             The board is drawn as a V4 appearance schematic, <b>not physical pin order</b>; trust the silkscreen and schematic.
           </p>
 
@@ -269,6 +273,6 @@
   </footer>
 
   <script src="../../assets/js/site.js?v=20261216v"></script>
-  <script src="../../assets/js/wiring.js?v=20261217f"></script>
+  <script src="../../assets/js/wiring.js?v=20261217g"></script>
 </body>
 </html>

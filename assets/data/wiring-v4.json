@@ -522,16 +522,16 @@
       "id": "power",
       "group": "board",
       "short": {
-        "zh": "供电与上位机",
-        "en": "Power & host"
+        "zh": "12 V 供电",
+        "en": "12 V power"
       },
       "title": {
-        "zh": "供电与上位机连接",
-        "en": "Power and host link"
+        "zh": "12 V 宽压供电",
+        "en": "12 V wide-range power"
       },
       "lead": {
-        "zh": "板卡由 12 V 宽压输入供电，通过 USB Type-C 或百兆网口与上位机通信；两种通信方式二选一。",
-        "en": "The board takes a 10–24 V supply and talks to the host over USB Type-C or 100 Mbps Ethernet — pick one."
+        "zh": "板卡由 12 V（10–24 V 宽压）输入供电，注意正负极；也可以直接用 USB Type-C 供电。",
+        "en": "The board runs from a 10–24 V input — mind the polarity — or straight from USB Type-C."
       },
       "devices": [
         {
@@ -558,35 +558,6 @@
               "id": "gnd",
               "label": "GND",
               "kind": "gnd",
-              "row": 1,
-              "side": "left"
-            }
-          ]
-        },
-        {
-          "id": "host",
-          "type": "host",
-          "stage": 1,
-          "title": {
-            "zh": "上位机",
-            "en": "Host PC"
-          },
-          "sub": {
-            "zh": "SDK / 配置工具",
-            "en": "SDK / config studio"
-          },
-          "pins": [
-            {
-              "id": "usb",
-              "label": "USB-C",
-              "kind": "data",
-              "row": 0,
-              "side": "left"
-            },
-            {
-              "id": "eth",
-              "label": "RJ45",
-              "kind": "data",
               "row": 1,
               "side": "left"
             }
@@ -635,7 +606,132 @@
             "zh": "电源地。",
             "en": "Power ground."
           }
+        }
+      ],
+      "notes": [
+        {
+          "zh": "Type-C 可同时给板卡供电并作为虚拟串口；网口不供电，需要 12 V 或 Type-C 供电。",
+          "en": "Type-C powers the board and acts as a virtual serial port; Ethernet does not power the board."
         },
+        {
+          "zh": "10–24 V 宽压输入，推荐 12 V，注意正负极，电源地要与板卡 GND 共地。",
+          "en": "10–24 V wide input, 12 V recommended; mind the polarity and tie the supply ground to board GND."
+        }
+      ],
+      "config": {
+        "zh": "输入 10–24 V，推荐 12 V；建议留 ≥ 1 A 余量。",
+        "en": "Input 10–24 V, 12 V recommended; allow ≥ 1 A headroom."
+      },
+      "verify": {
+        "zh": "上电后板卡指示灯亮，Type-C 能枚举出虚拟串口。",
+        "en": "After power-up the board LED lights and the virtual serial port enumerates over Type-C."
+      }
+    },
+    {
+      "id": "host",
+      "group": "board",
+      "short": {
+        "zh": "主机 / 上位机",
+        "en": "Host PC"
+      },
+      "title": {
+        "zh": "主机（上位机）连接",
+        "en": "Host PC connections"
+      },
+      "lead": {
+        "zh": "上位机（主机）通过 Type-C 虚拟串口或网口连板卡，同时用 USB / 网口 / 串口接收相机、雷达、IMU 的数据。",
+        "en": "The host links to the board over USB Type-C (virtual serial) or Ethernet, and takes camera, LiDAR and IMU data over its own USB / Ethernet / serial ports."
+      },
+      "devices": [
+        {
+          "id": "host",
+          "type": "host",
+          "stage": 1,
+          "title": {
+            "zh": "上位机（主机）",
+            "en": "Host PC"
+          },
+          "sub": {
+            "zh": "SDK / 采集记录 / 配置工具",
+            "en": "SDK / recording / config studio"
+          },
+          "pins": [
+            {
+              "id": "usb1",
+              "label": "USB 1",
+              "kind": "data",
+              "row": 0,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb2",
+              "label": "USB 2",
+              "kind": "data",
+              "row": 1,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb3",
+              "label": "USB 3",
+              "kind": "data",
+              "row": 2,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "usb4",
+              "label": "USB 4",
+              "kind": "data",
+              "row": 3,
+              "side": "left",
+              "pool": "usb"
+            },
+            {
+              "id": "eth1",
+              "label": "网口 1",
+              "kind": "data",
+              "row": 4,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth2",
+              "label": "网口 2",
+              "kind": "data",
+              "row": 5,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth3",
+              "label": "网口 3",
+              "kind": "data",
+              "row": 6,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "eth4",
+              "label": "网口 4",
+              "kind": "data",
+              "row": 7,
+              "side": "left",
+              "pool": "eth"
+            },
+            {
+              "id": "uart1",
+              "label": "串口",
+              "kind": "uart",
+              "row": 8,
+              "side": "left",
+              "pool": "uart"
+            }
+          ]
+        }
+      ],
+      "links": [
         {
           "from": {
             "port": "typec",
@@ -643,7 +739,7 @@
           },
           "to": {
             "dev": "host",
-            "pin": "usb"
+            "pin": "usb1"
           },
           "kind": "data",
           "net": "usb",
@@ -664,7 +760,7 @@
           },
           "to": {
             "dev": "host",
-            "pin": "eth"
+            "pin": "eth1"
           },
           "kind": "data",
           "net": "eth",
@@ -691,6 +787,10 @@
         {
           "zh": "网口和上位机需在同一网段，默认地址 192.168.1.188。",
           "en": "Keep the board and the host on the same subnet; the default address is 192.168.1.188."
+        },
+        {
+          "zh": "相机、雷达、IMU 的数据线接到主机的 USB / 网口 / 串口；同步板只负责触发与授时。",
+          "en": "Camera, LiDAR and IMU data cables land on the host's USB / Ethernet / serial ports; the sync board only handles triggers and time."
         }
       ],
       "config": {
@@ -743,6 +843,13 @@
               "label": "TRIG",
               "kind": "trigger",
               "row": 1,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "USB",
+              "kind": "data",
+              "row": 2,
               "side": "left"
             }
           ]
@@ -863,6 +970,13 @@
               "label": "TRIG",
               "kind": "trigger",
               "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
               "side": "left"
             }
           ]
@@ -999,6 +1113,13 @@
               "kind": "trigger",
               "row": 1,
               "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "USB",
+              "kind": "data",
+              "row": 2,
+              "side": "left"
             }
           ]
         }
@@ -1118,6 +1239,13 @@
               "label": "UART_RX",
               "kind": "uart",
               "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
               "side": "left"
             }
           ]
@@ -1264,6 +1392,13 @@
               "kind": "uart",
               "row": 2,
               "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
+              "side": "left"
             }
           ]
         }
@@ -1404,6 +1539,13 @@
               "label": "UART_RX",
               "kind": "uart",
               "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
               "side": "left"
             }
           ]
@@ -1603,6 +1745,13 @@
               "label": "RX",
               "kind": "uart",
               "row": 2,
+              "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "ETH",
+              "kind": "data",
+              "row": 3,
               "side": "left"
             }
           ]
@@ -1979,6 +2128,13 @@
               "kind": "trigger",
               "row": 1,
               "side": "left"
+            },
+            {
+              "id": "data",
+              "label": "UART",
+              "kind": "uart",
+              "row": 2,
+              "side": "left"
             }
           ]
         }
@@ -2226,6 +2382,22 @@
       "label": {
         "zh": "USB 相机",
         "en": "USB camera"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "usb",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_data",
+        "label": {
+          "zh": "USB 数据",
+          "en": "USB data"
+        },
+        "note": {
+          "zh": "相机图像/IMU 数据直接送上位机，同步板只给触发。",
+          "en": "The camera streams image/IMU data to the host; the sync board only supplies triggers."
+        }
       }
     },
     {
@@ -2237,6 +2409,22 @@
       "label": {
         "zh": "网口工业相机",
         "en": "GigE camera"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_eth",
+        "label": {
+          "zh": "网口数据",
+          "en": "Ethernet data"
+        },
+        "note": {
+          "zh": "网口相机经网口把图像和触发时间戳送到上位机。",
+          "en": "The GigE camera sends images and trigger timestamps to the host over Ethernet."
+        }
       }
     },
     {
@@ -2248,6 +2436,22 @@
       "label": {
         "zh": "RealSense",
         "en": "RealSense"
+      },
+      "hostLink": {
+        "dev": "cam",
+        "pin": "data",
+        "pool": "usb",
+        "kind": "data",
+        "dir": "both",
+        "net": "cam_data",
+        "label": {
+          "zh": "USB 数据",
+          "en": "USB data"
+        },
+        "note": {
+          "zh": "RealSense 的深度/图像流走 USB 送上位机。",
+          "en": "RealSense depth/image streams go to the host over USB."
+        }
       }
     },
     {
@@ -2259,6 +2463,22 @@
       "label": {
         "zh": "外接 IMU",
         "en": "External IMU"
+      },
+      "hostLink": {
+        "dev": "imu",
+        "pin": "data",
+        "pool": "uart",
+        "kind": "uart",
+        "dir": "both",
+        "net": "imu_data",
+        "label": {
+          "zh": "IMU 数据",
+          "en": "IMU data"
+        },
+        "note": {
+          "zh": "每个触发脉冲采一帧，经串口送上位机。",
+          "en": "One frame per trigger pulse, streamed to the host over serial."
+        }
       }
     },
     {
@@ -2270,6 +2490,22 @@
       "label": {
         "zh": "Mid360",
         "en": "Mid360"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/GPRMC 只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/GPRMC only carry time."
+        }
       }
     },
     {
@@ -2281,6 +2517,22 @@
       "label": {
         "zh": "Livox Hub",
         "en": "Livox Hub"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/GPRMC 只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/GPRMC only carry time."
+        }
       }
     },
     {
@@ -2292,6 +2544,22 @@
       "label": {
         "zh": "Livox Converter",
         "en": "Livox Converter"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/GPRMC 只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/GPRMC only carry time."
+        }
       }
     },
     {
@@ -2303,6 +2571,22 @@
       "label": {
         "zh": "速腾雷达",
         "en": "RoboSense"
+      },
+      "hostLink": {
+        "dev": "lidar",
+        "pin": "data",
+        "pool": "eth",
+        "kind": "data",
+        "dir": "both",
+        "net": "lidar_eth",
+        "label": {
+          "zh": "点云网口",
+          "en": "Point cloud (Eth)"
+        },
+        "note": {
+          "zh": "雷达点云经网口送上位机，PPS/GPRMC 只负责授时。",
+          "en": "Point cloud goes to the host over Ethernet; PPS/GPRMC only carry time."
+        }
       }
     },
     {
@@ -2323,8 +2607,20 @@
       "slot": "fixed",
       "max": 1,
       "label": {
-        "zh": "电源 + 上位机",
-        "en": "PSU + host"
+        "zh": "12 V 电源",
+        "en": "12 V supply"
+      }
+    },
+    {
+      "id": "host",
+      "scenario": "host",
+      "group": "system",
+      "slot": "fixed",
+      "max": 1,
+      "role": "host",
+      "label": {
+        "zh": "上位机（主机）",
+        "en": "Host PC"
       }
     }
   ],
@@ -2342,6 +2638,10 @@
         },
         {
           "template": "imu",
+          "count": 1
+        },
+        {
+          "template": "host",
           "count": 1
         },
         {
@@ -2367,6 +2667,10 @@
         },
         {
           "template": "mid360",
+          "count": 1
+        },
+        {
+          "template": "host",
           "count": 1
         },
         {
@@ -2396,6 +2700,10 @@
         },
         {
           "template": "gps",
+          "count": 1
+        },
+        {
+          "template": "host",
           "count": 1
         },
         {
