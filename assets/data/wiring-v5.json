@@ -137,8 +137,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -146,8 +146,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -155,8 +155,8 @@
           "label": "IO_1_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 1 路 IO（GPIO18）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 1 (GPIO18)."
+            "zh": "第 1 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 1."
           }
         },
         {
@@ -164,8 +164,8 @@
           "label": "IO_1_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 1 路 IO（GPIO18）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 1 (GPIO18) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 1 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 1 — use only one of the three levels at a time."
           }
         },
         {
@@ -173,8 +173,8 @@
           "label": "IO_1_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 1 路 IO（GPIO18）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 1 (GPIO18)."
+            "zh": "第 1 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 1."
           }
         },
         {
@@ -202,8 +202,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -211,8 +211,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -220,8 +220,8 @@
           "label": "IO_2_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 2 路 IO（GPIO19）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 2 (GPIO19)."
+            "zh": "第 2 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 2."
           }
         },
         {
@@ -229,8 +229,8 @@
           "label": "IO_2_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 2 路 IO（GPIO19）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 2 (GPIO19) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 2 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 2 — use only one of the three levels at a time."
           }
         },
         {
@@ -238,8 +238,8 @@
           "label": "IO_2_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 2 路 IO（GPIO19）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 2 (GPIO19)."
+            "zh": "第 2 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 2."
           }
         },
         {
@@ -267,8 +267,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -276,8 +276,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -285,8 +285,8 @@
           "label": "IO_3_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 3 路 IO（GPIO20）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 3 (GPIO20)."
+            "zh": "第 3 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 3."
           }
         },
         {
@@ -294,8 +294,8 @@
           "label": "IO_3_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 3 路 IO（GPIO20）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 3 (GPIO20) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 3 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 3 — use only one of the three levels at a time."
           }
         },
         {
@@ -303,8 +303,8 @@
           "label": "IO_3_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 3 路 IO（GPIO20）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 3 (GPIO20)."
+            "zh": "第 3 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 3."
           }
         },
         {
@@ -332,8 +332,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -341,8 +341,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -350,8 +350,8 @@
           "label": "IO_4_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 4 路 IO（GPIO21）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 4 (GPIO21)."
+            "zh": "第 4 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 4."
           }
         },
         {
@@ -359,8 +359,8 @@
           "label": "IO_4_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 4 路 IO（GPIO21）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 4 (GPIO21) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 4 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 4 — use only one of the three levels at a time."
           }
         },
         {
@@ -368,8 +368,8 @@
           "label": "IO_4_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 4 路 IO（GPIO21）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 4 (GPIO21)."
+            "zh": "第 4 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 4."
           }
         },
         {
@@ -397,8 +397,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -406,8 +406,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -415,8 +415,8 @@
           "label": "IO_5_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 5 路 IO（GPIO22）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 5 (GPIO22)."
+            "zh": "第 5 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 5."
           }
         },
         {
@@ -424,8 +424,8 @@
           "label": "IO_5_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 5 路 IO（GPIO22）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 5 (GPIO22) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 5 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 5 — use only one of the three levels at a time."
           }
         },
         {
@@ -433,8 +433,8 @@
           "label": "IO_5_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 5 路 IO（GPIO22）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 5 (GPIO22)."
+            "zh": "第 5 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 5."
           }
         },
         {
@@ -462,8 +462,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -471,8 +471,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -480,8 +480,8 @@
           "label": "IO_6_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 6 路 IO（GPIO23）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 6 (GPIO23)."
+            "zh": "第 6 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 6."
           }
         },
         {
@@ -489,8 +489,8 @@
           "label": "IO_6_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 6 路 IO（GPIO23）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 6 (GPIO23) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 6 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 6 — use only one of the three levels at a time."
           }
         },
         {
@@ -498,8 +498,8 @@
           "label": "IO_6_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 6 路 IO（GPIO23）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 6 (GPIO23)."
+            "zh": "第 6 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 6."
           }
         },
         {
@@ -527,8 +527,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -536,8 +536,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -545,8 +545,8 @@
           "label": "IO_7_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 7 路 IO（GPIO24）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 7 (GPIO24)."
+            "zh": "第 7 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 7."
           }
         },
         {
@@ -554,8 +554,8 @@
           "label": "IO_7_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 7 路 IO（GPIO24）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 7 (GPIO24) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 7 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 7 — use only one of the three levels at a time."
           }
         },
         {
@@ -563,8 +563,8 @@
           "label": "IO_7_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 7 路 IO（GPIO24）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 7 (GPIO24)."
+            "zh": "第 7 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 7."
           }
         },
         {
@@ -592,8 +592,8 @@
           "label": "VIN_O",
           "kind": "p12",
           "desc": {
-            "zh": "VIN 直通输出：经 0 Ω R58 与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
-            "en": "VIN passthrough: tied to VIN through 0 Ω R58, so it carries the 4.5–28 V input; check the device's rating before powering it."
+            "zh": "VIN 直通输出：与 VIN 输入同压（4.5–28 V），给外设供电前先确认它的耐压。",
+            "en": "VIN passthrough: tied to VIN, so it carries the 4.5–28 V input; check the device's rating before powering it."
           }
         },
         {
@@ -601,8 +601,8 @@
           "label": "3V3",
           "kind": "p33",
           "desc": {
-            "zh": "板载 3.3 V 输出（AMS1117-3.3），只给低功耗外设供电。",
-            "en": "On-board 3.3 V rail (AMS1117-3.3); low-power accessories only."
+            "zh": "板载 3.3 V 输出，只给低功耗外设供电。",
+            "en": "On-board 3.3 V rail; low-power accessories only."
           }
         },
         {
@@ -610,8 +610,8 @@
           "label": "IO_8_1V8",
           "kind": "p18",
           "desc": {
-            "zh": "第 8 路 IO（GPIO25）的 1.8 V 电平输出。",
-            "en": "1.8 V level of IO channel 8 (GPIO25)."
+            "zh": "第 8 路 IO 的 1.8 V 电平输出。",
+            "en": "1.8 V level of IO channel 8."
           }
         },
         {
@@ -619,8 +619,8 @@
           "label": "IO_8_3V3",
           "kind": "p33",
           "desc": {
-            "zh": "第 8 路 IO（GPIO25）的 3.3 V 电平输出——同一路的三种电平是同一个 GPIO，一次只能接一种。",
-            "en": "3.3 V level of IO channel 8 (GPIO25) — the three levels are the same GPIO, use one at a time."
+            "zh": "第 8 路 IO 的 3.3 V 电平输出——同一路的三种电平只能接一种。",
+            "en": "3.3 V level of IO channel 8 — use only one of the three levels at a time."
           }
         },
         {
@@ -628,8 +628,8 @@
           "label": "IO_8_5V",
           "kind": "p5",
           "desc": {
-            "zh": "第 8 路 IO（GPIO25）的 5 V 电平输出。",
-            "en": "5 V level of IO channel 8 (GPIO25)."
+            "zh": "第 8 路 IO 的 5 V 电平输出。",
+            "en": "5 V level of IO channel 8."
           }
         },
         {
@@ -684,8 +684,8 @@
           "label": "U1_TX",
           "kind": "uart",
           "desc": {
-            "zh": "UART1 发送（GPIO4，3.3 V TTL）。",
-            "en": "UART1 TX (GPIO4, 3.3 V TTL)."
+            "zh": "UART1 发送（3.3 V TTL）。",
+            "en": "UART1 TX (3.3 V TTL)."
           }
         },
         {
@@ -693,8 +693,8 @@
           "label": "U1_RX",
           "kind": "uart",
           "desc": {
-            "zh": "UART1 接收（GPIO5，3.3 V TTL），接 GNSS 模块的 TX。",
-            "en": "UART1 RX (GPIO5, 3.3 V TTL), goes to the GNSS module TX."
+            "zh": "UART1 接收（3.3 V TTL），接 GNSS 模块的 TX。",
+            "en": "UART1 RX (3.3 V TTL), goes to the GNSS module TX."
           }
         },
         {
@@ -702,8 +702,8 @@
           "label": "RTK_PPS_IN",
           "kind": "pps",
           "desc": {
-            "zh": "秒脉冲输入（GPIO9），直接接 GNSS 模块的 1PPS。",
-            "en": "Pulse input (GPIO9), wire to the GNSS module's 1PPS."
+            "zh": "秒脉冲输入，直接接 GNSS 模块的 1PPS。",
+            "en": "Pulse input, wire to the GNSS module's 1PPS."
           }
         }
       ]
@@ -722,8 +722,8 @@
           "label": "U0_RX_232",
           "kind": "uart",
           "desc": {
-            "zh": "RS-232 接收输入，经 SP3232 转成 3.3 V TTL 给 U0_RX。",
-            "en": "RS-232 receive input, converted by the SP3232 to 3.3 V TTL for U0_RX."
+            "zh": "RS-232 接收输入，转成 3.3 V TTL 给 U0_RX。",
+            "en": "RS-232 receive input, converted to 3.3 V TTL for U0_RX."
           }
         },
         {
@@ -731,8 +731,8 @@
           "label": "U0_RX",
           "kind": "uart",
           "desc": {
-            "zh": "UART0 接收（GPIO1，3.3 V TTL）。",
-            "en": "UART0 RX (GPIO1, 3.3 V TTL)."
+            "zh": "UART0 接收（3.3 V TTL）。",
+            "en": "UART0 RX (3.3 V TTL)."
           }
         },
         {
@@ -740,8 +740,8 @@
           "label": "U0_TX_232",
           "kind": "uart",
           "desc": {
-            "zh": "RS-232 发送输出，由 SP3232 从 U0_TX 转换而来。",
-            "en": "RS-232 transmit output, converted by the SP3232 from U0_TX."
+            "zh": "RS-232 发送输出，由 U0_TX 转换而来。",
+            "en": "RS-232 transmit output, converted from U0_TX."
           }
         },
         {
@@ -749,8 +749,8 @@
           "label": "U0_TX",
           "kind": "uart",
           "desc": {
-            "zh": "UART0 发送（GPIO0，3.3 V TTL）。",
-            "en": "UART0 TX (GPIO0, 3.3 V TTL)."
+            "zh": "UART0 发送（3.3 V TTL）。",
+            "en": "UART0 TX (3.3 V TTL)."
           }
         },
         {
@@ -767,8 +767,8 @@
           "label": "PPS_OUT",
           "kind": "pps",
           "desc": {
-            "zh": "1 Hz 秒脉冲输出（GPIO8），可给雷达授时。",
-            "en": "1 Hz pulse output (GPIO8) for LiDAR time sync."
+            "zh": "1 Hz 秒脉冲输出，可给雷达授时。",
+            "en": "1 Hz pulse output for LiDAR time sync."
           }
         }
       ]
@@ -796,8 +796,8 @@
           "label": "VIN",
           "kind": "p12",
           "desc": {
-            "zh": "4.5–28 V 直流输入；经 D6（SMF30CA）与 U19（SK34）保护后进 TPS54302 降到 5 V。",
-            "en": "4.5–28 V DC input; protected by D6 (SMF30CA) and U19 (SK34), then bucked to 5 V by a TPS54302."
+            "zh": "4.5–28 V 直流输入，板载保护后降到 5 V。",
+            "en": "4.5–28 V DC input, protected on board and stepped down to 5 V."
           }
         }
       ]
@@ -816,8 +816,8 @@
           "label": "USB",
           "kind": "data",
           "desc": {
-            "zh": "RP2350 原生 USB（USB_D+/D− 经 27 Ω 电阻），同时供电。",
-            "en": "RP2350 native USB (USB_D+/D− via 27 Ω resistors); also supplies power."
+            "zh": "USB 原生接口，同时给板卡供电。",
+            "en": "Native USB interface; also powers the board."
           }
         }
       ]
@@ -836,8 +836,8 @@
           "label": "RJ45",
           "kind": "data",
           "desc": {
-            "zh": "W5500（SPI1）+ HR911105A 网络变压器，百兆；网口不供电。",
-            "en": "W5500 (SPI1) + HR911105A magnetics, 100 Mbps; Ethernet does not power the board."
+            "zh": "百兆网口，网口不供电。",
+            "en": "100 Mbps Ethernet; Ethernet does not power the board."
           }
         }
       ]
@@ -856,7 +856,7 @@
         "en": "Wide-range power (KF301 terminal)"
       },
       "lead": {
-        "zh": "板卡从 KF301 端子接 4.5–28 V 直流：经 SK34 防反接后降到 5 V、3.3 V 与 1.8 V；也可以只插 USB Type-C。",
+        "zh": "板卡从 KF301 端子接 4.5–28 V 直流，板载电源出 5 V、3.3 V 与 1.8 V；也可以只插 USB Type-C。",
         "en": "Feed the KF301 terminal with 4.5–28 V DC and the board derives 5 V, 3.3 V and 1.8 V; USB Type-C alone works too."
       },
       "devices": [
@@ -908,8 +908,8 @@
             "en": "VIN 4.5–28 V"
           },
           "note": {
-            "zh": "KF301 端子：1 脚 GND、2 脚 VIN；经 D6（SMF30CA）TVS 与 U19（SK34）防反接。",
-            "en": "KF301 terminal: pin 1 GND, pin 2 VIN; protected by D6 (SMF30CA) TVS and U19 (SK34) reverse blocking."
+            "zh": "KF301 端子：1 脚 GND、2 脚 VIN。",
+            "en": "KF301 terminal: pin 1 GND, pin 2 VIN."
           }
         },
         {
@@ -936,16 +936,16 @@
       ],
       "notes": [
         {
-          "zh": "VIN 4.5–28 V 宽压输入：TPS54302 降到 5 V，AMS1117-3.3 出 3V3，TPME6214 出 1V8。",
-          "en": "VIN takes 4.5–28 V: a TPS54302 makes 5 V, an AMS1117-3.3 makes 3V3 and a TPME6214 makes 1V8."
+          "zh": "VIN 4.5–28 V 宽压输入，板载电源出 5 V、3V3、1V8 三路。",
+          "en": "VIN takes 4.5–28 V; the board generates 5 V, 3V3 and 1V8 rails."
         },
         {
-          "zh": "只插 USB Type-C 也能供电：VBUS 经 U48（SK34）接到 5 V 总线；网口不供电。",
-          "en": "USB Type-C alone can power the board: VBUS reaches the 5 V bus through U48 (SK34); Ethernet never powers it."
+          "zh": "只插 USB Type-C 也能供电；网口不供电。",
+          "en": "USB Type-C alone can power the board; Ethernet never powers it."
         },
         {
-          "zh": "每个 IO 口的 VIN_O 经 R58（0 Ω）直连 VIN，跟着输入电压走，不是稳压输出。",
-          "en": "VIN_O on every IO port is tied to VIN through R58 (0 Ω) — it follows the input voltage and is not regulated."
+          "zh": "每个 IO 口的 VIN_O 直连 VIN，跟着输入电压走，不是稳压输出。",
+          "en": "VIN_O on every IO port is tied to VIN — it follows the input voltage and is not regulated."
         },
         {
           "zh": "3V3 与 1V8 的输出电流有限，只适合低功耗外设。",
@@ -973,8 +973,8 @@
         "en": "Host PC connections"
       },
       "lead": {
-        "zh": "上位机通过 Type-C（RP2350 原生 USB）或网口（W5500）连板卡，同时用 USB / 网口 / 串口接收相机、雷达、IMU 的数据。",
-        "en": "The host links to the board over USB Type-C (RP2350 native USB) or Ethernet (W5500), and takes camera / LiDAR / IMU data over its own USB, Ethernet or serial ports."
+        "zh": "上位机通过 Type-C 或网口连板卡，同时用 USB / 网口 / 串口接收相机、雷达、IMU 的数据。",
+        "en": "The host links to the board over USB Type-C or Ethernet, and takes camera / LiDAR / IMU data over its own USB, Ethernet or serial ports."
       },
       "devices": [
         {
@@ -1083,8 +1083,8 @@
             "en": "USB"
           },
           "note": {
-            "zh": "RP2350 原生 USB（USB_D+/D− 经 27 Ω 电阻），兼供电。下载与虚拟串口的行为以 V5 固件为准。",
-            "en": "RP2350 native USB (USB_D+/D− via 27 Ω resistors), also supplies power; flashing and virtual-serial behaviour follows V5 firmware."
+            "zh": "USB 原生接口，兼供电。下载与虚拟串口的行为以 V5 固件为准。",
+            "en": "Native USB interface, also supplies power; flashing and virtual-serial behaviour follows V5 firmware."
           }
         },
         {
@@ -1104,15 +1104,15 @@
             "en": "Ethernet"
           },
           "note": {
-            "zh": "W5500（SPI1）经 HR911105A 网络变压器，百兆。",
-            "en": "W5500 (SPI1) through HR911105A magnetics, 100 Mbps."
+            "zh": "百兆网口。",
+            "en": "100 Mbps Ethernet."
           }
         }
       ],
       "notes": [
         {
-          "zh": "Type-C 直连 RP2350 的 USB；网口是 W5500 + HR911105A；网口不供电，需要 VIN 或 Type-C 供电。",
-          "en": "Type-C goes straight to the RP2350 USB; Ethernet is W5500 + HR911105A and does not power the board — use VIN or Type-C."
+          "zh": "Type-C 直连板卡的 USB；网口不供电，需要 VIN 或 Type-C 供电。",
+          "en": "Type-C goes straight to the board USB; Ethernet does not power the board — use VIN or Type-C."
         },
         {
           "zh": "相机、雷达、IMU 的数据线接到上位机自己的 USB / 网口 / 串口，不经过同步板。",
@@ -1231,8 +1231,8 @@
       ],
       "notes": [
         {
-          "zh": "同一路 IO 的 1.8 V / 3.3 V / 5 V 三个脚是同一个 GPIO 的输出，一次只接一个。",
-          "en": "The 1.8 V / 3.3 V / 5 V pins of one IO channel are the same GPIO — wire only one of them."
+          "zh": "同一路 IO 的 1.8 V / 3.3 V / 5 V 三个脚一次只接一个。",
+          "en": "The 1.8 V / 3.3 V / 5 V pins of one IO channel — wire only one of them."
         },
         {
           "zh": "只接 GND 与 3.3 V 电平脚即可；外设需要板卡供电时才用 VIN_O 或 3V3。",
@@ -1388,8 +1388,8 @@
           "en": "GigE cameras are usually powered over Ethernet (PoE) or by their own supply; VIN_O is only for board-powered setups."
         },
         {
-          "zh": "VIN_O 与 VIN 同压（经 R58 0 Ω），不是稳压输出，接之前先核对相机输入范围。",
-          "en": "VIN_O tracks VIN through R58 (0 Ω) and is not regulated — check the camera input range first."
+          "zh": "VIN_O 与 VIN 同压，不是稳压输出，接之前先核对相机输入范围。",
+          "en": "VIN_O tracks VIN and is not regulated — check the camera input range first."
         },
         {
           "zh": "相机数据线（网口）直接接上位机，不经过同步板。",
@@ -1508,8 +1508,8 @@
           "en": "RealSense sync inputs are 3.3 V — avoid the 5 V level pin."
         },
         {
-          "zh": "同一路 IO 的三种电平是同一个 GPIO，一次只接一种。",
-          "en": "The three levels of one IO channel share one GPIO; wire one of them only."
+          "zh": "同一路 IO 的三种电平一次只接一种。",
+          "en": "The three levels of one IO channel: wire one of them only."
         },
         {
           "zh": "同步针脚定义以所用型号的手册为准。",
@@ -1603,8 +1603,8 @@
             "en": "PPS_OUT"
           },
           "note": {
-            "zh": "1 Hz 秒脉冲（GPIO8），雷达以它的上升沿对齐整秒。",
-            "en": "1 Hz pulse (GPIO8); the LiDAR aligns its second boundary to its rising edge."
+            "zh": "1 Hz 秒脉冲，雷达以它的上升沿对齐整秒。",
+            "en": "1 Hz pulse; the LiDAR aligns its second boundary to its rising edge."
           }
         },
         {
@@ -1645,15 +1645,15 @@
             "en": "Time sentence"
           },
           "note": {
-            "zh": "U0_TX（GPIO0，3.3 V TTL）在秒脉冲之后发送时间报文；格式与波特率以 V5 固件文档为准。",
-            "en": "U0_TX (GPIO0, 3.3 V TTL) sends the time sentence right after the pulse; format and baud rate follow the V5 firmware docs."
+            "zh": "U0_TX（3.3 V TTL）在秒脉冲之后发送时间报文；格式与波特率以 V5 固件文档为准。",
+            "en": "U0_TX (3.3 V TTL) sends the time sentence right after the pulse; format and baud rate follow the V5 firmware docs."
           }
         }
       ],
       "notes": [
         {
-          "zh": "PPS_OUT（GPIO8）输出 1 Hz 秒脉冲，时间报文走同一端子的 U0_TX（TTL 电平）。",
-          "en": "PPS_OUT (GPIO8) emits a 1 Hz pulse; the time sentence leaves on U0_TX of the same connector (TTL level)."
+          "zh": "PPS_OUT 输出 1 Hz 秒脉冲，时间报文走同一端子的 U0_TX（TTL 电平）。",
+          "en": "PPS_OUT emits a 1 Hz pulse; the time sentence leaves on U0_TX of the same connector (TTL level)."
         },
         {
           "zh": "雷达要 TTL 时用 U0_TX；RS-232 电平的是 U0_TX_232，别接错。",
@@ -1762,8 +1762,8 @@
             "en": "PPS_OUT"
           },
           "note": {
-            "zh": "1 Hz 秒脉冲（GPIO8，3.3 V TTL），先确认雷达 PPS 输入的电平要求。",
-            "en": "1 Hz pulse (GPIO8, 3.3 V TTL); check the LiDAR's PPS input level first."
+            "zh": "1 Hz 秒脉冲（3.3 V TTL），先确认雷达 PPS 输入的电平要求。",
+            "en": "1 Hz pulse (3.3 V TTL); check the LiDAR's PPS input level first."
           }
         },
         {
@@ -1804,8 +1804,8 @@
             "en": "RS-232 TX"
           },
           "note": {
-            "zh": "U0_TX_232 由 SP3232 从 U0_TX 转换而来，接雷达的 RS-232 接收。",
-            "en": "U0_TX_232 is converted from U0_TX by the SP3232; wire it to the LiDAR's RS-232 receive."
+            "zh": "U0_TX_232 由 U0_TX 转换而来，接雷达的 RS-232 接收。",
+            "en": "U0_TX_232 is converted from U0_TX; wire it to the LiDAR's RS-232 receive."
           }
         },
         {
@@ -1825,16 +1825,16 @@
             "en": "RS-232 RX"
           },
           "note": {
-            "zh": "U0_RX_232 经 SP3232 进 U0_RX，接收雷达发出的数据。",
-            "en": "U0_RX_232 goes through the SP3232 to U0_RX and receives the LiDAR's output."
+            "zh": "U0_RX_232 经转换进 U0_RX，接收雷达发出的数据。",
+            "en": "U0_RX_232 feeds U0_RX and receives the LiDAR's output."
           },
           "optional": true
         }
       ],
       "notes": [
         {
-          "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232，经 SP3232）两套电平，按设备选一套。",
-          "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232 via the SP3232) — pick the one your device needs."
+          "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232）两套电平，按设备选一套。",
+          "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232) — pick the one your device needs."
         },
         {
           "zh": "不要把 TTL 脚（U0_TX）直接接到 RS-232 设备上。",
@@ -1936,8 +1936,8 @@
             "en": "RTK_PPS_IN"
           },
           "note": {
-            "zh": "GNSS 模块的 1 Hz 秒脉冲输入到板卡（GPIO9）。",
-            "en": "The GNSS module's 1 Hz pulse goes into the board (GPIO9)."
+            "zh": "GNSS 模块的 1 Hz 秒脉冲输入到板卡。",
+            "en": "The GNSS module's 1 Hz pulse goes into the board."
           }
         },
         {
@@ -1957,8 +1957,8 @@
             "en": "U1_RX"
           },
           "note": {
-            "zh": "板卡 UART1 接收（GPIO5，3.3 V TTL）接收 GNSS 模块的 TX。",
-            "en": "Board UART1 RX (GPIO5, 3.3 V TTL) receives the GNSS module's TX."
+            "zh": "板卡 UART1 接收（3.3 V TTL）接收 GNSS 模块的 TX。",
+            "en": "Board UART1 RX (3.3 V TTL) receives the GNSS module's TX."
           }
         },
         {
@@ -2007,12 +2007,12 @@
       ],
       "notes": [
         {
-          "zh": "GNSS 口六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口是 3.3 V TTL（GPIO4 / GPIO5）。",
-          "en": "The GNSS port is 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — a 3.3 V TTL serial pair (GPIO4 / GPIO5)."
+          "zh": "GNSS 口六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口是 3.3 V TTL。",
+          "en": "The GNSS port is 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — a 3.3 V TTL serial pair."
         },
         {
-          "zh": "RTK_PPS_IN（GPIO9）直接接模块的 1PPS；U1_TX 预留，一般不用接。",
-          "en": "RTK_PPS_IN (GPIO9) takes the module's 1PPS; U1_TX is reserved and usually left open."
+          "zh": "RTK_PPS_IN 直接接模块的 1PPS；U1_TX 预留，一般不用接。",
+          "en": "RTK_PPS_IN takes the module's 1PPS; U1_TX is reserved and usually left open."
         },
         {
           "zh": "协议（如 NMEA）与波特率以 V5 固件文档为准。",
@@ -2131,8 +2131,8 @@
           "en": "Each trigger pulse makes the IMU capture a frame and stream it to the host over serial."
         },
         {
-          "zh": "同一路 IO 的三种电平是同一个 GPIO，按 IMU 的输入电平选一个脚。",
-          "en": "The three levels of one IO channel are one GPIO — pick the pin matching the IMU's input level."
+          "zh": "同一路 IO 的三种电平，按 IMU 的输入电平选一个脚。",
+          "en": "The three levels of one IO channel — pick the pin matching the IMU's input level."
         },
         {
           "zh": "验证时先用低频（如 1 Hz），确认帧率等于设定频率。",
@@ -2240,12 +2240,12 @@
       ],
       "notes": [
         {
-          "zh": "每路 IO 是 6 针：VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND；IO 1–8 对应 GPIO18–25。",
-          "en": "Each IO port has 6 pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND; IO 1–8 map to GPIO18–25."
+          "zh": "每路 IO 是 6 针：VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND。",
+          "en": "Each IO port has 6 pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND."
         },
         {
-          "zh": "三路电平是同一 GPIO 的单向输出（SN74LVC1T45 方向固定向外），同时只能用一路。",
-          "en": "The three levels are one GPIO's unidirectional outputs (SN74LVC1T45, fixed outward); use one at a time."
+          "zh": "三路电平是同一路的单向输出，同时只能用一路。",
+          "en": "The three levels are one channel's unidirectional outputs; use one at a time."
         },
         {
           "zh": "外设输入电平不同就换同路的另一个电平脚，不要外加串电阻降压。",
@@ -2270,8 +2270,8 @@
         "en": "IO channels × 8"
       },
       "desc": {
-        "zh": "8 路 IO（GPIO18–25）各带 1.8 V / 3.3 V / 5 V 三路电平转换（SN74LVC1T45，方向固定向外）；六针依次为 VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND。三路电平是同一个 GPIO 的输出，同时只能接一种。",
-        "en": "Eight IO channels (GPIO18–25) each with 1.8 V / 3.3 V / 5 V level shifting (SN74LVC1T45, fixed outward direction); six pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND. The three levels are the same GPIO — use one at a time."
+        "zh": "8 路 IO 各带 1.8 V / 3.3 V / 5 V 三路电平输出（方向固定向外）；六针依次为 VIN_O、3V3、IO_n_1V8、IO_n_3V3、IO_n_5V、GND。三路电平只能接一种。",
+        "en": "Eight IO channels, each with 1.8 V / 3.3 V / 5 V level outputs (fixed outward direction); six pins: VIN_O, 3V3, IO_n_1V8, IO_n_3V3, IO_n_5V, GND. Use one of the three levels at a time."
       },
       "ports": [
         "io1",
@@ -2291,8 +2291,8 @@
         "en": "GNSS / timing input × 1"
       },
       "desc": {
-        "zh": "接 GNSS 模块的 1PPS 与串口：六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口与 PPS 都是 3.3 V TTL（GPIO4 / GPIO5 / GPIO9）。",
-        "en": "Takes the GNSS module's 1PPS and serial: 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — serial and PPS are 3.3 V TTL (GPIO4 / GPIO5 / GPIO9)."
+        "zh": "接 GNSS 模块的 1PPS 与串口：六针依次为 5V、GND、3V3、U1_TX、U1_RX、RTK_PPS_IN，串口与 PPS 都是 3.3 V TTL。",
+        "en": "Takes the GNSS module's 1PPS and serial: 5V, GND, 3V3, U1_TX, U1_RX, RTK_PPS_IN — serial and PPS are 3.3 V TTL."
       },
       "ports": [
         "gnss"
@@ -2305,8 +2305,8 @@
         "en": "UART0 serial & PPS output × 1"
       },
       "desc": {
-        "zh": "六针依次为 U0_RX_232、U0_RX、U0_TX_232、U0_TX、GND、PPS_OUT：TTL 与 RS-232（SP3232）两套电平同时引出，另带 1 Hz 秒脉冲输出（GPIO8）。",
-        "en": "Six pins: U0_RX_232, U0_RX, U0_TX_232, U0_TX, GND, PPS_OUT — TTL and RS-232 (SP3232) in parallel, plus a 1 Hz pulse output (GPIO8)."
+        "zh": "六针依次为 U0_RX_232、U0_RX、U0_TX_232、U0_TX、GND、PPS_OUT：TTL 与 RS-232 两套电平同时引出，另带 1 Hz 秒脉冲输出。",
+        "en": "Six pins: U0_RX_232, U0_RX, U0_TX_232, U0_TX, GND, PPS_OUT — TTL and RS-232 in parallel, plus a 1 Hz pulse output."
       },
       "ports": [
         "uart0"
@@ -2319,8 +2319,8 @@
         "en": "Power, USB & Ethernet"
       },
       "desc": {
-        "zh": "KF301 宽压输入（4.5–28 V）、USB Type-C（供电 + RP2350 原生 USB）与百兆网口（W5500）；网口不供电。",
-        "en": "KF301 wide-range input (4.5–28 V), USB Type-C (power + RP2350 native USB) and 100 Mbps Ethernet (W5500); Ethernet does not power the board."
+        "zh": "KF301 宽压输入（4.5–28 V）、USB Type-C（供电 + USB 数据）与百兆网口；网口不供电。",
+        "en": "KF301 wide-range input (4.5–28 V), USB Type-C (power + USB data) and 100 Mbps Ethernet; Ethernet does not power the board."
       },
       "ports": [
         "pwr",
@@ -2337,8 +2337,8 @@
         "en": "Voltage levels"
       },
       "body": {
-        "zh": "每路 IO 有 1.8 V / 3.3 V / 5 V 三种电平输出，是同一个 GPIO，同时只能接一种；接错电平可能直接损坏 1.8 V 器件。",
-        "en": "Each IO channel offers 1.8 V / 3.3 V / 5 V pins driven by one GPIO — wire one at a time; a wrong level can kill a 1.8 V device."
+        "zh": "每路 IO 有 1.8 V / 3.3 V / 5 V 三种电平输出，同时只能接一种；接错电平可能直接损坏 1.8 V 器件。",
+        "en": "Each IO channel offers 1.8 V / 3.3 V / 5 V pins — wire one at a time; a wrong level can kill a 1.8 V device."
       }
     },
     {
@@ -2347,8 +2347,8 @@
         "en": "Power input"
       },
       "body": {
-        "zh": "VIN 支持 4.5–28 V，经 SK34 防反接 + SMF30CA TVS；USB Type-C 的 VBUS 也经肖特基接到 5 V 总线，可以只用 Type-C 供电。",
-        "en": "VIN takes 4.5–28 V with SK34 reverse blocking and an SMF30CA TVS; USB Type-C VBUS also reaches the 5 V bus through a Schottky, so Type-C alone can power the board."
+        "zh": "VIN 支持 4.5–28 V；USB Type-C 也能单独给板卡供电。",
+        "en": "VIN takes 4.5–28 V; USB Type-C alone can power the board too."
       }
     },
     {
@@ -2357,8 +2357,8 @@
         "en": "Power budget"
       },
       "body": {
-        "zh": "VIN_O 经 R58（0 Ω）直连 VIN，不是稳压输出；3V3 与 1V8 只适合低功耗外设。",
-        "en": "VIN_O is tied to VIN through R58 (0 Ω) and is not regulated; 3V3 and 1V8 suit low-power accessories only."
+        "zh": "VIN_O 直连 VIN，不是稳压输出；3V3 与 1V8 只适合低功耗外设。",
+        "en": "VIN_O is tied to VIN and is not regulated; 3V3 and 1V8 suit low-power accessories only."
       }
     },
     {
@@ -2367,8 +2367,8 @@
         "en": "Serial levels"
       },
       "body": {
-        "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232，SP3232）两套电平，按设备选一套，不要混接。",
-        "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232 via SP3232) — pick one set and never mix them."
+        "zh": "UART0 同时引出 TTL（U0_TX / U0_RX）与 RS-232（U0_TX_232 / U0_RX_232）两套电平，按设备选一套，不要混接。",
+        "en": "UART0 exposes both TTL (U0_TX / U0_RX) and RS-232 (U0_TX_232 / U0_RX_232) — pick one set and never mix them."
       }
     },
     {
@@ -2377,8 +2377,8 @@
         "en": "GNSS & PPS"
       },
       "body": {
-        "zh": "RTK_PPS_IN（GPIO9）接 GNSS 模块的 1PPS，U1_RX（GPIO5）接模块 TX；PPS_OUT（GPIO8）是 1 Hz 秒脉冲输出。",
-        "en": "RTK_PPS_IN (GPIO9) takes the GNSS 1PPS and U1_RX (GPIO5) takes the module TX; PPS_OUT (GPIO8) is a 1 Hz pulse output."
+        "zh": "RTK_PPS_IN 接 GNSS 模块的 1PPS，U1_RX 接模块 TX；PPS_OUT 是 1 Hz 秒脉冲输出。",
+        "en": "RTK_PPS_IN takes the GNSS 1PPS and U1_RX takes the module TX; PPS_OUT is a 1 Hz pulse output."
       }
     },
     {

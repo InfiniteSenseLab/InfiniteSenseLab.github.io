@@ -23,7 +23,7 @@
   </script>
 </head>
 <body class="wiring-page"
-      data-wiring-data="../../assets/data/wiring-v5.json"
+      data-wiring-data="../../assets/data/wiring-v5.json?v=20261217n"
       data-title-zh="SimpleSensorSync V5 接线指导 · 交互接线图 · InfiniteSenseLab"
       data-title-en="SimpleSensorSync V5 Wiring Guide · Interactive Diagrams · InfiniteSenseLab">
   <a class="sr-only" href="#workbench">Skip to wiring workbench</a>
@@ -194,10 +194,10 @@
           </div>
 
           <p class="wiring-hint i18n-zh">
-            <b>怎么读：</b>悬停或点击线缆、引脚，会高亮同一根网络（点击可固定高亮）；点一下设备框可选中（描边高亮），选中后按 Tab 把设备框旋转 90°（Shift+Tab 反向），Esc 取消选中；设备框可以拖到板卡四周任意位置，板卡本身也能整块拖动，板卡上的端子（接口）可以沿整个板框拖动、绕到任意一条边，拖动画布空白处可平移整个画布；主机（上位机）的 USB / 网口 / 串口按需自动分给接入的数据线，连线与标签会实时重排。8 路 IO 的三个电平脚（1.8 V / 3.3 V / 5 V）是同一个 GPIO 的单向输出，同一路一次只接一种。板卡按 V5 外形示意绘制，<b>不表示接口的物理针脚顺序</b>，实际接线以板面丝印和原理图为准。
+            <b>怎么读：</b>悬停或点击线缆、引脚，会高亮同一根网络（点击可固定高亮）；点一下设备框可选中（描边高亮），选中后按 Tab 把设备框旋转 90°（Shift+Tab 反向），Esc 取消选中；设备框可以拖到板卡四周任意位置，板卡本身也能整块拖动，板卡上的端子（接口）可以沿整个板框拖动、绕到任意一条边，拖动画布空白处可平移整个画布；主机（上位机）的 USB / 网口 / 串口按需自动分给接入的数据线，连线与标签会实时重排。8 路 IO 的三个电平脚（1.8 V / 3.3 V / 5 V）是同一路的单向输出，同一路一次只接一种。板卡按 V5 外形示意绘制，<b>不表示接口的物理针脚顺序</b>，实际接线以板面丝印和原理图为准。
           </p>
           <p class="wiring-hint i18n-en">
-            <b>How to read:</b> hover or click a wire or pin to highlight one net (click to pin it); click a device box to select it (accent outline) and press Tab to rotate it 90° (Shift+Tab reverses), Esc clears the selection; drag a device box to any side of the board, drag the board itself as a whole, drag a board connector anywhere around the board frame, or drag empty canvas to pan the whole diagram; the host hands out its USB / Ethernet / serial ports to the data links automatically; wires and labels re-route live. The three level pins on an IO channel (1.8 V / 3.3 V / 5 V) are one GPIO's unidirectional outputs — use one per channel at a time. The board is drawn as a V5 appearance schematic, <b>not physical pin order</b>; trust the silkscreen and schematic.
+            <b>How to read:</b> hover or click a wire or pin to highlight one net (click to pin it); click a device box to select it (accent outline) and press Tab to rotate it 90° (Shift+Tab reverses), Esc clears the selection; drag a device box to any side of the board, drag the board itself as a whole, drag a board connector anywhere around the board frame, or drag empty canvas to pan the whole diagram; the host hands out its USB / Ethernet / serial ports to the data links automatically; wires and labels re-route live. The three level pins on an IO channel (1.8 V / 3.3 V / 5 V) are one channel's unidirectional outputs — use one per channel at a time. The board is drawn as a V5 appearance schematic, <b>not physical pin order</b>; trust the silkscreen and schematic.
           </p>
 
           <div class="wiring-notes" id="wiringNotes"></div>
