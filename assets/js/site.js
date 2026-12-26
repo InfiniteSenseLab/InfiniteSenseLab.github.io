@@ -47,6 +47,10 @@
       var on = btn.dataset.langBtn === lang;
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    document.querySelectorAll("[data-en-aria]").forEach(function (el) {
+      if (el.dataset.zhAria === undefined) el.dataset.zhAria = el.getAttribute("aria-label") || "";
+      el.setAttribute("aria-label", lang === "en" ? el.getAttribute("data-en-aria") : el.dataset.zhAria);
+    });
     var body = document.body;
     if (body) {
       var t = body.getAttribute("data-title-" + lang);

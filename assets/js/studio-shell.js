@@ -32,7 +32,7 @@
     if (!root) return;
     var en = isEnglish();
 
-    Array.prototype.forEach.call(root.querySelectorAll("[data-en]"), function (el) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-en], [data-en-html]"), function (el) {
       var hasHtml = el.hasAttribute("data-en-html");
       if (hasHtml && el.dataset.zhHtml === undefined) el.dataset.zhHtml = el.innerHTML;
       if (el.dataset.zh === undefined) el.dataset.zh = el.textContent;
@@ -48,6 +48,11 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-en-ph]"), function (el) {
       if (el.dataset.zhPh === undefined) el.dataset.zhPh = el.getAttribute("placeholder") || "";
       el.setAttribute("placeholder", en ? el.getAttribute("data-en-ph") : el.dataset.zhPh);
+    });
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-en-aria]"), function (el) {
+      if (el.dataset.zhAria === undefined) el.dataset.zhAria = el.getAttribute("aria-label") || "";
+      el.setAttribute("aria-label", en ? el.getAttribute("data-en-aria") : el.dataset.zhAria);
     });
   }
 

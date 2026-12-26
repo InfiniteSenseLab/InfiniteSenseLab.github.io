@@ -34,14 +34,14 @@
     // 常量
     // ================================================================
     const STATUS_BITS = [
-        { bit: 0, name: 'IMU 采样' },
-        { bit: 1, name: 'IMU2 触发' },
-        { bit: 2, name: 'CAM1' },
-        { bit: 3, name: 'CAM2' },
-        { bit: 4, name: 'CAM3' },
-        { bit: 5, name: 'CAM4' },
-        { bit: 6, name: 'PPS 输出' },
-        { bit: 7, name: 'RTK PPS 输入' }
+        { bit: 0, zh: 'IMU 采样', en: 'IMU sampling' },
+        { bit: 1, zh: 'IMU2 触发', en: 'IMU2 trigger' },
+        { bit: 2, zh: 'CAM1', en: 'CAM1' },
+        { bit: 3, zh: 'CAM2', en: 'CAM2' },
+        { bit: 4, zh: 'CAM3', en: 'CAM3' },
+        { bit: 5, zh: 'CAM4', en: 'CAM4' },
+        { bit: 6, zh: 'PPS 输出', en: 'PPS output' },
+        { bit: 7, zh: 'RTK PPS 输入', en: 'RTK PPS input' }
     ];
 
     // 触发通道：key = 界面 id 后缀，hzKey / dutyKey = 固件报文键名
@@ -697,7 +697,7 @@
             const dot = document.createElement('span');
             dot.className = 'dot';
             div.appendChild(dot);
-            div.appendChild(document.createTextNode(b.name));
+            div.appendChild(document.createTextNode(L(b.zh, b.en)));
             box.appendChild(div);
             return div;
         });
@@ -1187,6 +1187,12 @@
     updateDutyHints();
     setConnectedUI(!!(port && port.writable));
     setTimeSrcBadge(lastTimeSrc);
+    if (bitNodes) {
+      STATUS_BITS.forEach(function (b, i) {
+        var n = bitNodes[i];
+        if (n && n.lastChild && n.lastChild.nodeType === 3) n.lastChild.nodeValue = L(b.zh, b.en);
+      });
+    }
   }
 
   function unmount() {
