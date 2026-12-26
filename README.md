@@ -43,6 +43,12 @@
 │       └── wiki/                     # 官方 wiki 镜像图（离线可用）
 └── tools/
     ├── build_docs.py                 # wiki markdown → 文档 JSON
+    ├── build_site.py                 # 模板 + 清单 → 9 个页面 HTML（页头 / 页脚 / <head> 的唯一来源）
+    ├── site/                         # 站点模板与清单
+    │   ├── site.config.json          # 全站共享：资源版本戳、导航、页脚品牌 / 联系列
+    │   ├── products/*.json           # 每个产品一份清单：输出目录、页脚列、每页元数据
+    │   ├── partials/                 # head.html / header.html / footer.html / docs 页两个插槽
+    │   └── pages/<id>/<page>.html    # 页面 <body> 正文片段（页头页脚处留 @@HEADER@@ / @@FOOTER@@）
     ├── fetch_images.py               # 远程图片 → assets/img/wiki（curl）
     ├── fetch_missing_images.py       # 只补 image-map.json 里缺失的图（可断点续传）
     ├── mirror_images.mjs             # 用浏览器网络栈补图（curl 慢/超时时用这个）
@@ -59,6 +65,31 @@ python3 -m http.server 8000     # 打开 http://127.0.0.1:8000
 ```
 
 文档页通过 `fetch` 读取 `assets/data/docs/*.json`，请用 HTTP 服务器访问（`file://` 会被浏览器 CORS 拦截）。
+
+## 页面结构：模板 + 清单（tools/build_site.py）
+
+9 个 HTML 的**页头、页脚、`<head>`、资源版本号不是各写一份**，而是由模板渲染出来的：
+
+```bash
+python3 tools/build_site.py            # 渲染并写回 9 个页面（幂等，结果逐字节相同）
+python3 tools/build_site.py --check     # 只校验生成物是否最新，不一致退出码 1（提交前 / CI 跑）
+```
+
+- `tools/site/partials/head.html` / `header.html` / `footer.html`：`<head>`、页头、页脚。页头的
+  `navDesktop` / `navMobile` / `actionsTop` 与页脚的 `footerColumns` 是行级插槽（值为空就整行消失）；
+  `docs` 页专用插槽在 `partials/docs-search.html`（搜索按钮）与 `partials/docs-backlinks.html`（返回产品页 / 配置工具），
+  只有清单里写了 `"chrome": "docs"` 的页面才会插进去。
+- `tools/site/products/<id>.json`：一个产品一份清单——`outDir` / `rel` / `navScope`、页脚列（`footer.columns`，
+  `current` 自动给该页链接加 `aria-current="page"`，`external` 自动加 `target` + `rel="noopener"`）、
+  每个页面的 `title[zh,en]` / `desc` / `css` / `bodyClass` / `attrs` / `brandProduct` / `navKey` / `chrome`。
+  联系列与品牌标语是全站共享的，写在 `site.config.json`（`footerContact` / `footerBrand`）。
+- `tools/site/pages/<id>/<page>.html`：页面 `<body>` 正文原文，页头 / 页脚的位置写成
+  `<!-- @@HEADER@@ -->` / `<!-- @@FOOTER@@ -->`，脚本替换成渲染好的页头页脚。
+- 模板变量：`{{rel}}`（到仓库根的前缀，产品页 `../../`、首页空）、`{{v}}`（资源版本戳，全站一个）、
+  `{{logoV}}`（logo 版本号）。模板里出现未定义的 `{{token}}` 会直接报错，不会静默漏渲染。
+- **只改页头 / 页脚 / 导航 / 页脚链接**：改 `tools/site/`，跑一次 `build_site.py`，不要直接手改生成物
+  （下次渲染会被覆盖）。只改某页正文：改 `tools/site/pages/…` 里那个片段再跑脚本。
+- 生成物（9 个 HTML）照旧提交进仓库，GitHub Pages 仍是零构建。
 
 ## 重新生成文档数据
 
@@ -127,7 +158,8 @@ python3 tools/build_docs.py              # 3. 生成 assets/data/docs/*.json
   工具条切换流动脉冲（PPS/触发/串口）与线缆标签；`prefers-reduced-motion` 下自动停掉动画。
 - 口径：物理针脚顺序图上不保证，页面写明「以板面丝印和原理图为准」；接口定义与
   《硬件系统架构》一致，场景来自《传感器接线图鉴》。两篇文档顶部都会导流到本页。
-- 改 `wiring.js` / `wiring.css` 时记得同时 bump `wiring.html` 里的 `?v=`。
+- 改 `wiring.js` / `wiring.css` 时记得 bump `tools/site/site.config.json` 的 `assetVersion` 再跑 `tools/build_site.py`
+  （V4 / V5 两个接线页的 `?v=` 会一起换新）。
 
 ## V5 接线指导（同一个渲染器，换一份数据）
 
@@ -188,11 +220,15 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 
 ## 新增一个产品
 
-1. 复制 `products/simplesensorsync/` 为新目录，替换文案与数据；
-2. 复用 `base.css` 的令牌与组件，不要另起视觉风格；
-3. 在首页 `index.html` 的产品区新增卡片；
-4. 若新产品也有 wiki 文档，改 `tools/build_docs.py` 顶部的文档注册表（slug / 分组 / 中英标题 / 源文件）后重新生成；
-5. 还没有实拍图与规格、只想先把入口摆出来的产品，照 `products/simplesensorsync-v5/` 的三页占位写（见下一节）。
+1. 复制 `tools/site/products/simplesensorsync.json` 为新 `tools/site/products/<id>.json`，改 `id` / `name` / `outDir` /
+   `pages` 元数据与 `footer.columns`（页头页脚不用管，渲染器会给）；
+2. 复制 `tools/site/pages/simplesensorsync/` 为新 `tools/site/pages/<id>/`，替换正文与数据；
+3. `python3 tools/build_site.py` 生成 `products/<id>/` 下的 HTML（清单 id 就是正文目录名）；
+4. 复用 `base.css` 的令牌与组件，不要另起视觉风格；
+5. 在首页 `index.html` 的产品区新增卡片（正文片段：`tools/site/pages/_home/index.html`），并在首页清单
+   `tools/site/products/_home.json` 的页脚列里补上入口，再跑一次脚本；
+6. 若新产品也有 wiki 文档，改 `tools/build_docs.py` 顶部的文档注册表（slug / 分组 / 中英标题 / 源文件）后重新生成；
+7. 还没有实拍图与规格、只想先把入口摆出来的产品，照 `products/simplesensorsync-v5/` 的四页占位写（见下一节）。
 
 ## 约定
 
@@ -214,7 +250,7 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 - 配置工具面板**不写行内 style**：数值状态用 `.status-value`（18px）/ `.small`（14px）/ `.big`（20px），文件选择框用 `.import-file` 隐藏，间距交给组件默认值。两版面板的对应字段字号必须一致（`#statusLastCfg` 都用 `.small`）。
 - 产品页共用同一套结构类（`.product-hero / .product-nav / .spec-* / .cap-card / .dev-* / .sw-* / .qs-* / .dl-*`），换产品只换内容与配色变量。
 - 配置工具页（`studio.html`）的样式全部限定在 `.studio` 作用域内，避免工具的历史类名（`.card / .section / .title / .status`）与 `base.css` 互相覆盖。
-- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把各 HTML 页面（首页 / V4 三页 / V5 三页）里引用处的 `?v=` 值（当前 `20261216v`）统一改成新值**，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
+- 缓存：GitHub Pages 给静态资源带 `max-age=600`。**改动 `assets/css/*.css` 或 `assets/js/*.js` 后，把 `tools/site/site.config.json` 的 `assetVersion`（当前 `20261217s`）改成新值再跑 `python3 tools/build_site.py`**——9 个页面里所有 `?v=`（css / js / `data-wiring-data`）会一次换新，否则访客可能十分钟内仍看到旧样式/脚本；文档 JSON 由 `docs.js` 以 `cache: "no-cache"` 协商缓存，且会把自身 `?v=` 透传到数据 URL（bump 一次即可全链路换新），改完刷新即可生效。
 
 ## 配置工具（SimpleSensorSync Studio）
 
@@ -232,13 +268,15 @@ node tools/functional.mjs http://127.0.0.1:8231   # 30 项交互验收
 
 ## SimpleSensorSync V5（敬请期待）
 
-`products/simplesensorsync-v5/` 是下一代产品 **SimpleSensorSync V5** 的占位目录，三页都是「敬请期待」，没有真实规格：
+`products/simplesensorsync-v5/` 是下一代产品 **SimpleSensorSync V5** 的占位目录，四页都是「敬请期待」，没有真实规格：
 
 - **V5 是独立产品，不是 V4 的又一个固件版本**：V4-2026 / V4-2027 是同一块 V4 硬件上的两个软件版本，共用 `products/simplesensorsync/` 的文档与配置工具；V5 是新一代硬件，独立成一条产品线，有自己的 `index.html`（定位 + 发布状态）、`docs.html`（文档占位）、`studio.html`（配置工具占位）。
 - **V5 不进文档页的 `?fw=` 开关**：那个开关是 V4 的两个固件版本；V5 用自己的页面。等 V5 真要多篇文档时，再决定是给 `build_docs.py` 的注册表加 product 维度，还是另起一套数据。
 - 样式只用 `base.css` 的令牌 + `product.css` 的 `.product-hero / .product-nav` + `v5.css` 的 `.v5-* / .soon`；没有实拍图，首页那张卡片右侧的「V5 / COMING SOON」字标是内联 SVG（`home.css` 的 `.product-card__media--soon` + `.v5-mark__*`），拿到图后照 V4 的 `<picture>` 写法换成 webp 多尺寸 `<img>`。
 - 产品编号：V4 = `P-01`，V5 = `P-02`；首页 roadmap 里的在研项顺延为 `P-03`–`P-05`。
-- 上线时要改的地方：三页的「敬请期待」文案与按钮、首页卡片与各页页脚链接、`v5.css`（可并回 `product.css`），以及 `tools/audit.mjs` 的 `pages` 列表里那几条 V5 用例。
+- 上线时要改的地方：四页的「敬请期待」文案与按钮（正文片段在 `tools/site/pages/simplesensorsync-v5/`）、首页卡片与
+  `tools/site/products/simplesensorsync-v5.json` 的页脚列（改完跑 `tools/build_site.py`）、`v5.css`（可并回 `product.css`），
+  以及 `tools/audit.mjs` 的 `pages` 列表里那几条 V5 用例。
 
 ## 部署
 

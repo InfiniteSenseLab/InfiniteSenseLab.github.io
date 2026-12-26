@@ -1,0 +1,34 @@
+{
+  "assetVersion": "20261217s",
+  "logoVersion": 2,
+  "copyright": "InfiniteSenseLab",
+  "tagline": "Sensing, Synchronized.",
+  "footerBrand": {
+    "zh": "稳定 · 易用 · 精度。多传感器时间同步硬件与软件栈。",
+    "en": "Stable · Easy to use · Precise. Synchronization hardware and software for multi-sensor systems."
+  },
+  "nav": {
+    "home": [
+      { "key": "products", "href": "#products", "zh": "产品", "en": "Products" },
+      { "key": "capabilities", "href": "#capabilities", "zh": "技术能力", "en": "Capabilities" },
+      { "key": "docs", "href": "#docs", "zh": "文档", "en": "Docs" },
+      { "key": "about", "href": "#about", "zh": "关于", "en": "About" }
+    ],
+    "product": [
+      { "key": "products", "href": "{{rel}}index.html#products", "zh": "产品", "en": "Products" },
+      { "key": "capabilities", "href": "{{rel}}index.html#capabilities", "zh": "技术能力", "en": "Capabilities" },
+      { "key": "docs", "href": "docs.html", "zh": "文档", "en": "Docs" },
+      { "key": "studio", "href": "studio.html", "zh": "配置工具", "en": "Studio" },
+      { "key": "about", "href": "{{rel}}index.html#about", "zh": "关于", "en": "About" }
+    ]
+  },
+  "footerContact": {
+    "zh": "联系",
+    "en": "Contact",
+    "links": [
+      { "href": "https://github.com/InfiniteSenseLab", "zh": "组织主页", "en": "Organization", "external": true },
+      { "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync/issues", "label": "Issues", "external": true },
+      { "href": "https://item.taobao.com/item.htm?id=832624497202", "zh": "淘宝咨询", "en": "Taobao", "external": true }
+    ]
+  }
+}

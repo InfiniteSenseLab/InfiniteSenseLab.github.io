@@ -1,0 +1,71 @@
+{
+  "id": "simplesensorsync-v5",
+  "name": "SimpleSensorSync V5",
+  "status": "soon",
+  "outDir": "products/simplesensorsync-v5",
+  "rel": "../../",
+  "navScope": "product",
+  "footer": {
+    "columns": [
+      {
+        "zh": "产品",
+        "en": "Product",
+        "links": [
+          { "href": "index.html", "label": "SimpleSensorSync V5", "current": "index" },
+          { "href": "../simplesensorsync/index.html", "label": "SimpleSensorSync V4" },
+          { "href": "docs.html", "zh": "V5 文档", "en": "V5 documentation", "current": "docs" },
+          { "href": "studio.html", "zh": "V5 配置工具", "en": "V5 config studio", "current": "studio" },
+          { "href": "wiring.html", "zh": "V5 接线指导", "en": "V5 wiring guide", "current": "wiring" },
+          { "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync", "label": "GitHub", "external": true }
+        ]
+      },
+      {
+        "zh": "资源",
+        "en": "Resources",
+        "links": [
+          { "href": "../simplesensorsync/docs.html", "zh": "V4 文档中心", "en": "V4 documentation" },
+          { "href": "../simplesensorsync/studio.html", "zh": "V4 配置工具", "en": "V4 config studio" },
+          { "href": "../simplesensorsync/wiring.html", "zh": "V4 接线指导", "en": "V4 wiring guide" }
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "index": {
+      "title": [
+        "SimpleSensorSync V5 · 下一代多传感器时间同步板 · InfiniteSenseLab",
+        "SimpleSensorSync V5 · Next-generation time-sync board · InfiniteSenseLab"
+      ],
+      "desc": "SimpleSensorSync V5：SimpleSensorSync 的下一代同步板，独立于 V4 的新产品线。产品仍在开发中，规格、文档与网页配置工具将随发布上线，敬请期待。",
+      "css": ["base.css", "product.css", "v5.css"],
+      "brandProduct": "Sensing, Synchronized",
+      "navKey": "products"
+    },
+    "docs": {
+      "title": ["SimpleSensorSync V5 文档 · InfiniteSenseLab", "SimpleSensorSync V5 Docs · InfiniteSenseLab"],
+      "desc": "SimpleSensorSync V5 文档入口：V5 是新一代独立产品，文档正在编写中，将随产品发布一起上线，敬请期待。",
+      "css": ["base.css", "v5.css"],
+      "brandProduct": "SimpleSensorSync V5",
+      "navKey": "docs"
+    },
+    "wiring": {
+      "title": [
+        "SimpleSensorSync V5 接线指导 · 交互接线图 · InfiniteSenseLab",
+        "SimpleSensorSync V5 Wiring Guide · Interactive Diagrams · InfiniteSenseLab"
+      ],
+      "desc": "SimpleSensorSync V5 接线图：8 路可选 1.8 / 3.3 / 5 V 电平的 IO、GNSS 授时输入、UART0（TTL + RS-232）与 PPS 输出。同一画布可放多台相机、雷达、GPS、IMU、电源与上位机，设备可拖动，连线自动走最短路。",
+      "css": ["base.css", "wiring.css"],
+      "bodyClass": "wiring-page",
+      "attrs": { "data-wiring-data": "{{rel}}assets/data/wiring-v5.json?v={{v}}" },
+      "brandProduct": "SimpleSensorSync V5",
+      "navKey": "docs"
+    },
+    "studio": {
+      "title": ["SimpleSensorSync V5 配置工具 · InfiniteSenseLab", "SimpleSensorSync V5 Config Studio · InfiniteSenseLab"],
+      "desc": "SimpleSensorSync V5 配置工具入口：V5 是新一代独立产品，参数结构尚未定稿，网页配置工具将随发布一起上线，敬请期待。",
+      "css": ["base.css", "v5.css"],
+      "brandProduct": "SimpleSensorSync V5 <span class=\"i18n-zh\">配置工具</span><span class=\"i18n-en\">Studio</span>",
+      "navKey": "studio"
+    }
+  }
+}

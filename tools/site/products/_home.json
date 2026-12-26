@@ -1,0 +1,55 @@
+{
+  "id": "_home",
+  "name": "InfiniteSenseLab",
+  "outDir": ".",
+  "rel": "",
+  "navScope": "home",
+  "footer": {
+    "columns": [
+      {
+        "zh": "产品",
+        "en": "Product",
+        "links": [
+          { "href": "products/simplesensorsync/index.html", "label": "SimpleSensorSync" },
+          {
+            "href": "products/simplesensorsync-v5/index.html",
+            "zh": "SimpleSensorSync V5（敬请期待）",
+            "en": "SimpleSensorSync V5 (coming soon)"
+          },
+          { "href": "products/simplesensorsync/docs.html", "zh": "文档中心", "en": "Documentation" },
+          { "href": "products/simplesensorsync/studio.html", "zh": "配置工具", "en": "Config studio" },
+          { "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync", "label": "GitHub", "external": true }
+        ]
+      },
+      {
+        "zh": "资源",
+        "en": "Resources",
+        "links": [
+          {
+            "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware",
+            "zh": "固件下载",
+            "en": "Firmware",
+            "external": true
+          },
+          {
+            "href": "products/simplesensorsync/docs.html?doc=firmware",
+            "zh": "配置文档",
+            "en": "Config manual"
+          },
+          { "href": "products/simplesensorsync/wiring.html", "zh": "接线指导", "en": "Wiring guide" }
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "index": {
+      "title": [
+        "InfiniteSenseLab · 无限感知实验室",
+        "InfiniteSenseLab · Sensing, Synchronized"
+      ],
+      "desc": "InfiniteSenseLab 无限感知实验室：面向机器人、自动驾驶与测绘系统的多传感器时间同步硬件、固件与软件栈。",
+      "css": ["base.css", "home.css"],
+      "brandProduct": "Sensing, Synchronized"
+    }
+  }
+}

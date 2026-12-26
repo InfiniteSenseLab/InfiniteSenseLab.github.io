@@ -1,0 +1,84 @@
+{
+  "id": "simplesensorsync",
+  "name": "SimpleSensorSync",
+  "status": "launched",
+  "outDir": "products/simplesensorsync",
+  "rel": "../../",
+  "navScope": "product",
+  "footer": {
+    "columns": [
+      {
+        "zh": "产品",
+        "en": "Product",
+        "links": [
+          { "href": "index.html", "label": "SimpleSensorSync", "current": "index" },
+          {
+            "href": "../simplesensorsync-v5/index.html",
+            "zh": "SimpleSensorSync V5（敬请期待）",
+            "en": "SimpleSensorSync V5 (coming soon)"
+          },
+          { "href": "docs.html", "zh": "文档中心", "en": "Documentation", "current": "docs" },
+          { "href": "studio.html", "zh": "配置工具", "en": "Config studio", "current": "studio" },
+          { "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync", "label": "GitHub", "external": true }
+        ]
+      },
+      {
+        "zh": "资源",
+        "en": "Resources",
+        "links": [
+          {
+            "href": "https://github.com/InfiniteSenseLab/SimpleSensorSync/tree/main/firmware",
+            "zh": "固件下载",
+            "en": "Firmware",
+            "external": true
+          },
+          { "href": "docs.html?doc=firmware", "zh": "配置文档", "en": "Config manual" },
+          { "href": "wiring.html", "zh": "接线指导", "en": "Wiring guide", "current": "wiring" }
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "index": {
+      "title": [
+        "SimpleSensorSync · 多传感器时间同步方案 · InfiniteSenseLab",
+        "SimpleSensorSync · Multi-sensor time synchronization · InfiniteSenseLab"
+      ],
+      "desc": "SimpleSensorSync：5 路同源 PWM 触发、2 路 PPS 授时输出、1 路 GPS PPS 输入的多传感器时间同步板，配套 C++ / Python SDK、网页配置工具与完整日志体系。",
+      "css": ["base.css", "product.css"],
+      "brandProduct": "Sensing, Synchronized",
+      "navKey": "products"
+    },
+    "docs": {
+      "title": ["SimpleSensorSync 文档 · InfiniteSenseLab", "SimpleSensorSync Docs · InfiniteSenseLab"],
+      "desc": "SimpleSensorSync 文档中心：固件烧录、传感器接线、SDK 运行与同步、硬件规格与系统原理。支持全文搜索、双语切换与深浅主题。",
+      "css": ["base.css", "docs.css"],
+      "bodyClass": "docs-page",
+      "chrome": "docs",
+      "brandProduct": "SimpleSensorSync <span class=\"i18n-zh\">文档</span><span class=\"i18n-en\">Docs</span>",
+      "navKey": "docs"
+    },
+    "wiring": {
+      "title": [
+        "SimpleSensorSync V4 接线指导 · 交互接线图 · InfiniteSenseLab",
+        "SimpleSensorSync V4 Wiring Guide · Interactive Diagrams · InfiniteSenseLab"
+      ],
+      "desc": "SimpleSensorSync V4 同步板接线图：同一画布可放多台相机、雷达、GPS、IMU、电源与上位机，设备可拖动，连线自动走最短路，支持深浅主题与中英双语。",
+      "css": ["base.css", "wiring.css"],
+      "bodyClass": "wiring-page",
+      "brandProduct": "Sensing, Synchronized",
+      "navKey": "docs"
+    },
+    "studio": {
+      "title": [
+        "SimpleSensorSync 配置工具 · V4-2026 / V4-2027 · InfiniteSenseLab",
+        "SimpleSensorSync Config Studio · V4-2026 / V4-2027 · InfiniteSenseLab"
+      ],
+      "desc": "SimpleSensorSync 配置工具：在浏览器里连接同步板，读取并一键写回设备配置。V4-2026 与 V4-2027 两版固件在页面顶部切换，支持导入导出 JSON 与实时数据面板。",
+      "css": ["base.css", "studio.css"],
+      "bodyClass": "studio-page",
+      "brandProduct": "SimpleSensorSync <span class=\"i18n-zh\">配置工具</span><span class=\"i18n-en\">Studio</span>",
+      "navKey": "studio"
+    }
+  }
+}

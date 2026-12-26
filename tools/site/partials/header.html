@@ -1,0 +1,35 @@
+<header class="site-header">
+    <div class="container">
+      <a class="brand" href="{{rel}}index.html" aria-label="InfiniteSenseLab">
+        <img src="{{rel}}assets/img/brand/logo-mark.png?v={{logoV}}" alt="InfiniteSenseLab" />
+      </a>
+      <span class="brand__divider" aria-hidden="true"></span>
+      <span class="brand__product">{{brandProduct}}</span>
+
+      <nav class="nav" aria-label="Main">
+{{navDesktop}}
+      </nav>
+
+      <div class="header-actions">
+{{actionsTop}}
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="zh" aria-pressed="true"{{langAttrsZh}}>中</button>
+          <button type="button" data-lang-btn="en" aria-pressed="false"{{langAttrsEn}}>EN</button>
+        </div>
+        <button class="icon-btn" type="button" data-theme-toggle{{themeAttrs}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" data-menu-toggle aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>{{actionsExtra}}
+      </div>
+    </div>
+
+    <nav class="mobile-nav" data-mobile-nav aria-label="Mobile">
+{{navMobile}}
+    </nav>
+  </header>

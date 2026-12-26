@@ -1,0 +1,175 @@
+
+
+  <a class="skip-link" href="#doc-content">
+    <span class="i18n-zh">跳到正文</span><span class="i18n-en">Skip to content</span>
+  </a>
+
+  <!-- 阅读进度 -->
+  <div class="read-progress" aria-hidden="true"><span class="read-progress__bar" data-progress-bar></span></div>
+
+  <!-- ======================= Header ======================= -->
+  <!-- @@HEADER@@ -->
+
+  <!-- ======================= 三栏主体 ======================= -->
+  <div class="docs-shell">
+
+    <!-- 左栏：目录树 -->
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="文档目录 / Documentation">
+      <div class="docs-sidebar__top">
+        <span class="docs-sidebar__kicker">SimpleSensorSync</span>
+        <button class="icon-btn docs-sidebar__close" type="button" data-sidebar-close aria-label="关闭目录 / Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <button class="icon-btn docs-sidebar__collapse" type="button" data-sidebar-collapse
+                aria-expanded="true" aria-controls="docs-sidebar"
+                aria-label="收起目录 / Collapse navigation" title="收起目录 / Collapse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 6l-6 6 6 6" />
+          </svg>
+        </button>
+      </div>
+      <!-- 固件版本：V4-2026 与 V4-2027 的配置键不同，两套文档各自独立 -->
+      <div class="docs-fwbar">
+        <div class="fw-switch" role="group" aria-label="固件版本 / Firmware version">
+          <span class="fw-switch__label"><span class="i18n-zh">固件</span><span class="i18n-en">Firmware</span></span>
+          <div class="fw-switch__seg">
+            <button type="button" class="fw-switch__btn is-active" data-fw-btn="2026" aria-pressed="true">V4-2026</button>
+            <button type="button" class="fw-switch__btn" data-fw-btn="2027" aria-pressed="false">V4-2027</button>
+          </div>
+        </div>
+      </div>
+      <nav class="docs-tree" data-doc-tree aria-label="文档目录 / Documentation">
+        <div class="tree-skeleton" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="tree-status" role="status">
+          <span class="i18n-zh">目录加载中…</span><span class="i18n-en">Loading navigation…</span>
+        </p>
+      </nav>
+      <div class="docs-sidebar__foot">
+        <a href="studio.html" class="docs-sidebar__studio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5" />
+            <circle cx="12" cy="12" r="3.2" />
+          </svg>
+          <span class="i18n-zh">网页配置工具</span><span class="i18n-en">Config studio</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- 抽屉遮罩 -->
+    <div class="docs-scrim" data-scrim hidden></div>
+
+    <!-- 中栏：正文 -->
+    <main class="docs-main" id="main">
+      <div class="docs-toolbar">
+        <button class="docs-tool" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="docs-sidebar"
+                aria-label="打开目录 / Open navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="i18n-zh">目录</span><span class="i18n-en">Contents</span>
+        </button>
+        <button class="docs-tool" type="button" data-search-open aria-label="搜索文档 / Search docs" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" />
+          </svg>
+          <span class="i18n-zh">搜索</span><span class="i18n-en">Search</span>
+        </button>
+        <div class="docs-fwmini fw-switch fw-switch--mini" role="group" aria-label="固件版本 / Firmware version">
+          <div class="fw-switch__seg">
+            <button type="button" class="fw-switch__btn is-active" data-fw-btn="2026" aria-pressed="true"
+                    aria-label="V4-2026 文档">V4-2026</button>
+            <button type="button" class="fw-switch__btn" data-fw-btn="2027" aria-pressed="false"
+                    aria-label="V4-2027 文档">V4-2027</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="toc-inline" data-toc-inline>
+        <summary>
+          <span class="i18n-zh">本文目录</span><span class="i18n-en">On this page</span>
+          <svg class="toc-inline__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <ul class="toc-list" data-toc-inline-list></ul>
+      </details>
+
+      <article class="doc-content is-loading" id="doc-content" data-content tabindex="-1" aria-busy="true">
+        <!-- 由 docs.js 渲染：加载 / 错误 / 空 / 正文 -->
+        <div class="doc-state doc-state--loading" data-state="loading">
+          <span class="doc-spinner" aria-hidden="true"></span>
+          <p><span class="i18n-zh">正在载入文档…</span><span class="i18n-en">Loading document…</span></p>
+        </div>
+      </article>
+    </main>
+
+    <!-- 右栏：本文目录 -->
+    <aside class="docs-aside" aria-label="本文目录 / On this page">
+      <div class="docs-aside__inner">
+        <p class="docs-aside__title"><span class="i18n-zh">本文目录</span><span class="i18n-en">On this page</span></p>
+        <ul class="toc-list" data-toc-list></ul>
+        <a class="docs-aside__top-link" href="#doc-content" data-to-top>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 19V5M6 11l6-6 6 6" />
+          </svg>
+          <span class="i18n-zh">回到顶部</span><span class="i18n-en">Back to top</span>
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======================= Footer ======================= -->
+  <!-- @@FOOTER@@ -->
+
+  <!-- ======================= 搜索浮层 ======================= -->
+  <div class="search-overlay" data-search-overlay role="dialog" aria-modal="true"
+       aria-label="搜索文档 / Search docs" hidden>
+    <div class="search-panel">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" />
+        </svg>
+        <input class="search-input" type="search" data-search-input autocomplete="off" autocapitalize="off"
+               spellcheck="false" role="combobox" aria-expanded="true" aria-controls="search-results"
+               aria-autocomplete="list" aria-label="搜索关键词 / Search terms"
+               placeholder="搜索文档…（例如：PPS 时序 / 固件 / wiring）" />
+        <button class="search-close" type="button" data-search-close aria-label="关闭搜索 / Close search">
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+      <div class="search-results" id="search-results" data-search-results role="listbox"
+           aria-label="搜索结果 / Search results"></div>
+      <div class="search-foot">
+        <span class="search-foot__hint">
+          <kbd>↑</kbd><kbd>↓</kbd><span class="i18n-zh">选择</span><span class="i18n-en">select</span>
+          <kbd>Enter</kbd><span class="i18n-zh">打开</span><span class="i18n-en">open</span>
+          <kbd>Esc</kbd><span class="i18n-zh">关闭</span><span class="i18n-en">close</span>
+        </span>
+        <span class="search-foot__lang mono" data-search-lang>ZH</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 图片灯箱 ======================= -->
+  <div class="doc-lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="图片预览 / Image preview" hidden>
+    <button class="doc-lightbox__close" type="button" data-lightbox-close aria-label="关闭预览 / Close preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+    <figure class="doc-lightbox__figure">
+      <img alt="" data-lightbox-img />
+      <figcaption data-lightbox-cap></figcaption>
+    </figure>
+  </div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center">本页文档由 assets/data/docs/ 下的 JSON 动态载入，请启用 JavaScript。</p>
+  </noscript>
+
+  <script src="../../assets/js/site.js?v={{v}}" defer></script>
+  <script src="../../assets/js/docs.js?v={{v}}" defer></script>
