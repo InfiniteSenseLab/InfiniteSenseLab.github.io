@@ -52,7 +52,7 @@
     ├── fetch_images.py               # 远程图片 → assets/img/wiki（curl）
     ├── fetch_missing_images.py       # 只补 image-map.json 里缺失的图（可断点续传）
     ├── mirror_images.mjs             # 用浏览器网络栈补图（curl 慢/超时时用这个）
-    ├── optimize_assets.py            # 品牌图抠底 / 压缩 / webp 多尺寸
+    ├── optimize_assets.py            # 品牌图抠底 / 裁方形标记 / 压缩 / webp 多尺寸
     ├── audit.mjs                     # 站点体检：溢出 / 断图 / 对比度 / 体积
     └── functional.mjs                # 交互验收：搜索 / 目录 / 复制 / 灯箱 / 深链 / 中英 / 主题
 ```
@@ -87,6 +87,9 @@ python3 tools/build_site.py --check     # 只校验生成物是否最新，不�
   `<!-- @@HEADER@@ -->` / `<!-- @@FOOTER@@ -->`，脚本替换成渲染好的页头页脚。
 - 模板变量：`{{rel}}`（到仓库根的前缀，产品页 `../../`、首页空）、`{{v}}`（资源版本戳，全站一个）、
   `{{logoV}}`（logo 版本号）。模板里出现未定义的 `{{token}}` 会直接报错，不会静默漏渲染。
+  `site.config.json` 里 `assetVersion` 改了要全站重建；品牌图（`assets/img/brand/logo*.png`）改了就把
+  `logoVersion` +1，模板里所有 logo 引用都带 `?v={{logoV}}` 破缓存（页头 / 页脚用宽版 `logo-mark.png`，
+  favicon 用方形 `logo-icon.png`，两者都由 `tools/optimize_assets.py` 从 `logo.png` 生成）。
 - **只改页头 / 页脚 / 导航 / 页脚链接**：改 `tools/site/`，跑一次 `build_site.py`，不要直接手改生成物
   （下次渲染会被覆盖）。只改某页正文：改 `tools/site/pages/…` 里那个片段再跑脚本。
 - 生成物（9 个 HTML）照旧提交进仓库，GitHub Pages 仍是零构建。

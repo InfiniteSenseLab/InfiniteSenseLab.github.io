@@ -316,12 +316,12 @@ html[data-lang="en"] .i18n-zh {
 
 .brand img {
   width: auto;
-  height: 30px;
+  height: 38px;
 }
 
 /* 页脚的小号 logo：尺寸走类，不再写行内 style */
 .brand--sm img {
-  height: 28px;
+  height: 30px;
 }
 
 .brand__divider {
@@ -761,6 +761,9 @@ html[data-lang="en"] .i18n-zh {
 }
 
 @media (max-width: 760px) {
+  .brand img {
+    height: 32px;
+  }
   /* 小屏拇指目标：语言切换按钮不低于 34px */
   .lang-switch button {
     min-height: 34px;

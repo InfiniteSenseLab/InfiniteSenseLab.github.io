@@ -74,10 +74,39 @@ def responsive(src: Path, stem: str, widths: tuple[int, ...]) -> None:
         print(f"{dest.relative_to(ROOT)}  {out.size[0]}x{out.size[1]}  {dest.stat().st_size // 1024} KB")
 
 
+def crop_mark(src: Path, dest: Path, gap: int = 24) -> None:
+    """从整幅 logo（标记 + 字标）里裁出左侧无限环标记，供 favicon 等正方形场景用。
+
+    横向按「连续有内容列」切第一块 = 标记本体，字标与标记之间必有空隙；
+    纵向取内容范围，再补成正方形（透明边），保证 favicon 不变形。
+    """
+    im = Image.open(src).convert("RGBA")
+    w, h = im.size
+    a = a_mask = im.getchannel("A").point(lambda v: 255 if v > 12 else 0)
+    bbox = a_mask.getbbox()
+    left, top, right, bottom = bbox if bbox else (0, 0, w, h)
+    cols = [a_mask.crop((x, 0, x + 1, h)).getbbox() is not None for x in range(w)]
+    cut = right
+    for x in range(left, right):
+        if not cols[x] and all(not cols[min(x + k, w - 1)] for k in range(1, gap + 1)):
+            cut = x
+            break
+    side = max(bottom - top, cut - left)
+    cx, cy = (left + cut) // 2, (top + bottom) // 2
+    box = (cx - side // 2, cy - side // 2, cx + side // 2, cy + side // 2)
+    out = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    out.alpha_composite(im.crop(box))
+    out.save(dest, optimize=True)
+    print(f"{dest.relative_to(ROOT)}  {side}x{side}  {dest.stat().st_size // 1024} KB")
+
+
 def main() -> None:
     logo = BRAND / "logo.png"
     drop_white_background(logo, BRAND / "logo-mark.png")
+    crop_mark(BRAND / "logo-mark.png", BRAND / "logo-icon.png")
     responsive(BRAND / "logo-mark.png", "logo-mark", (320, 640))
+    # 方形标记 309x309：favicon / apple-touch-icon 直接用 png，webp 备用
+    responsive(BRAND / "logo-icon.png", "logo-icon", (64, 180))
     responsive(BRAND / "board-v4.png", "board-v4", (800, 1400))
     responsive(BRAND / "all-sensor.png", "all-sensor", (720, 1200))
     responsive(BRAND / "web-ui.png", "web-ui", (560, 900))
